@@ -6,3 +6,23 @@ Linguagem de programação singular, de escrita emblemática, semântica prosái
 Puxe uma cadeira, sente-se confortavelmente e vamos prozear!
 
 Toda contribuição é bem vinda!
+
+Fonte: https://learn.microsoft.com/en-us/archive/msdn-magazine/2008/february/create-a-language-compiler-for-the-net-framework-using-csharp
+
+Checkout
+git checkout --orphan latest_branch
+
+Add all the files
+git add -A
+
+Commit the changes
+git commit -am "commit message"
+
+Delete the branch
+git branch -D main
+
+Rename the current branch to main
+git branch -m main
+
+Finally, force update your repository
+git push -f origin main
