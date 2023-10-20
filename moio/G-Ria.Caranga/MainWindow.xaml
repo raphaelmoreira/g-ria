@@ -1,0 +1,14 @@
+﻿<Window x:Class="G_Ria.Caranga.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:nacos="clr-namespace:G_Ria.Caranga.Nacos"
+        mc:Ignorable="d"
+        Title="Caranga Studio - 2023" Height="450" Width="800">
+    
+    <Grid>
+        <nacos:Cebolinha Width="100" Height="100"></nacos:Cebolinha>
+    </Grid>
+    
+</Window>

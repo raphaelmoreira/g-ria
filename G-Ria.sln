@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "G-Ria.Isso.Funfa", "funfa\G
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "G-Ria.Paranauê.Funfa", "funfa\G-Ria.Paranauê.Funfa\G-Ria.Paranauê.Funfa.csproj", "{B7BCA16E-E789-4629-AD74-63AF6BA781B7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "G-Ria.Caranga", "moio\G-Ria.Caranga\G-Ria.Caranga.csproj", "{0382E47D-B585-4F4A-8075-5F47E8916401}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -19,6 +21,7 @@ Global
 		{C523E0C0-5FB9-47A8-8184-F8E618666FF7} = {086BB1F7-6F59-45B8-B903-7382C65C5A93}
 		{B3A0994A-0A15-40A3-8343-1BA16470F50E} = {BD5D38F0-8A5D-4274-9D4C-3BA40F19C3CA}
 		{B7BCA16E-E789-4629-AD74-63AF6BA781B7} = {BD5D38F0-8A5D-4274-9D4C-3BA40F19C3CA}
+		{0382E47D-B585-4F4A-8075-5F47E8916401} = {086BB1F7-6F59-45B8-B903-7382C65C5A93}
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{C523E0C0-5FB9-47A8-8184-F8E618666FF7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -33,5 +36,9 @@ Global
 		{B7BCA16E-E789-4629-AD74-63AF6BA781B7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B7BCA16E-E789-4629-AD74-63AF6BA781B7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B7BCA16E-E789-4629-AD74-63AF6BA781B7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0382E47D-B585-4F4A-8075-5F47E8916401}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0382E47D-B585-4F4A-8075-5F47E8916401}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0382E47D-B585-4F4A-8075-5F47E8916401}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0382E47D-B585-4F4A-8075-5F47E8916401}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
