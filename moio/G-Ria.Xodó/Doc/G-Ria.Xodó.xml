@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>G-Ria.Xodó</name>
+    </assembly>
+    <members>
+        <member name="T:G_ria.Xodó.Basicão.Cara">
+            <summary>
+            Essa classe é "o Cara", fundamental pra toda parada dá linha. O toldo poderoso do castelo de areia. O aríete filosofal.
+            Sem um cara, não tem coroa, tá ligado?
+            </summary>
+        </member>
+        <member name="T:G_ria.Xodó.Basicão.Fulano">
+            <summary>
+            Toda <see cref="T:G_ria.Xodó.Basicão.Joça"/> precisa ser um <see cref="T:G_ria.Xodó.Basicão.Fulano"/> pra ser, sacou?
+            </summary>
+        </member>
+        <member name="T:G_ria.Xodó.Basicão.Joça">
+            <summary>
+            Essa <see cref="T:G_ria.Xodó.Basicão.Joça"/> é responsável por armazenar e validar cada joça que encontrar, a fim de auxiliar o
+            chão de fábrica, quando estiver catando mio.
+            </summary>
+        </member>
+        <member name="T:G_ria.Xodó.Basicão.TipoAssim">
+            <summary>
+            Camaradas pé-de-chinelo, parças pra toldo rolê.
+            </summary>
+        </member>
+        <member name="T:G_ria.Xodó.Basicão.Vareiável">
+            <summary>
+            Passa a fita do que cada <see cref="P:G_ria.Xodó.Basicão.Vareiável.TipoAssim"/> poderá fazer no rolê. 
+            </summary>
+            <remarks>https://www.codemag.com/article/1607081/How-to-Write-Your-Own-Programming-Language-in-C</remarks>
+        </member>
+        <member name="P:G_ria.Xodó.Basicão.Vareiável.Mimimi">
+            <summary>
+            O camarada mais flow da turma. Vai segurando tudo que passam prele. Porém, quando fica pistola,
+            é pior que briga de foice no escuro. Nessa hora, a Mãe-mória, p*ta dos cornos, aparece dando sacolada de lixo
+            na cabeça.
+            </summary>
+        </member>
+        <member name="P:G_ria.Xodó.Basicão.Vareiável.TipoAssim">
+            <summary>
+            Sabe?
+            </summary>
+        </member>
+        <member name="M:G_ria.Xodó.Basicão.Vareiável.#ctor">
+            <summary>
+            Cria uma vareiável.
+            </summary>
+        </member>
+        <member name="M:G_ria.Xodó.Basicão.Vareiável.DevolveOsHominho">
+            <summary>
+            Se não sabe brincar...
+            </summary>
+        </member>
+    </members>
+</doc>

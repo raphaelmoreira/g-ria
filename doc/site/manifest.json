@@ -1,0 +1,150 @@
+{
+  "source_base_path": "C:/Users/raphael.moreira/source/repos/g-ria/tool/docfx_project",
+  "xrefmap": "xrefmap.yml",
+  "files": [
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/G_ria.Xodó.Basicão.Cara.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/G_ria.Xodó.Basicão.Cara.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/G_ria.Xodó.Basicão.Fulano.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/G_ria.Xodó.Basicão.Fulano.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/G_ria.Xodó.Basicão.Joça.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/G_ria.Xodó.Basicão.Joça.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/G_ria.Xodó.Basicão.Pasquale.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/G_ria.Xodó.Basicão.Pasquale.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/G_ria.Xodó.Basicão.TipoAssim.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/G_ria.Xodó.Basicão.TipoAssim.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/G_ria.Xodó.Basicão.Vareiável.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/G_ria.Xodó.Basicão.Vareiável.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/G_ria.Xodó.Basicão.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/G_ria.Xodó.Basicão.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "api/index.md",
+      "output": {
+        ".html": {
+          "relative_path": "api/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "api/toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/toc.html"
+        },
+        ".json": {
+          "relative_path": "api/toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "cachimônia/causo1.md",
+      "output": {
+        ".html": {
+          "relative_path": "cachimônia/causo1.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "cachimônia/toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "cachimônia/toc.html"
+        },
+        ".json": {
+          "relative_path": "cachimônia/toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "index.md",
+      "output": {
+        ".html": {
+          "relative_path": "index.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "toc.html"
+        },
+        ".json": {
+          "relative_path": "toc.json"
+        }
+      },
+      "version": ""
+    }
+  ],
+  "groups": [
+    {
+      "xrefmap": "xrefmap.yml"
+    }
+  ]
+}

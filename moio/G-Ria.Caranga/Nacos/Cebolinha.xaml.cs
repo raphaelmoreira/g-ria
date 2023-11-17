@@ -2,25 +2,33 @@
 
 namespace G_Ria.Caranga.Nacos;
 
+/// <summary>
+/// O bom radiador nunca explode numa bola de fogo graças a ele.
+/// </summary>
 public partial class Cebolinha
 {
+    /// <summary>
+    /// Constrói uma nova cebolinha.
+    /// </summary>
     public Cebolinha()
     {
         InitializeComponent();
     }
     
-    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    protected override void OnPreviewKeyDown(KeyEventArgs queCeFez)
     {
-        if (e.Key != Key.Tab)
+        if (queCeFez.Key != Key.Tab)
         {
             return;
         }
         
         const int tamanhoDoEmpurrão = 4;
-        var tab = new string(' ', tamanhoDoEmpurrão);
-        var caretPosition = CaretIndex;
-        Text = Text.Insert(caretPosition, tab);
-        CaretIndex = caretPosition + tamanhoDoEmpurrão + 1;
-        e.Handled = true;
+        var empurrão = new string(' ', tamanhoDoEmpurrão);
+        var trilhoDatilografo = CaretIndex;
+        
+        Text = Text.Insert(trilhoDatilografo, empurrão);
+        CaretIndex = trilhoDatilografo + tamanhoDoEmpurrão + 1;
+        
+        queCeFez.Handled = true;
     }
 }

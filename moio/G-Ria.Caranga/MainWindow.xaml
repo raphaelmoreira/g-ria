@@ -8,7 +8,13 @@
         Title="Caranga Studio - 2023" Height="450" Width="800">
     
     <Grid>
-        <nacos:Cebolinha Width="100" Height="100"></nacos:Cebolinha>
+        <nacos:Cebolinha x:Name="Rabisco" Width="350" Height="100"></nacos:Cebolinha>
+        
+        <ToolBarPanel>
+            <Button x:Name="DarPartida" Width="100" Height="50" Click="DarPartida_OnClick">Dá partida</Button>
+            <TextBlock x:Name="Matraca" Width="350" Height="100" ></TextBlock>
+        </ToolBarPanel>
+        
     </Grid>
     
 </Window>

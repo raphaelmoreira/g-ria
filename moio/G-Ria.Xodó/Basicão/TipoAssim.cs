@@ -7,16 +7,18 @@ namespace G_ria.Xodó.Basicão;
 /// </summary>
 public enum TipoAssim
 {
+    [Description("C.D.F, isso representa o 'none'")]
+    Nem = 0,
     [Description("C.D.F, isso representa o 'string'")]
-    Mimimi = 0,
+    Mimimi = 1,
     [Description("C.D.F, isso representa o 'array'")]
-    Trem = 1,
+    Trem = 2,
     [Description("C.D.F, isso representa o 'bool'")]
-    Bão = 2,
+    Bão = 3,
     [Description("C.D.F, isso representa o 'int'")]
-    Pingado = 3,
+    Pingado = 4,
     [Description("C.D.F, isso representa o 'double'")]
-    Dose = 4,
+    Dose = 5,
     [Description("C.D.F, isso representa o 'decimal'")]
-    Conto = 5
+    Conto = 6
 }

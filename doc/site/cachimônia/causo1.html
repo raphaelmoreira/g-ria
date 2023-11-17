@@ -1,0 +1,214 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Rachar, alinhar e sacar a fita. </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Rachar, alinhar e sacar a fita. ">
+      
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/raphaelmoreira/g-ria/blob/main/tool\docfx_project\cachim&#244;nia\causo1.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+  </head>
+
+  <script type="module" src="./../public/docfx.min.js"></script>
+
+  <script>
+    const theme = localStorage.getItem('theme') || 'auto'
+    document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+  </script>
+
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" style="margin-top: -.65em; margin-left: -.8em" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="rachar-alinhar-e-sacar-a-fita">Rachar, alinhar e sacar a fita.</h1>
+
+<p>Já que o esquema da línguagem tá todo certo (<i>é nois</i>), a vibe que brotou na minha mente foi: <i>por onde começar,
+parça?</i> Na minha mente, o trem fluí de boas quando visualizo o esquema montado. Tipo... para criar um carro, primeiro
+mando ver na lataria, sacou? Mesmo que seja de papelão (não sem antes ter descido o barranco... em dia de chuva).</p>
+<h2 id="papo-reto">Papo reto</h2>
+<p>Pode parecer brisado, e de fato é mesmo. Mais loko que o Batman, capaz de deixar <a href="https://balta.io/blog/clean-code">a galera dos padrões de projetos</a>
+comendo o elástico da cueca. Na real, <a href="https://www.devmedia.com.br/introducao-a-refatoracao/21377">martelinho de ouro</a> faz
+parte do corre, então deixemos isso pro <em>nóis do futuro</em>. Não vamos nos prender no fato de o pato ser macho ou fêmea: nóis
+tá na pista pelo zoião estalado, beleza? Portanto, nessa fita inicial, nossa <a href="https://www.alura.com.br/artigos/o-que-e-uma-ide">lataria</a>,
+a qual apelidei carinhosamente de <code>Caranga Studio</code>, será o ponto de partida, junto com alguns rabiscos do capeta de
+estruturas que vão nortear o caminho das predas.</p>
+<h2 id="compila-a-dor">Compila a dor?</h2>
+<p>Pô, já que a tamo no grau, bora falar de <a href="https://pt.wikipedia.org/wiki/Compilador">compiladores</a>: onde se aninham, o que
+rangam e como copulam. Dá um confere no rolê maneiro do <a href="https://learn.microsoft.com/pt-br/archive/msdn-magazine/2008/february/create-a-language-compiler-for-the-net-framework-using-csharp">Joel Pobar</a>, que manda ver em vários tópicos, sendo o primeiro
+deles, seu propósito de existir.</p>
+<p>E nesse quesito, tô ligado que tamo na fita: nóis qué é botar a prova esse <a href="https://dotnet.microsoft.com/pt-br/learn/dotnet/what-is-dotnet">.Net</a>
+interiorano, levando-o ao limite, fazendo-o rodar uma linguagem <b>HueBR</b> mermão!</p>
+<h2 id="sim-taxe">Sim, taxe!</h2>
+<p>Não, não vamos falar sobre pagá boleto. Esse esquema é a tal da sintaxe. Ela tem que ser enxuta e lisa feito bagre ensaboado.
+O mano Joel apelidou de metassintaxe. É tipo c<em>gar num funil pra garantir que a b</em>sta entra na privada, manja? Apesar de
+existir por aí mais sintaxe do que mosquito no verão, o Joel joga a brisa de aderir ao &quot;Good for Nothing EBNF (Extended Backus-Naur Form)&quot;,
+que foi um boladão feito pelo seu John Backus, o cara que levou o Prêmio Turing e era o xerife do FORTRAN, saqualé?</p>
+<p>Porém, parei de ler o artigo no &quot;Good for Nothing&quot; (bom pra nada). A vibe tá muito na pegada do que a gente quer aqui.
+Olha que propósito musical, poético, nos dando aquele tranco no espírito.</p>
+<p>Bom para nada</p>
+<p>Check! Próximo!</p>
+<h2 id="tendi-nada">Tendi nada</h2>
+<p>Dizem que a ordem dos fatores não altera o produto, mas experimenta c*gar primeiro e baixar as calças depois. Dado este
+ensinamento bucólico e pastoril, os primeiros lances que vamo botar pilha são:</p>
+<ul>
+<li>Declarações (tudo que vareia, que recebe, que da rolê, que da rima);</li>
+<li>Expressões (os cordão da cueca, os números da mega-sena, os malabares matemáticos);</li>
+<li>Identificadores (como a gente vai chamar cada pedaço do que a língua manda ver).</li>
+</ul>
+<p>Sendo assim, façamos um minuto de silêncioso respeito para a definição &quot;parcial&quot; disso, nas diretrizes da EBNF:</p>
+<pre><code>&lt;stmt&gt;:= var &lt;ident&gt; = &lt;expr&gt; 
+    | &lt;ident&gt; = &lt;expr&gt; 
+    | for &lt;ident&gt; = &lt;expr&gt; to &lt;expr&gt; do &lt;stmt&gt; end 
+    | read_int &lt;ident&gt; 
+    | print &lt;expr&gt;
+    | &lt;stmt&gt;;
+    
+&lt;stmt&gt;&lt;expr&gt; := &lt;string&gt; 
+    | &lt;int&gt; 
+    | &lt;arith_expr&gt; 
+    | &lt;ident&gt; &lt;arith_expr&gt; := &lt;expr&gt; &lt;arith_op&gt; &lt;expr&gt; &lt;arith_op&gt; := + 
+    | - 
+    | * 
+    | / &lt;ident&gt; := &lt;char&gt; &lt;ident_rest&gt;* &lt;ident_rest&gt; := &lt;char&gt; 
+    | &lt;digit&gt; &lt;int&gt; := &lt;digit&gt;+ &lt;digit&gt; := 0 
+    | 1 
+    | 2 
+    | 3 
+    | 4 
+    | 5 
+    | 6 
+    | 7 
+    | 8 
+    | 9 &lt;string&gt; := &quot; &lt;string_elem&gt;* &quot; &lt;string_elem&gt; := &lt;any char other than &quot;&gt;
+</code></pre>
+<p>Se você não se espantou com a sintaxe acima ou sentiu aquela familiaridade esquisita, é porque tu já viu isso na documentação
+dos produtos da Microsoft, como por exemplo, o comando <a href="https://learn.microsoft.com/pt-br/sql/t-sql/language-elements/print-transact-sql?view=sql-server-ver16#syntax"><code>print</code> do Sql Server</a>.</p>
+<pre><code>1 PRINT msg_str 
+2     | @local_variable 
+3     | string_expr
+</code></pre>
+<p>Mesma coisa, certo? A definição acima descreve as seguintes possibilidades:</p>
+<h3 id="vai">Vai</h3>
+<p>Exibe o texto literalmente.</p>
+<pre><code>PRINT 'Orô?'
+</code></pre>
+<h3 id="ou">Ou</h3>
+<p>Exibe o texto proveniente da vareiável, seja interna o externa (via parâmetro).</p>
+<pre><code>var @texto as varchar(3) = 'Orô?'
+PRINT @texto
+</code></pre>
+<h3 id="racha">Racha</h3>
+<p>Exibe o texto proveniente de outra expressão, que por sua vez, pode ser encadeada ao infinito e além com outra.</p>
+<pre><code>PRINT LEN('Orô?')
+</code></pre>
+<p>Loko, né? Tem muito mais de onde isso veio, como números negativos, maiores de 32 bits, etc..., mas para aqueles que brisaram
+junto e por respeito também a nossa sanidade mental, vamos sintetizar o cerol em algo mais palatável, em <code>C#</code>:</p>
+<pre><code>var quantidadeLikes = 0; 
+
+Console.WriteLine(&quot;De 0 a 10, quanto você entendeu disso tudo?&quot;);
+quantidadeLikes = Console.ReadLine();
+
+for(var i = 0; i &lt;= quantidadeLikes; i++)
+{ 
+    Console.WriteLine(&quot;👍&quot;);
+} 
+
+Console.WriteLine($&quot;Obrigado pelos '{quantidadeLikes}' likes, parça!&quot;);
+</code></pre>
+<p>Agora a bagaça tá tomando forma, mermão. Deu pra sacar? As declarações podem ser <code>1</code> ou <code>n</code>, e cada uma poderá conter
+outras <code>1</code> ou <code>n</code> do mesmo tipo ou diferentes, e assim sucessivamente, até o fim da eternidade lógica de possibilidades
+inimagináveis... <i>dentro de uma lampadazinha</i>.</p>
+<p>Com isso, aprendemos que o foco em nossa primeira jornada será resolver esse vai e volta filosofal, focado no mais mundano
+dos requisitos: <i>&quot;Olar Mundice!&quot;</i>.</p>
+<h2 id="que-brisa-é-essa-mermão">Que brisa é essa, mermão?</h2>
+<p>Se você chegou até aqui precisando dum Marlboro maço, vremeio, vamos simplificar focando numa sintaxe que nos permita,
+em linguagem boçal, fazer o famigerado <code>Print(&lt;alguma coisa&gt;)</code>. Porém, considerando que não devemos nos desvincilhar de
+nosso propósito, a sintaxe, declaração e objetivo condizente será:</p>
+<pre><code>Blá(&quot;Olar Mundice!&quot;);
+</code></pre>
+<p>Mas antes disso, vamos engatar as bobinas para dar a partida na nossa <code>Caranga Studio</code>!</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/raphaelmoreira/g-ria/blob/main/tool\docfx_project\cachim&#244;nia\causo1.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+
+    <footer class="border-top">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
