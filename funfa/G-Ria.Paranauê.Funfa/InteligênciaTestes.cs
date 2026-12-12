@@ -96,4 +96,21 @@ public class InteligênciaTestes
         Assert.NotEmpty(Inteligência.Consultar("", -1).Sugestões);
         Assert.Equal("Blá", Assert.Single(Inteligência.Consultar("Bl", 100).Sugestões).Nome);
     }
+
+    [Theory]
+    [InlineData("sepa| (verdadeiro) { Blá(\"oi\"); }", "sepá")]
+    [InlineData("enq|\n(verdadeiro) { }", "enquanto")]
+    [InlineData("per| (i = 0; i < 2; i = i + 1) { }", "percorre")]
+    [InlineData("dali| { }", "dalinha")]
+    [InlineData("funca| somar(a, b) { }", "função")]
+    [InlineData("devo| 42;", "devolve")]
+    [InlineData("pa|;", "pare")]
+    [InlineData("Mi| nome = \"oi\";", "Mimimi")]
+    [InlineData("Bl| (\"oi\");", "Blá")]
+    public void PreservaSintaxeExistenteAoCompletar(string código, string nome)
+    {
+        var sugestão = Assert.Single(NoCursor(código).Sugestões);
+        Assert.Equal(nome, sugestão.Inserção);
+        Assert.Equal(nome.Length, sugestão.Cursor);
+    }
 }

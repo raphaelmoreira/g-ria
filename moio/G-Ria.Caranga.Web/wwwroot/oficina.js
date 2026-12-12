@@ -39,12 +39,8 @@ window.caranga = {
             const item = consulta.sugestões[índice];
             editor.focus();
             const início = consulta.início;
-            let inserção = item.inserção;
-            // Preserve argumentos quando a chamada já está aberta à direita.
-            const jáTemChamada = item.categoria.includes('unção') && /^\s*\(/u.test(editor.value.slice(consulta.fim));
-            if (jáTemChamada) inserção = item.nome;
-            editor.setRangeText(inserção, início, consulta.fim, 'end');
-            const cursor = início + (jáTemChamada ? inserção.length : item.cursor);
+            editor.setRangeText(item.inserção, início, consulta.fim, 'end');
+            const cursor = início + item.cursor;
             editor.setSelectionRange(cursor, cursor);
             últimoValor = editor.value;
             fechar();

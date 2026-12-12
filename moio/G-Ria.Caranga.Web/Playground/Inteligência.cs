@@ -101,7 +101,21 @@ public static class Inteligência
         var fim = palavra?.Trecho.Fim.Deslocamento ?? posição;
         var prefixo = fonte[início..posição];
         var filtro = SemAcentos(prefixo);
-        return new(início, fim, prefixo, catálogo.Where(c => SemAcentos(c.Nome).StartsWith(filtro, StringComparison.OrdinalIgnoreCase)).ToArray(), ajuda);
+        var resto = fonte[fim..];
+        var linha = resto.Split(['\r', '\n', '\u0085', '\u2028', '\u2029'], 2)[0];
+        return new(início, fim, prefixo, catálogo
+            .Where(c => SemAcentos(c.Nome).StartsWith(filtro, StringComparison.OrdinalIgnoreCase))
+            .Select(c => PreservarContinuação(c, resto, linha)).ToArray(), ajuda);
+    }
+
+    private static Sugestão PreservarContinuação(Sugestão item, string resto, string linha)
+    {
+        var função = item.Categoria is "Função nativa" or "Sua função";
+        var parêntese = função || item.Nome is "sepá" or "enquanto" or "percorre";
+        var temSintaxe = parêntese && resto.TrimStart().StartsWith('(') ||
+            item.Nome == "dalinha" && resto.TrimStart().StartsWith('{') ||
+            !função && !string.IsNullOrWhiteSpace(linha);
+        return temSintaxe ? item with { Inserção = item.Nome, Cursor = item.Nome.Length } : item;
     }
 
     private static string SemAcentos(string texto) => string.Concat(texto.Normalize(NormalizationForm.FormD)
