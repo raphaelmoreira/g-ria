@@ -113,4 +113,22 @@ public class InteligênciaTestes
         Assert.Equal(nome, sugestão.Inserção);
         Assert.Equal(nome.Length, sugestão.Cursor);
     }
+
+    [Theory]
+    [InlineData("enquanto (verdadeiro) { pa| }", "pare", "pare;")]
+    [InlineData("|nome = \"Zé\";", "Mimimi", "Mimimi ")]
+    [InlineData("|n = 1;", "Pingado", "Pingado ")]
+    [InlineData("|pronto = verdadeiro;", "Bão", "Bão ")]
+    [InlineData("|dobro(n) { devolve n * 2; }", "função", "função ")]
+    [InlineData("função dobro(n) { |n * 2; }", "devolve", "devolve ")]
+    public void CompletacaoProduzCodigoValidoComSeparadoresEPontuacao(string código, string nome, string esperado)
+    {
+        var consulta = NoCursor(código);
+        var item = Assert.Single(consulta.Sugestões, s => s.Nome == nome);
+        Assert.Equal(esperado, item.Inserção);
+        var fonte = código.Replace("|", "");
+        fonte = fonte[..consulta.Início] + item.Inserção + fonte[consulta.Fim..];
+        Assert.Empty(Motor.Rode(fonte, Caminho.Interpretador).Diagnósticos);
+        Assert.Empty(Motor.Rode(fonte, Caminho.Bytecode).Diagnósticos);
+    }
 }

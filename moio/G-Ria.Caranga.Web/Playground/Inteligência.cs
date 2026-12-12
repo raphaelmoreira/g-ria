@@ -102,20 +102,35 @@ public static class Inteligência
         var prefixo = fonte[início..posição];
         var filtro = SemAcentos(prefixo);
         var resto = fonte[fim..];
-        var linha = resto.Split(['\r', '\n', '\u0085', '\u2028', '\u2029'], 2)[0];
+        var próximo = tokens.First(t => t.Trecho.Início.Deslocamento >= fim).Tipo;
         return new(início, fim, prefixo, catálogo
             .Where(c => SemAcentos(c.Nome).StartsWith(filtro, StringComparison.OrdinalIgnoreCase))
-            .Select(c => PreservarContinuação(c, resto, linha)).ToArray(), ajuda);
+            .Select(c => PreservarContinuação(c, resto, próximo)).ToArray(), ajuda);
     }
 
-    private static Sugestão PreservarContinuação(Sugestão item, string resto, string linha)
+    private static Sugestão PreservarContinuação(Sugestão item, string resto, TipoToken próximo)
     {
-        var função = item.Categoria is "Função nativa" or "Sua função";
-        var parêntese = função || item.Nome is "sepá" or "enquanto" or "percorre";
-        var temSintaxe = parêntese && resto.TrimStart().StartsWith('(') ||
-            item.Nome == "dalinha" && resto.TrimStart().StartsWith('{') ||
-            !função && !string.IsNullOrWhiteSpace(linha);
-        return temSintaxe ? item with { Inserção = item.Nome, Cursor = item.Nome.Length } : item;
+        // Preserve só uma continuação compatível, nunca qualquer texto à direita:
+        // `pare }` ainda precisa de ;, enquanto `Mimimi` antes de nome precisa de espaço.
+        var expressão = próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or
+            TipoToken.Verdadeiro or TipoToken.Falso or TipoToken.Menos or TipoToken.Não or TipoToken.AbreParêntese;
+        var preservar = item.Categoria is "Função nativa" or "Sua função"
+            ? próximo == TipoToken.AbreParêntese
+            : item.Nome switch
+            {
+                "sepá" or "enquanto" or "percorre" => próximo == TipoToken.AbreParêntese,
+                "dalinha" => próximo == TipoToken.AbreChave,
+                "Mimimi" or "Pingado" or "Bão" or "função" => próximo == TipoToken.Nome,
+                "devolve" => expressão || próximo == TipoToken.PontoEVírgula,
+                "pare" => próximo == TipoToken.PontoEVírgula,
+                "e" or "ou" or "não" => expressão,
+                _ => false
+            };
+        if (!preservar) return item;
+        var separar = item.Nome is "Mimimi" or "Pingado" or "Bão" or "função" or "e" or "ou" or "não" ||
+            item.Nome == "devolve" && expressão;
+        var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
+        return item with { Inserção = inserção, Cursor = inserção.Length };
     }
 
     private static string SemAcentos(string texto) => string.Concat(texto.Normalize(NormalizationForm.FormD)
