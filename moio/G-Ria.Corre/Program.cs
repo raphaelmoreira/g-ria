@@ -70,6 +70,7 @@ public static class Program
         var sessão = Pasquale.Vai.AbraSessão();
         var trecho = new StringBuilder();
         IReadOnlyList<Diagnóstico> diagnósticosPendentes = [];
+        var aguardaSenão = false;
         var houveErro = false;
 
         if (interativo)
@@ -84,7 +85,10 @@ public static class Program
             }
 
             var linha = entrada.ReadLine();
-            if (linha is null || linha.Trim() == ":sair")
+            var encerrou = linha is null || linha.Trim() == ":sair";
+            if (aguardaSenão && (encerrou || !ComeçaComSenão(linha!)))
+                Envie(trecho.ToString(), aceiteContinuação: false);
+            if (encerrou)
             {
                 MostreDiagnósticos(erros, diagnósticosPendentes);
                 return houveErro || diagnósticosPendentes.Count != 0 ? 1 : 0;
@@ -94,15 +98,22 @@ public static class Program
                 trecho.Append('\n');
             trecho.Append(linha);
             var comando = trecho.ToString();
+            aguardaSenão = PodeTerSenão(comando);
+            if (!aguardaSenão)
+                Envie(comando, aceiteContinuação: true);
+        }
+
+        void Envie(string comando, bool aceiteContinuação)
+        {
             var retorno = sessão.DaALetra(comando);
             if (retorno.Diagnósticos.Count == 0)
             {
                 EscrevaSaída(saída, retorno.Saída);
             }
-            else if (FaltaMaisUmaLinha(comando, retorno.Diagnósticos))
+            else if (aceiteContinuação && FaltaMaisUmaLinha(comando, retorno.Diagnósticos))
             {
                 diagnósticosPendentes = retorno.Diagnósticos;
-                continue;
+                return;
             }
             else
             {
@@ -113,6 +124,19 @@ public static class Program
             diagnósticosPendentes = [];
             trecho.Clear();
         }
+    }
+
+    private static bool ComeçaComSenão(string linha) =>
+        Lexador.Ler(new Fonte(linha)).Tokens[0].Tipo == TipoToken.Senão;
+
+    private static bool PodeTerSenão(string comando)
+    {
+        if (!comando.Contains('}'))
+            return false;
+
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(comando)));
+        return sintaxe.Diagnósticos.Count == 0 &&
+            sintaxe.Programa.Instruções.LastOrDefault() is Se { Senão: null };
     }
 
     private static bool FaltaMaisUmaLinha(string fonte, IReadOnlyList<Diagnóstico> diagnósticos)

@@ -24,3 +24,5 @@ prosa> :sair
 ```
 
 A prosa guarda as variáveis e funções até você sair, sem rodar de novo os comandos anteriores. Se um comando falhar, as mudanças dele não ficam guardadas. Se uma instrução ficou pela metade, continue na próxima linha; as aspas de cada texto precisam abrir e fechar na mesma linha. Digite `:sair` ou encerre a entrada pra fechar a prosa. Se houve erro, o Corre sinaliza a falha no código de saída mesmo que a prosa tenha continuado.
+
+Ao fechar um bloco de `se` sem `senão`, a prosa espera a próxima linha. Digite `senão` para continuar a condição ou pressione Enter numa linha em branco para rodar o `se` sozinho.

@@ -134,6 +134,41 @@ public class CorreTestes
     }
 
     [Fact]
+    public void ProseieExecutaSeSemSenãoAoReceberLinhaEmBranco()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            se (verdadeiro) { Blá("então"); }
+
+            Blá("fora");
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal($"então{Environment.NewLine}fora{Environment.NewLine}", saída);
+        Assert.Empty(erros);
+    }
+
+    [Theory]
+    [InlineData("verdadeiro", 1)]
+    [InlineData("falso", 10)]
+    public void ProseieMantémSenãoDaPróximaLinhaNoMesmoComando(string condição, int esperado)
+    {
+        var (código, saída, erros) = Execute(["proseie"], $$"""
+            Pingado conta = 0;
+            se ({{condição}}) {
+                conta = conta + 1;
+            }
+            senão {
+                conta = conta + 10;
+            }
+            se (conta == {{esperado}}) { Blá("certo"); }
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal("certo" + Environment.NewLine, saída);
+        Assert.Empty(erros);
+    }
+
+    [Fact]
     public void ProseieNãoGuardaComandoComErroERetornaFalha()
     {
         var (código, saída, erros) = Execute(["proseie"], """
