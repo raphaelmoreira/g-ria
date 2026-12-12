@@ -96,7 +96,7 @@ namespace G_Ria.Caranga
             try
             {
                 var texto = Rabisco.Text;
-                File.WriteAllText(caminho, texto, Utf8);
+                EscreverRabisco(caminho, texto);
                 _arquivo = caminho;
                 _textoGuardado = texto;
                 AtualizarTítulo();
@@ -107,6 +107,37 @@ namespace G_Ria.Caranga
             {
                 MostrarEnrosco("Vixe, num deu pra guardar o rabisco. Confere o caminho e a permissão.");
                 return false;
+            }
+        }
+
+        private static void EscreverRabisco(string caminho, string texto)
+        {
+            var conteúdo = Utf8.GetBytes(texto);
+            var provisório = Path.Combine(Path.GetDirectoryName(caminho)!, $".{Guid.NewGuid():N}.tmp");
+            var criado = false;
+            try
+            {
+                using (var arquivo = new FileStream(provisório, FileMode.CreateNew, FileAccess.Write))
+                {
+                    criado = true;
+                    arquivo.Write(conteúdo);
+                }
+                File.Move(provisório, caminho, overwrite: true);
+                criado = false;
+            }
+            finally
+            {
+                if (criado)
+                {
+                    try
+                    {
+                        File.Delete(provisório);
+                    }
+                    catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+                    {
+                        Trace.TraceError(erro.ToString());
+                    }
+                }
             }
         }
 
