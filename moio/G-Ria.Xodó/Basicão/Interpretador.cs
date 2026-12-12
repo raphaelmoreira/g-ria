@@ -1,122 +1,251 @@
+using System.Text;
+
 namespace G_ria.Xodó.Basicão;
 
-internal readonly record struct Pedaço(string? Literal, int PosiçãoNaMemória);
-
-internal sealed record InstruçãoResolvida(int? Destino, IReadOnlyList<Pedaço> Pedaços);
-
-internal sealed record ProgramaResolvido(int QuantidadeDeVariáveis, IReadOnlyList<InstruçãoResolvida> Instruções);
-
-internal sealed class Validador
+internal sealed class Interpretador(ProgramaResolvido programa, ISaída saída, int limite, CancellationToken cancelamento)
 {
-    private readonly Dictionary<string, int> _nomes = new(StringComparer.Ordinal);
-    private readonly List<Diagnóstico> _diagnósticos = [];
-
-    public (ProgramaResolvido Programa, IReadOnlyList<Diagnóstico> Diagnósticos) Resolver(Programa programa)
+    private sealed class Falha(Diagnóstico diagnóstico) : Exception(diagnóstico.Mensagem)
     {
-        var instruções = new List<InstruçãoResolvida>();
-        foreach (var instrução in programa.Instruções)
+        public Diagnóstico Diagnóstico { get; } = diagnóstico;
+    }
+
+    private sealed record TextoJunto(object Esquerda, object Direita);
+
+    private readonly object?[] _memória = new object?[programa.QuantidadeDeVariáveis];
+    private readonly Stack<object> _valores = new();
+    private int _restantes = limite;
+    private object? _resultado;
+
+    public (Vareiável? Resultado, IReadOnlyList<Diagnóstico> Diagnósticos) Rodar(Trecho trecho)
+    {
+        try
         {
+            RodarInstruções(programa.Instruções);
+            ConferirCancelamento(trecho);
+            return (_resultado switch
+            {
+                string texto => new Vareiável { Mimimi = texto },
+                long inteiro => new Vareiável { Pingado = inteiro },
+                bool booleano => new Vareiável { Bão = booleano },
+                _ => null
+            }, []);
+        }
+        catch (Falha falha)
+        {
+            return (null, [falha.Diagnóstico]);
+        }
+    }
+
+    private bool RodarInstruções(IReadOnlyList<InstruçãoResolvida> instruções)
+    {
+        foreach (var instrução in instruções)
+        {
+            if (instrução is not Repete)
+                Contar(instrução.Trecho);
+
             switch (instrução)
             {
-                case Declaração declaração:
-                    instruções.Add(ResolverAtribuição(declaração.Nome, declaração.Valor));
+                case Guarda guarda:
+                    Guardar(guarda);
                     break;
-                case Atribuição atribuição:
-                    instruções.Add(ResolverAtribuição(atribuição.Nome, atribuição.Valor));
+                case Escreve escreve:
+                    var valor = Avaliar(escreve.Valor);
+                    ExigirTipo(valor, TipoAssim.Mimimi, escreve.Valor.Trecho);
+                    saída.EscreverLinha(Texto(valor, escreve.Valor.Trecho));
+                    _resultado = null;
+                    ConferirCancelamento(escreve.Trecho);
                     break;
-                case ChamadaComoInstrução { Chamada: var chamada }:
-                    if (Conhece(chamada) && ConfereArgumentos(chamada))
-                        instruções.Add(new(null, ResolverExpressão(chamada.Argumentos[0])));
+                case Decide decide:
+                    if (RodarInstruções(Testar(decide.Condição) ? decide.Então : decide.Senão))
+                        return true;
                     break;
+                case Repete repete:
+                    RodarLaço(repete);
+                    break;
+                case Interrompe:
+                    return true;
             }
         }
-        return (new(_nomes.Count, instruções), _diagnósticos.AsReadOnly());
-    }
-
-    private InstruçãoResolvida ResolverAtribuição(Token nome, Expressão valor)
-    {
-        var pedaços = ResolverExpressão(valor);
-        if (!_nomes.TryGetValue(nome.Valor!, out var destino))
-        {
-            destino = _nomes.Count;
-            _nomes.Add(nome.Valor!, destino);
-        }
-        return new(destino, pedaços);
-    }
-
-    private List<Pedaço> ResolverExpressão(Expressão expressão)
-    {
-        var pedaços = new List<Pedaço>();
-        var pendências = new Stack<Expressão>();
-        pendências.Push(expressão);
-        while (pendências.TryPop(out var nó))
-        {
-            switch (nó)
-            {
-                case LiteralTexto literal:
-                    pedaços.Add(new(literal.Valor, -1));
-                    break;
-                case LeituraNome leitura:
-                    if (_nomes.TryGetValue(leitura.Nome.Valor!, out var posição))
-                        pedaços.Add(new(null, posição));
-                    else
-                        _diagnósticos.Add(new("GR201", $"Uai, a variável ‘{leitura.Nome.Grafia}’ ainda não foi definida.",
-                            leitura.Trecho));
-                    break;
-                case Concatenação concatenação:
-                    pendências.Push(concatenação.Direita);
-                    pendências.Push(concatenação.Esquerda);
-                    break;
-                case Parênteses parênteses:
-                    pendências.Push(parênteses.Conteúdo);
-                    break;
-                case Chamada chamada:
-                    if (Conhece(chamada) && ConfereArgumentos(chamada))
-                        _diagnósticos.Add(new("GR204", $"Ô, ‘{chamada.Nome.Grafia}’ só escreve; não devolve texto.",
-                            chamada.Trecho));
-                    break;
-            }
-        }
-        return pedaços;
-    }
-
-    private bool Conhece(Chamada chamada)
-    {
-        if (chamada.Nome.Valor is "Blá" or "escreva")
-            return true;
-        _diagnósticos.Add(new("GR202", $"Eita, não conheço a função ‘{chamada.Nome.Grafia}’.", chamada.Nome.Trecho));
         return false;
     }
 
-    private bool ConfereArgumentos(Chamada chamada)
+    private void RodarLaço(Repete repete)
     {
-        if (chamada.Argumentos.Count == 1)
-            return true;
-        _diagnósticos.Add(new("GR203", $"Calma aí, ‘{chamada.Nome.Grafia}’ pede um argumento de texto.", chamada.Trecho));
-        return false;
-    }
-}
-
-internal static class Interpretador
-{
-    public static Vareiável? Rodar(ProgramaResolvido programa, ISaída saída)
-    {
-        var memória = new string[programa.QuantidadeDeVariáveis];
-        Vareiável? resultado = null;
-        foreach (var instrução in programa.Instruções)
+        if (repete.Início is { } início)
         {
-            var texto = string.Concat(instrução.Pedaços.Select(p => p.Literal ?? memória[p.PosiçãoNaMemória]));
-            if (instrução.Destino is { } destino)
+            Contar(início.Trecho);
+            Guardar(início);
+        }
+        while (true)
+        {
+            Contar(repete.Condição.Trecho);
+            if (!Testar(repete.Condição) || RodarInstruções(repete.Corpo))
+                return;
+            if (repete.Passo is { } passo)
             {
-                memória[destino] = texto;
-                resultado = new Vareiável { Mimimi = texto };
+                Contar(passo.Trecho);
+                Guardar(passo);
+            }
+        }
+    }
+
+    private void Guardar(Guarda guarda)
+    {
+        var valor = Avaliar(guarda.Valor);
+        if (guarda.Tipo != TipoAssim.Nem)
+            ExigirTipo(valor, guarda.Tipo, guarda.Valor.Trecho);
+        if (valor is TextoJunto)
+            valor = Texto(valor, guarda.Valor.Trecho);
+        _memória[guarda.Destino] = _resultado = valor;
+    }
+
+    private bool Testar(ExpressãoResolvida expressão) => Booleano(Avaliar(expressão), expressão.Trecho);
+
+    private object Avaliar(ExpressãoResolvida expressão)
+    {
+        for (var i = 0; i < expressão.Operações.Count; i++)
+        {
+            var operação = expressão.Operações[i];
+            ConferirCancelamento(operação.Trecho);
+            try
+            {
+                switch (operação)
+                {
+                    case Constante constante:
+                        _valores.Push(constante.Valor);
+                        break;
+                    case Carrega carrega:
+                        _valores.Push(_memória[carrega.Posição]!);
+                        break;
+                    case CalculaUnária unária:
+                        var operando = _valores.Pop();
+                        if (unária.Tipo == TipoToken.Não)
+                            _valores.Push(!Booleano(operando, operação.Trecho));
+                        else
+                            _valores.Push(checked(-Inteiro(operando, operação.Trecho)));
+                        break;
+                    case Calcula binária:
+                        var direita = _valores.Pop();
+                        var esquerda = _valores.Pop();
+                        _valores.Push(Calcular(binária, esquerda, direita));
+                        break;
+                    case SaltaSe salto:
+                        if (Booleano(_valores.Peek(), salto.Trecho) == salto.Valor)
+                            i = salto.Destino - 1;
+                        else
+                            _valores.Pop();
+                        break;
+                    case ConfereBão:
+                        Booleano(_valores.Peek(), operação.Trecho);
+                        break;
+                }
+            }
+            catch (OverflowException)
+            {
+                throw new Falha(new("GR302", "Vixe, a conta estourou o tamanho de um Pingado.", operação.Trecho));
+            }
+        }
+        return _valores.Pop();
+    }
+
+    private object Calcular(Calcula operação, object esquerda, object direita)
+    {
+        var trecho = operação.Trecho;
+        var tipo = TipoDe(esquerda);
+        if (operação.Tipo is TipoToken.IgualIgual or TipoToken.Diferente)
+        {
+            ExigirTipo(direita, tipo, trecho);
+            var iguais = tipo == TipoAssim.Mimimi
+                ? string.Equals(Texto(esquerda, trecho), Texto(direita, trecho), StringComparison.Ordinal)
+                : esquerda.Equals(direita);
+            return operação.Tipo == TipoToken.IgualIgual ? iguais : !iguais;
+        }
+        if (operação.Tipo == TipoToken.Mais && tipo == TipoAssim.Mimimi)
+        {
+            ExigirTipo(direita, TipoAssim.Mimimi, trecho);
+            return new TextoJunto(esquerda, direita);
+        }
+
+        var a = Inteiro(esquerda, trecho);
+        var b = Inteiro(direita, trecho);
+        return operação.Tipo switch
+        {
+            TipoToken.Mais => checked(a + b),
+            TipoToken.Menos => checked(a - b),
+            TipoToken.Vezes => checked(a * b),
+            TipoToken.Dividido => b != 0 ? checked(a / b)
+                : throw new Falha(new("GR301", "Opa, não dá pra dividir por zero.", trecho)),
+            TipoToken.Menor => a < b,
+            TipoToken.MenorOuIgual => a <= b,
+            TipoToken.Maior => a > b,
+            TipoToken.MaiorOuIgual => a >= b,
+            _ => throw new InvalidOperationException()
+        };
+    }
+
+    private static TipoAssim TipoDe(object valor) => valor switch
+    {
+        long => TipoAssim.Pingado,
+        bool => TipoAssim.Bão,
+        _ => TipoAssim.Mimimi
+    };
+
+    private static void ExigirTipo(object valor, TipoAssim esperado, Trecho trecho)
+    {
+        var encontrado = TipoDe(valor);
+        if (encontrado != esperado)
+            throw new Falha(new("GR303", $"Uai, aqui era pra ser {esperado}, mas veio {encontrado}.", trecho));
+    }
+
+    private static long Inteiro(object valor, Trecho trecho)
+    {
+        ExigirTipo(valor, TipoAssim.Pingado, trecho);
+        return (long)valor;
+    }
+
+    private static bool Booleano(object valor, Trecho trecho)
+    {
+        ExigirTipo(valor, TipoAssim.Bão, trecho);
+        return (bool)valor;
+    }
+
+    private string Texto(object valor, Trecho trecho)
+    {
+        if (valor is string texto)
+            return texto;
+
+        var partes = new Stack<object>();
+        var linha = new StringBuilder();
+        partes.Push(valor);
+        while (partes.TryPop(out var parte))
+        {
+            ConferirCancelamento(trecho);
+            if (parte is TextoJunto junto)
+            {
+                partes.Push(junto.Direita);
+                partes.Push(junto.Esquerda);
             }
             else
             {
-                saída.EscreverLinha(texto);
-                resultado = null;
+                linha.Append((string)parte);
             }
         }
-        return resultado;
+        return linha.ToString();
     }
+
+    private void Contar(Trecho trecho)
+    {
+        ConferirCancelamento(trecho);
+        if (_restantes == 0)
+            throw new Falha(new("GR304", "Vixe, a execução bateu no limite de instruções.", trecho));
+        _restantes--;
+    }
+
+    private void ConferirCancelamento(Trecho trecho)
+    {
+        if (cancelamento.IsCancellationRequested)
+            throw new Falha(Cancelado(trecho));
+    }
+
+    internal static Diagnóstico Cancelado(Trecho trecho) => new("GR305", "Pronto, a execução foi cancelada.", trecho);
 }

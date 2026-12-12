@@ -10,21 +10,36 @@ public sealed record Análise(Programa Programa, IReadOnlyList<Diagnóstico> Dia
 public sealed record ResultadoDaLetra(
     Vareiável? Resultado, IReadOnlyList<string> Saída, IReadOnlyList<Diagnóstico> Diagnósticos);
 
+public sealed record OpçõesDeExecução(int LimiteDeInstruções = 100_000);
+
 public class Pasquale
 {
     public static Pasquale Vai { get; } = new();
 
     public Análise Analise(string papagaiada) => Preparar(papagaiada).Análise;
 
-    public ResultadoDaLetra DaALetra(string papagaiada, ISaída? saída = null)
+    public ResultadoDaLetra DaALetra(string papagaiada, ISaída? saída = null) =>
+        DaALetra(papagaiada, saída, new());
+
+    public ResultadoDaLetra DaALetra(
+        string papagaiada, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default)
     {
+        ArgumentNullException.ThrowIfNull(opções);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeInstruções);
+        if (cancelamento.IsCancellationRequested)
+        {
+            var início = new Posição(0, 1, 1);
+            return new(null, [], [Interpretador.Cancelado(new(início, início))]);
+        }
+
         var (análise, programa) = Preparar(papagaiada);
         if (programa is null)
             return new(null, [], análise.Diagnósticos);
 
         var matraca = new Matraca(saída);
-        var resultado = Interpretador.Rodar(programa, matraca);
-        return new(resultado, matraca.Linhas.AsReadOnly(), análise.Diagnósticos);
+        var (resultado, diagnósticos) = new Interpretador(programa, matraca, opções.LimiteDeInstruções, cancelamento)
+            .Rodar(análise.Programa.Trecho);
+        return new(resultado, matraca.Linhas.AsReadOnly(), diagnósticos);
     }
 
     private static (Análise Análise, ProgramaResolvido? Programa) Preparar(string papagaiada)

@@ -6,19 +6,42 @@ public sealed record Programa(IReadOnlyList<Instrução> Instruções, Trecho Tr
 
 public abstract record Instrução(Trecho Trecho) : Nó(Trecho);
 
-public sealed record Declaração(Token Nome, Expressão Valor, Trecho Trecho) : Instrução(Trecho);
+public sealed record Declaração(Token Nome, Expressão Valor, Trecho Trecho) : Instrução(Trecho)
+{
+    public TipoAssim Tipo { get; init; } = TipoAssim.Mimimi;
+}
 
 public sealed record Atribuição(Token Nome, Expressão Valor, Trecho Trecho) : Instrução(Trecho);
 
 public sealed record ChamadaComoInstrução(Chamada Chamada, Trecho Trecho) : Instrução(Trecho);
 
+public sealed record Bloco(IReadOnlyList<Instrução> Instruções, Trecho Trecho) : Nó(Trecho);
+
+public sealed record Se(Expressão Condição, Bloco Então, Bloco? Senão, Trecho Trecho) : Instrução(Trecho);
+
+public sealed record Enquanto(Expressão Condição, Bloco Corpo, Trecho Trecho) : Instrução(Trecho);
+
+public sealed record Percorre(Atribuição Início, Expressão Condição, Atribuição Passo, Bloco Corpo, Trecho Trecho)
+    : Instrução(Trecho);
+
+public sealed record Pare(Trecho Trecho) : Instrução(Trecho);
+
 public abstract record Expressão(Trecho Trecho) : Nó(Trecho);
 
 public sealed record LiteralTexto(string Valor, Trecho Trecho) : Expressão(Trecho);
 
+public sealed record LiteralInteiro(long Valor, Trecho Trecho) : Expressão(Trecho);
+
+public sealed record LiteralBooleano(bool Valor, Trecho Trecho) : Expressão(Trecho);
+
 public sealed record LeituraNome(Token Nome) : Expressão(Nome.Trecho);
 
 public sealed record Concatenação(Expressão Esquerda, Expressão Direita, Trecho Trecho) : Expressão(Trecho);
+
+public sealed record OperaçãoBinária(Expressão Esquerda, Token Operador, Expressão Direita, Trecho Trecho)
+    : Expressão(Trecho);
+
+public sealed record OperaçãoUnária(Token Operador, Expressão Operando, Trecho Trecho) : Expressão(Trecho);
 
 public sealed record Parênteses(Expressão Conteúdo, Trecho Trecho) : Expressão(Trecho);
 

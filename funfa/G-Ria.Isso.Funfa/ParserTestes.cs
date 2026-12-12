@@ -6,6 +6,19 @@ namespace G_Ria.Isso.Funfa;
 public class ParserTestes
 {
     [Fact]
+    public void RecuperaPontoEVírgulaAntesDoFimDoBlocoSemPerderSenão()
+    {
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte("se (falso) { pare } senão { Pingado n = 42; }")));
+
+        Assert.Equal("GR101", Assert.Single(sintaxe.Diagnósticos).Código);
+        var se = Assert.IsType<Se>(Assert.Single(sintaxe.Programa.Instruções));
+        Assert.IsType<Pare>(Assert.Single(se.Então.Instruções));
+        var declaração = Assert.IsType<Declaração>(Assert.Single(se.Senão!.Instruções));
+        Assert.Equal(TipoAssim.Pingado, declaração.Tipo);
+        Assert.Equal(42L, Assert.IsType<LiteralInteiro>(declaração.Valor).Valor);
+    }
+
+    [Fact]
     public void MontaÁrvoreComDeclaraçãoAtribuiçãoChamadaEGrupos()
     {
         const string rabisco = "Mimimi nome = \"A\"; nome = nome + (\"B\" + \"C\"); Blá(nome);";
