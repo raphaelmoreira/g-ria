@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Text;
 using G_Ria.Corre;
 using Xunit;
 
@@ -106,6 +108,35 @@ public class CorreTestes
         Assert.NotEqual(0, código);
         Assert.Empty(saída);
         Assert.StartsWith("GR101 1:21: ", erros);
+    }
+
+    [Fact]
+    public async Task ProseieLêEEscreveUtf8ComEntradaESaídasRedirecionadas()
+    {
+        var executável = OperatingSystem.IsWindows() ? "G-Ria.Corre.exe" : "G-Ria.Corre";
+        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        var início = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, executável))
+        {
+            ArgumentList = { "proseie" },
+            UseShellExecute = false,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardInputEncoding = utf8,
+            StandardOutputEncoding = utf8,
+            StandardErrorEncoding = utf8
+        };
+        using var processo = Process.Start(início)!;
+        var saída = processo.StandardOutput.ReadToEndAsync();
+        var erros = processo.StandardError.ReadToEndAsync();
+        await processo.StandardInput.WriteLineAsync("Blá(\"Olár, mundiça! 🪗\");");
+        await processo.StandardInput.WriteLineAsync("Blá(coração);");
+        processo.StandardInput.Close();
+        await processo.WaitForExitAsync();
+
+        Assert.NotEqual(0, processo.ExitCode);
+        Assert.Equal("Olár, mundiça! 🪗" + Environment.NewLine, await saída);
+        Assert.Contains("‘coração’ ainda não foi definida.", await erros);
     }
 
     private static (int Código, string Saída, string Erros) Execute(string[] args, string texto = "")

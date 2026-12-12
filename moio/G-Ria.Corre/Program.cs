@@ -5,8 +5,13 @@ namespace G_Ria.Corre;
 
 public static class Program
 {
-    public static int Main(string[] args) =>
-        Execute(args, Console.In, Console.Out, Console.Error, !Console.IsInputRedirected);
+    public static int Main(string[] args)
+    {
+        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        Console.InputEncoding = utf8;
+        Console.OutputEncoding = utf8;
+        return Execute(args, Console.In, Console.Out, Console.Error, !Console.IsInputRedirected);
+    }
 
     public static int Execute(string[] args, TextReader entrada, TextWriter saída, TextWriter erros,
         bool interativo = false) =>
