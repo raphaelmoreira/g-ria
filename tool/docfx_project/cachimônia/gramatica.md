@@ -60,7 +60,7 @@ se (soma == 10 e não falso) {
 }
 ```
 
-Por padrão, o Xodó para depois de 100.000 instruções (cada teste de condição de um laço também conta). O host pode configurar o limite e cancelar a execução pelo `Pasquale`.
+Por padrão, o Xodó para depois de 100.000 instruções (cada teste de condição de um laço também conta) ou se um texto passar de 1.000.000 de unidades UTF-16. O host pode ajustar os limites em `OpçõesDeExecução` e cancelar a execução pelo `Pasquale`.
 
 ## Ainda é conversa pro próximo causo
 

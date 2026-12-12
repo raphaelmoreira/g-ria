@@ -2,18 +2,19 @@ using System.Text;
 
 namespace G_ria.Xodó.Basicão;
 
-internal sealed class Interpretador(ProgramaResolvido programa, ISaída saída, int limite, CancellationToken cancelamento)
+internal sealed class Interpretador(
+    ProgramaResolvido programa, ISaída saída, OpçõesDeExecução opções, CancellationToken cancelamento)
 {
     private sealed class Falha(Diagnóstico diagnóstico) : Exception(diagnóstico.Mensagem)
     {
         public Diagnóstico Diagnóstico { get; } = diagnóstico;
     }
 
-    private sealed record TextoJunto(object Esquerda, object Direita);
+    private sealed record TextoJunto(object Esquerda, object Direita, int Tamanho);
 
     private readonly object?[] _memória = new object?[programa.QuantidadeDeVariáveis];
     private readonly Stack<object> _valores = new();
-    private int _restantes = limite;
+    private int _restantes = opções.LimiteDeInstruções;
     private object? _resultado;
 
     public (Vareiável? Resultado, IReadOnlyList<Diagnóstico> Diagnósticos) Rodar(Trecho trecho)
@@ -112,6 +113,8 @@ internal sealed class Interpretador(ProgramaResolvido programa, ISaída saída, 
                 switch (operação)
                 {
                     case Constante constante:
+                        if (constante.Valor is string texto)
+                            ConferirTamanhoDoTexto(texto.Length, constante.Trecho);
                         _valores.Push(constante.Valor);
                         break;
                     case Carrega carrega:
@@ -163,7 +166,9 @@ internal sealed class Interpretador(ProgramaResolvido programa, ISaída saída, 
         if (operação.Tipo == TipoToken.Mais && tipo == TipoAssim.Mimimi)
         {
             ExigirTipo(direita, TipoAssim.Mimimi, trecho);
-            return new TextoJunto(esquerda, direita);
+            var tamanho = (long)TamanhoDoTexto(esquerda) + TamanhoDoTexto(direita);
+            ConferirTamanhoDoTexto(tamanho, trecho);
+            return new TextoJunto(esquerda, direita, (int)tamanho);
         }
 
         var a = Inteiro(esquerda, trecho);
@@ -207,6 +212,14 @@ internal sealed class Interpretador(ProgramaResolvido programa, ISaída saída, 
     {
         ExigirTipo(valor, TipoAssim.Bão, trecho);
         return (bool)valor;
+    }
+
+    private static int TamanhoDoTexto(object valor) => valor is string texto ? texto.Length : ((TextoJunto)valor).Tamanho;
+
+    private void ConferirTamanhoDoTexto(long tamanho, Trecho trecho)
+    {
+        if (tamanho > opções.LimiteDeTexto)
+            throw new Falha(new("GR306", "Vixe, esse Mimimi passou do limite de tamanho.", trecho));
     }
 
     private string Texto(object valor, Trecho trecho)

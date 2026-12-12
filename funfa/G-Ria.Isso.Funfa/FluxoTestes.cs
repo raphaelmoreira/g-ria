@@ -116,6 +116,30 @@ public class FluxoTestes
     }
 
     [Fact]
+    public void LimitePadrãoParaCrescimentoExponencialDeTextoAntesDoLimiteDeInstruções()
+    {
+        const string rabisco = "Mimimi x = \"a\"; enquanto (verdadeiro) { x = x + x; }";
+        var retorno = Pasquale.Vai.DaALetra(rabisco);
+
+        Assert.Null(retorno.Resultado);
+        var erro = Assert.Single(retorno.Diagnósticos);
+        Assert.Equal("GR306", erro.Código);
+        Assert.Equal("x + x", rabisco[erro.Trecho.Início.Deslocamento..erro.Trecho.Fim.Deslocamento]);
+    }
+
+    [Fact]
+    public void AplicaLimiteDeTextoConfigurávelEmUnidadesUtf16ALiteraisEConcatenação()
+    {
+        var opções = new OpçõesDeExecução { LimiteDeTexto = 4 };
+        var retorno = Pasquale.Vai.DaALetra("x = \"🧉\" + \"🧉\";", null, opções);
+
+        Assert.Empty(retorno.Diagnósticos);
+        Assert.Equal("🧉🧉", retorno.Resultado?.Mimimi);
+        Assert.Equal("GR306", Assert.Single(Pasquale.Vai.DaALetra("x = \"🧉🧉!\";", null, opções).Diagnósticos).Código);
+        Assert.Equal("GR306", Assert.Single(Pasquale.Vai.DaALetra("x = \"🧉\" + (\"🧉\" + \"!\");", null, opções).Diagnósticos).Código);
+    }
+
+    [Fact]
     public void NãoComeçaExecuçãoJáCancelada()
     {
         var retorno = Pasquale.Vai.DaALetra("Blá(\"não chega aqui\");", null, new(), new(true));

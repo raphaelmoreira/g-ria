@@ -10,7 +10,10 @@ public sealed record Análise(Programa Programa, IReadOnlyList<Diagnóstico> Dia
 public sealed record ResultadoDaLetra(
     Vareiável? Resultado, IReadOnlyList<string> Saída, IReadOnlyList<Diagnóstico> Diagnósticos);
 
-public sealed record OpçõesDeExecução(int LimiteDeInstruções = 100_000);
+public sealed record OpçõesDeExecução(int LimiteDeInstruções = 100_000)
+{
+    public int LimiteDeTexto { get; init; } = 1_000_000;
+}
 
 public class Pasquale
 {
@@ -26,6 +29,7 @@ public class Pasquale
     {
         ArgumentNullException.ThrowIfNull(opções);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeInstruções);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeTexto);
         if (cancelamento.IsCancellationRequested)
         {
             var início = new Posição(0, 1, 1);
@@ -37,7 +41,7 @@ public class Pasquale
             return new(null, [], análise.Diagnósticos);
 
         var matraca = new Matraca(saída);
-        var (resultado, diagnósticos) = new Interpretador(programa, matraca, opções.LimiteDeInstruções, cancelamento)
+        var (resultado, diagnósticos) = new Interpretador(programa, matraca, opções, cancelamento)
             .Rodar(análise.Programa.Trecho);
         return new(resultado, matraca.Linhas.AsReadOnly(), diagnósticos);
     }
