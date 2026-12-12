@@ -131,4 +131,16 @@ public class InteligênciaTestes
         Assert.Empty(Motor.Rode(fonte, Caminho.Interpretador).Diagnósticos);
         Assert.Empty(Motor.Rode(fonte, Caminho.Bytecode).Diagnósticos);
     }
+
+    [Fact]
+    public void NaoConfundeProximaInstrucaoComContinuacaoDoComando()
+    {
+        var declaração = Assert.Single(NoCursor("funca|\ndobro(2);").Sugestões);
+        Assert.Equal("função () {\n    \n}", declaração.Inserção);
+        var consulta = NoCursor("função teste() { devo|\nn = 1; }");
+        Assert.Equal("devolve ;", Assert.Single(consulta.Sugestões).Inserção);
+        var programa = "função teste() { devolve ;\nn = 1; }";
+        Assert.Empty(Motor.Rode(programa, Caminho.Interpretador).Diagnósticos);
+        Assert.Empty(Motor.Rode(programa, Caminho.Bytecode).Diagnósticos);
+    }
 }

@@ -43,7 +43,8 @@ public static class Inteligência
     {
         posição = Math.Clamp(posição, 0, fonte.Length);
         if (fonte.Length > Motor.LimiteDeFonte) return new(posição, posição, "", [], null);
-        var tokens = Lexador.Ler(new(fonte)).Tokens;
+        var origem = new Fonte(fonte);
+        var tokens = Lexador.Ler(origem).Tokens;
         var catálogo = Catálogo.ToList();
         var funções = new Dictionary<string, string[]>(StringComparer.Ordinal) { ["Blá"] = ["texto"] };
         var profundidade = 0;
@@ -102,13 +103,14 @@ public static class Inteligência
         var prefixo = fonte[início..posição];
         var filtro = SemAcentos(prefixo);
         var resto = fonte[fim..];
-        var próximo = tokens.First(t => t.Trecho.Início.Deslocamento >= fim).Tipo;
+        var próximo = tokens.First(t => t.Trecho.Início.Deslocamento >= fim);
+        var mesmaLinha = próximo.Trecho.Início.Linha == origem.PosiçãoEm(fim).Linha;
         return new(início, fim, prefixo, catálogo
             .Where(c => SemAcentos(c.Nome).StartsWith(filtro, StringComparison.OrdinalIgnoreCase))
-            .Select(c => PreservarContinuação(c, resto, próximo)).ToArray(), ajuda);
+            .Select(c => PreservarContinuação(c, resto, próximo.Tipo, mesmaLinha)).ToArray(), ajuda);
     }
 
-    private static Sugestão PreservarContinuação(Sugestão item, string resto, TipoToken próximo)
+    private static Sugestão PreservarContinuação(Sugestão item, string resto, TipoToken próximo, bool mesmaLinha)
     {
         // Preserve só uma continuação compatível, nunca qualquer texto à direita:
         // `pare }` ainda precisa de ;, enquanto `Mimimi` antes de nome precisa de espaço.
@@ -120,10 +122,10 @@ public static class Inteligência
             {
                 "sepá" or "enquanto" or "percorre" => próximo == TipoToken.AbreParêntese,
                 "dalinha" => próximo == TipoToken.AbreChave,
-                "Mimimi" or "Pingado" or "Bão" or "função" => próximo == TipoToken.Nome,
-                "devolve" => expressão || próximo == TipoToken.PontoEVírgula,
+                "Mimimi" or "Pingado" or "Bão" or "função" => mesmaLinha && próximo == TipoToken.Nome,
+                "devolve" => mesmaLinha && expressão || próximo == TipoToken.PontoEVírgula,
                 "pare" => próximo == TipoToken.PontoEVírgula,
-                "e" or "ou" or "não" => expressão,
+                "e" or "ou" or "não" => mesmaLinha && expressão,
                 _ => false
             };
         if (!preservar) return item;
