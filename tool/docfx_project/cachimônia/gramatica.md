@@ -62,6 +62,8 @@ se (soma == 10 e não falso) {
 
 Por padrão, o Xodó para depois de 100.000 instruções (cada teste de condição de um laço também conta) ou se um texto passar de 1.000.000 de unidades UTF-16. O host pode ajustar os limites em `OpçõesDeExecução` e cancelar a execução pelo `Pasquale`.
 
+Já dá pra [rodar arquivos e prosear com o Corre](corre.md).
+
 ## Ainda é conversa pro próximo causo
 
-Funções do usuário, compilador, REPL e integração do motor com o painel da Caranga fazem parte da proposta, mas ainda não rodam.
+Funções do usuário, compilador e integração do motor com o painel da Caranga fazem parte da proposta, mas ainda não rodam.
