@@ -114,7 +114,9 @@ public static class Inteligência
         // `pare }` ainda precisa de ;, enquanto `Mimimi` antes de nome precisa de espaço.
         var próximo = próximos[0].Tipo;
         var atribuição = próximo == TipoToken.Nome && próximos.Count > 1 && próximos[1].Tipo == TipoToken.Igual;
-        var expressão = !atribuição && próximos[0].Valor != "Blá" && próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or
+        var chamadaNativa = próximo == TipoToken.Nome && próximos[0].Valor == "Blá" &&
+            próximos.Count > 1 && próximos[1].Tipo == TipoToken.AbreParêntese;
+        var expressão = !atribuição && !chamadaNativa && próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or
             TipoToken.Verdadeiro or TipoToken.Falso or TipoToken.Menos or TipoToken.Não or TipoToken.AbreParêntese;
         var preservar = item.Categoria is "Função nativa" or "Sua função"
             ? próximo == TipoToken.AbreParêntese

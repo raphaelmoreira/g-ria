@@ -162,6 +162,8 @@ public class InteligênciaTestes
     [InlineData("função resposta() { devo|\n42; }", "devolve")]
     [InlineData("função resposta() { devo|\n(42); }", "devolve")]
     [InlineData("função resposta(n) { devo|\nn + 1; }", "devolve")]
+    [InlineData("função resposta() { devo|\n\"Blá\"; }", "devolve")]
+    [InlineData("função resposta(Blá) { devo|\nBlá; }", "devolve")]
     public void PreservaContinuacoesMultilinhaValidas(string código, string nome)
     {
         var consulta = NoCursor(código);
