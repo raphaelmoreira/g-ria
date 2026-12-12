@@ -1,0 +1,28 @@
+// A busca de functions.cscs, sem lista de cache nem raiz quadrada.
+função éPrimo(n) {
+    se (n < 2) {
+        devolve falso;
+    }
+    percorre (divisor = 2; divisor <= n / divisor; divisor = divisor + 1) {
+        se (n / divisor * divisor == n) {
+            devolve falso;
+        }
+    }
+    devolve verdadeiro;
+}
+
+função contaPrimos(limite) {
+    quantidade = 0;
+    percorre (n = 2; n < limite; n = n + 1) {
+        se (éPrimo(n)) {
+            quantidade = quantidade + 1;
+        }
+    }
+    devolve quantidade;
+}
+
+se (contaPrimos(20) == 8 e não éPrimo(1) e éPrimo(2) e não éPrimo(49)) {
+    Blá("Primos abaixo de 20: deu certinho!");
+} senão {
+    Blá("Uai, essa conta de primos não bateu.");
+}

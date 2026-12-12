@@ -26,6 +26,10 @@ public sealed record Percorre(Atribuição Início, Expressão Condição, Atrib
 
 public sealed record Pare(Trecho Trecho) : Instrução(Trecho);
 
+public sealed record Função(Token Nome, IReadOnlyList<Token> Parâmetros, Bloco Corpo, Trecho Trecho) : Instrução(Trecho);
+
+public sealed record Devolve(Expressão? Valor, Trecho Trecho) : Instrução(Trecho);
+
 public abstract record Expressão(Trecho Trecho) : Nó(Trecho);
 
 public sealed record LiteralTexto(string Valor, Trecho Trecho) : Expressão(Trecho);
