@@ -128,7 +128,8 @@ public static class Program
         return diagnósticos.All(diagnóstico => diagnóstico.Código switch
         {
             "GR101" => diagnóstico.Trecho.Início.Deslocamento == fimDoÚltimoToken,
-            "GR102" or "GR103" or "GR104" or "GR105" => diagnóstico.Trecho.Início.Deslocamento == fonte.Length,
+            "GR102" or "GR103" or "GR104" or "GR105" or "GR107" or "GR108" =>
+                diagnóstico.Trecho.Início.Deslocamento == fonte.Length,
             _ => false
         });
     }

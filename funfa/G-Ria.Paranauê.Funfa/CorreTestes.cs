@@ -87,6 +87,22 @@ public class CorreTestes
     }
 
     [Fact]
+    public void ProseieEsperaAbrirEFecharBlocoDeFluxoEmMaisDeUmaLinha()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            se (1 == 1)
+            {
+                Blá("dentro");
+            }
+            Blá("fora");
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal($"dentro{Environment.NewLine}fora{Environment.NewLine}", saída);
+        Assert.Empty(erros);
+    }
+
+    [Fact]
     public void ProseieNãoGuardaComandoComErroERetornaFalha()
     {
         var (código, saída, erros) = Execute(["proseie"], """

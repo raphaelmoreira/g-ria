@@ -6,6 +6,19 @@ namespace G_Ria.Isso.Funfa;
 public class ParserTestes
 {
     [Fact]
+    public void RecuperaPontoEVírgulaAntesDoFimDoBlocoSemPerderSenão()
+    {
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte("se (falso) { pare } senão { Pingado n = 42; }")));
+
+        Assert.Equal("GR101", Assert.Single(sintaxe.Diagnósticos).Código);
+        var se = Assert.IsType<Se>(Assert.Single(sintaxe.Programa.Instruções));
+        Assert.IsType<Pare>(Assert.Single(se.Então.Instruções));
+        var declaração = Assert.IsType<Declaração>(Assert.Single(se.Senão!.Instruções));
+        Assert.Equal(TipoAssim.Pingado, declaração.Tipo);
+        Assert.Equal(42L, Assert.IsType<LiteralInteiro>(declaração.Valor).Valor);
+    }
+
+    [Fact]
     public void MontaÁrvoreComDeclaraçãoAtribuiçãoChamadaEGrupos()
     {
         const string rabisco = "Mimimi nome = \"A\"; nome = nome + (\"B\" + \"C\"); Blá(nome);";
@@ -26,6 +39,28 @@ public class ParserTestes
         var chamada = Assert.IsType<ChamadaComoInstrução>(nós[2]).Chamada;
         Assert.Equal("Blá", chamada.Nome.Valor);
         Assert.IsType<LeituraNome>(Assert.Single(chamada.Argumentos));
+    }
+
+    [Fact]
+    public void RecuperaSeInválidoSemFecharOBlocoExterno()
+    {
+        const string rabisco = "se (verdadeiro) { se () {} Blá(\"dentro\"); } Blá(\"fora\");";
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(rabisco)));
+
+        Assert.Equal("GR104", Assert.Single(sintaxe.Diagnósticos).Código);
+        Assert.Collection(sintaxe.Programa.Instruções,
+            nó =>
+            {
+                var bloco = Assert.IsType<Se>(nó).Então;
+                ConferirChamada(Assert.Single(bloco.Instruções), "dentro");
+            },
+            nó => ConferirChamada(nó, "fora"));
+
+        static void ConferirChamada(Instrução instrução, string esperado)
+        {
+            var chamada = Assert.IsType<ChamadaComoInstrução>(instrução).Chamada;
+            Assert.Equal(esperado, Assert.IsType<LiteralTexto>(Assert.Single(chamada.Argumentos)).Valor);
+        }
     }
 
     [Fact]

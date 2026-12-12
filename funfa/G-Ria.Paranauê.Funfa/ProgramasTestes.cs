@@ -19,6 +19,18 @@ public class ProgramasTestes
         Assert.Equal(esperado, Assert.Single(retorno.Saída));
     }
 
+    [Theory]
+    [InlineData("if_while_bool.gria", "dentro do senão|dentro do senão|dentro do senão|dentro do se: pare|enquanto acabou|booleanos conferem|cond4")]
+    [InlineData("test.gria", "contas conferem|lulu_la1|atribuições conferem")]
+    public void RodaCenáriosPortadosDoCscs(string arquivo, string esperado)
+    {
+        var fonte = Fonte.DeUtf8(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, arquivo)));
+        var retorno = Pasquale.Vai.DaALetra(fonte.Texto);
+
+        Assert.Empty(retorno.Diagnósticos);
+        Assert.Equal(esperado.Split('|'), retorno.Saída);
+    }
+
     [Fact]
     public void ExecuçõesDistintasNaMesmaFachadaNãoCompartilhamVariáveis()
     {
