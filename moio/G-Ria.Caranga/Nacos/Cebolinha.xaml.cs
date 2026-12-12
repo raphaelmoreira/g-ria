@@ -17,17 +17,18 @@ public partial class Cebolinha
     
     protected override void OnPreviewKeyDown(KeyEventArgs queCeFez)
     {
-        if (queCeFez.Key != Key.Tab)
+        if (queCeFez.Key != Key.Tab || Keyboard.Modifiers != ModifierKeys.None || IsReadOnly)
         {
+            base.OnPreviewKeyDown(queCeFez);
             return;
         }
         
         const int tamanhoDoEmpurrão = 4;
         var empurrão = new string(' ', tamanhoDoEmpurrão);
-        var trilhoDatilografo = CaretIndex;
-        
-        Text = Text.Insert(trilhoDatilografo, empurrão);
-        CaretIndex = trilhoDatilografo + tamanhoDoEmpurrão + 1;
+        var trilhoDatilografo = SelectionStart;
+
+        SelectedText = empurrão;
+        Select(trilhoDatilografo + tamanhoDoEmpurrão, 0);
         
         queCeFez.Handled = true;
     }

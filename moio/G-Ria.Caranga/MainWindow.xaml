@@ -1,20 +1,58 @@
-﻿<Window x:Class="G_Ria.Caranga.MainWindow"
+<Window x:Class="G_Ria.Caranga.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:nacos="clr-namespace:G_Ria.Caranga.Nacos"
-        mc:Ignorable="d"
-        Title="Caranga Studio® - 2023" Height="450" Width="800">
-    
-    <Grid>
-        <nacos:Cebolinha x:Name="Rabisco" Width="350" Height="100"></nacos:Cebolinha>
-        
-        <ToolBarPanel>
-            <Button x:Name="DarPartida" Width="100" Height="50" Click="DarPartida_OnClick">Dá partida</Button>
-            <TextBlock x:Name="Matraca" Width="350" Height="100" ></TextBlock>
-        </ToolBarPanel>
-        
-    </Grid>
-    
+        Title="Caranga Studio" Height="640" Width="880" MinHeight="390" MinWidth="560"
+        WindowStartupLocation="CenterScreen" Language="pt-BR" Closing="AoFechar">
+    <Window.CommandBindings>
+        <CommandBinding Command="New" Executed="Novo_OnExecuted" CanExecute="Arquivo_CanExecute" />
+        <CommandBinding Command="Open" Executed="Abrir_OnExecuted" CanExecute="Arquivo_CanExecute" />
+        <CommandBinding Command="Save" Executed="Salvar_OnExecuted" CanExecute="Arquivo_CanExecute" />
+    </Window.CommandBindings>
+    <DockPanel>
+        <ToolBar DockPanel.Dock="Top">
+            <Button Command="New" Padding="8,4">Novo rabisco</Button>
+            <Button Command="Open" Padding="8,4">Abre o trem</Button>
+            <Button Command="Save" Padding="8,4">Guarda o trem</Button>
+            <Separator />
+            <Button x:Name="DarPartida" Click="DarPartida_OnClick" Padding="8,4">Dá partida</Button>
+            <Button x:Name="PuxarFreio" Click="PuxarFreio_OnClick" IsEnabled="False" Padding="8,4">Puxa o freio</Button>
+        </ToolBar>
+        <StatusBar DockPanel.Dock="Bottom">
+            <TextBlock x:Name="Recado" Text="Caranga no ponto, sô." />
+        </StatusBar>
+        <Grid Margin="12,8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*" MinHeight="100" />
+                <RowDefinition Height="5" />
+                <RowDefinition Height="2*" MinHeight="100" />
+            </Grid.RowDefinitions>
+            <GroupBox Header="Cebolinha — rabisca aí">
+                <nacos:Cebolinha x:Name="Rabisco" Margin="6" Padding="6" FontFamily="Consolas" FontSize="16"
+                                 HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                 TextChanged="Rabisco_OnTextChanged" />
+            </GroupBox>
+            <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          ResizeDirection="Rows" Background="Transparent"
+                          AutomationProperties.Name="Ajusta o tamanho da Matraca" />
+            <GroupBox x:Name="Matraca" Grid.Row="2" Header="Matraca — escuta o que saiu">
+                <ScrollViewer x:Name="PapelDaMatraca" Margin="6" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="Saida" FontFamily="Consolas" FontSize="15" TextWrapping="Wrap" />
+                        <ItemsControl x:Name="Tropecos">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Click="Tropeco_OnClick" HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Left" Margin="0,2" Padding="6,4"
+                                            ToolTip="Clica pra ir onde o trem tropeçou.">
+                                        <TextBlock Text="{Binding Recado}" TextWrapping="Wrap" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </GroupBox>
+        </Grid>
+    </DockPanel>
 </Window>
