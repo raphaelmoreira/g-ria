@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/funfa/">
+    <Project Path="funfa/G-Ria.Isso.Funfa/G-Ria.Isso.Funfa.csproj" />
+    <Project Path="funfa/G-Ria.Paranauê.Funfa/G-Ria.Paranauê.Funfa.csproj" />
+  </Folder>
+  <Folder Name="/moio/">
+    <Project Path="moio/G-Ria.Caranga/G-Ria.Caranga.csproj" />
+    <Project Path="moio/G-Ria.Corre/G-Ria.Corre.csproj" />
+    <Project Path="moio/G-Ria.Paranauê/G-Ria.Paranauê.csproj" />
+    <Project Path="moio/G-Ria.Xodó/G-Ria.Xodó.csproj" />
+  </Folder>
+</Solution>

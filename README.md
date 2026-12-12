@@ -36,8 +36,8 @@ dotnet run --project moio/G-Ria.Corre -- rode ola.griac
 dotnet run --project moio/G-Ria.Caranga
 
 # Rodar os testes
-dotnet test G-Ria.sln                                  # Windows
-dotnet test G-Ria.sln -p:EnableWindowsTargeting=true   # Linux / macOS
+dotnet test G-Ria.slnx                                  # Windows
+dotnet test G-Ria.slnx -p:EnableWindowsTargeting=true   # Linux / macOS
 ```
 
 Guias completos: [Corre (CLI e REPL)](tool/docfx_project/cachimônia/corre.md), [Caranga Studio (IDE)](tool/docfx_project/cachimônia/caranga.md) e [gramática](tool/docfx_project/cachimônia/gramatica.md).
