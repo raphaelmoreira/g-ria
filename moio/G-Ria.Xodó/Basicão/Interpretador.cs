@@ -5,15 +5,21 @@ namespace G_ria.Xodó.Basicão;
 internal sealed class Interpretador(
     ProgramaResolvido programa, ISaída saída, OpçõesDeExecução opções, CancellationToken cancelamento)
 {
+    private const int LimiteDeChamadas = 32;
+
     private sealed class Falha(Diagnóstico diagnóstico) : Exception(diagnóstico.Mensagem)
     {
         public Diagnóstico Diagnóstico { get; } = diagnóstico;
     }
 
     private sealed record TextoJunto(object Esquerda, object Direita, int Tamanho);
+    private readonly record struct CursorDeBloco(IReadOnlyList<InstruçãoResolvida> Instruções,
+        int Índice = 0, Repete? Laço = null);
 
-    private readonly object?[] _memória = new object?[programa.QuantidadeDeVariáveis];
+    private readonly object?[] _globais = new object?[programa.QuantidadeDeVariáveis];
     private readonly Stack<object> _valores = new();
+    private object?[]? _locais;
+    private int _profundidade;
     private int _restantes = opções.LimiteDeInstruções;
     private object? _resultado;
 
@@ -37,10 +43,30 @@ internal sealed class Interpretador(
         }
     }
 
-    private bool RodarInstruções(IReadOnlyList<InstruçãoResolvida> instruções)
+    private object? RodarInstruções(IReadOnlyList<InstruçãoResolvida> instruções)
     {
-        foreach (var instrução in instruções)
+        var pendentes = new Stack<CursorDeBloco>();
+        var bloco = new CursorDeBloco(instruções);
+        while (true)
         {
+            if (bloco.Índice == bloco.Instruções.Count)
+            {
+                if (bloco.Laço is { } laço)
+                {
+                    PrepararLaço(laço.Passo);
+                    if (TestarLaço(laço))
+                    {
+                        bloco = bloco with { Índice = 0 };
+                        continue;
+                    }
+                }
+                if (!pendentes.TryPop(out bloco))
+                    return null;
+                continue;
+            }
+
+            var instrução = bloco.Instruções[bloco.Índice];
+            bloco = bloco with { Índice = bloco.Índice + 1 };
             if (instrução is not Repete)
                 Contar(instrução.Trecho);
 
@@ -53,41 +79,51 @@ internal sealed class Interpretador(
                     var valor = Avaliar(escreve.Valor);
                     ExigirTipo(valor, TipoAssim.Mimimi, escreve.Valor.Trecho);
                     saída.EscreverLinha(Texto(valor, escreve.Valor.Trecho));
-                    _resultado = null;
+                    if (_locais is null)
+                        _resultado = null;
                     ConferirCancelamento(escreve.Trecho);
                     break;
+                case Chama chama:
+                    ExecutarOperações(chama.Chamada);
+                    if (_locais is null)
+                        _resultado = null;
+                    break;
                 case Decide decide:
-                    if (RodarInstruções(Testar(decide.Condição) ? decide.Então : decide.Senão))
-                        return true;
+                    pendentes.Push(bloco);
+                    bloco = new(Testar(decide.Condição) ? decide.Então : decide.Senão);
                     break;
                 case Repete repete:
-                    RodarLaço(repete);
+                    PrepararLaço(repete.Início);
+                    if (TestarLaço(repete))
+                    {
+                        pendentes.Push(bloco);
+                        bloco = new(repete.Corpo, Laço: repete);
+                    }
                     break;
                 case Interrompe:
-                    return true;
+                    while (bloco.Laço is null)
+                        bloco = pendentes.Pop();
+                    bloco = pendentes.Pop();
+                    break;
+                case Retorna retorna:
+                    return retorna.Valor is null ? null : Avaliar(retorna.Valor);
             }
         }
-        return false;
     }
 
-    private void RodarLaço(Repete repete)
+    private void PrepararLaço(Guarda? atribuição)
     {
-        if (repete.Início is { } início)
+        if (atribuição is not null)
         {
-            Contar(início.Trecho);
-            Guardar(início);
+            Contar(atribuição.Trecho);
+            Guardar(atribuição);
         }
-        while (true)
-        {
-            Contar(repete.Condição.Trecho);
-            if (!Testar(repete.Condição) || RodarInstruções(repete.Corpo))
-                return;
-            if (repete.Passo is { } passo)
-            {
-                Contar(passo.Trecho);
-                Guardar(passo);
-            }
-        }
+    }
+
+    private bool TestarLaço(Repete laço)
+    {
+        Contar(laço.Condição.Trecho);
+        return Testar(laço.Condição);
     }
 
     private void Guardar(Guarda guarda)
@@ -97,12 +133,22 @@ internal sealed class Interpretador(
             ExigirTipo(valor, guarda.Tipo, guarda.Valor.Trecho);
         if (valor is TextoJunto)
             valor = Texto(valor, guarda.Valor.Trecho);
-        _memória[guarda.Destino] = _resultado = valor;
+        Memória(guarda.Destino)[guarda.Destino.Posição] = valor;
+        if (_locais is null)
+            _resultado = valor;
     }
+
+    private object?[] Memória(Endereço endereço) => endereço.Global ? _globais : _locais!;
 
     private bool Testar(ExpressãoResolvida expressão) => Booleano(Avaliar(expressão), expressão.Trecho);
 
     private object Avaliar(ExpressãoResolvida expressão)
+    {
+        ExecutarOperações(expressão);
+        return _valores.Pop();
+    }
+
+    private void ExecutarOperações(ExpressãoResolvida expressão)
     {
         for (var i = 0; i < expressão.Operações.Count; i++)
         {
@@ -118,7 +164,13 @@ internal sealed class Interpretador(
                         _valores.Push(constante.Valor);
                         break;
                     case Carrega carrega:
-                        _valores.Push(_memória[carrega.Posição]!);
+                        var valor = Memória(carrega.Endereço)[carrega.Endereço.Posição]
+                            ?? throw new Falha(new("GR201", $"Uai, a variável ‘{carrega.Nome}’ ainda não foi definida.",
+                                carrega.Trecho));
+                        _valores.Push(valor);
+                        break;
+                    case Invoca invoca:
+                        Invocar(invoca);
                         break;
                     case CalculaUnária unária:
                         var operando = _valores.Pop();
@@ -148,7 +200,36 @@ internal sealed class Interpretador(
                 throw new Falha(new("GR302", "Vixe, a conta estourou o tamanho de um Pingado.", operação.Trecho));
             }
         }
-        return _valores.Pop();
+    }
+
+    private void Invocar(Invoca chamada)
+    {
+        if (_profundidade == LimiteDeChamadas)
+            throw new Falha(new("GR307",
+                $"Vixe, ‘{chamada.Nome}’ chamou função demais: a pilha só aguenta {LimiteDeChamadas} chamadas de uma vez.",
+                chamada.Trecho));
+
+        Contar(chamada.Trecho);
+        var função = programa.Funções[chamada.Função];
+        var locais = new object?[função.QuantidadeDeLocais];
+        for (var i = chamada.Aridade - 1; i >= 0; i--)
+            locais[i] = _valores.Pop();
+
+        var locaisDoChamador = _locais;
+        _locais = locais;
+        _profundidade++;
+        try
+        {
+            var retorno = RodarInstruções(função.Corpo);
+            if (!chamada.DescartaResultado)
+                _valores.Push(retorno ?? throw new Falha(new("GR308",
+                    $"Uai, ‘{chamada.Nome}’ não devolveu valor pra usar aqui.", chamada.Trecho)));
+        }
+        finally
+        {
+            _profundidade--;
+            _locais = locaisDoChamador;
+        }
     }
 
     private object Calcular(Calcula operação, object esquerda, object direita)
@@ -166,7 +247,13 @@ internal sealed class Interpretador(
         if (operação.Tipo == TipoToken.Mais && tipo == TipoAssim.Mimimi)
         {
             ExigirTipo(direita, TipoAssim.Mimimi, trecho);
-            var tamanho = (long)TamanhoDoTexto(esquerda) + TamanhoDoTexto(direita);
+            var tamanhoEsquerda = TamanhoDoTexto(esquerda);
+            var tamanhoDireita = TamanhoDoTexto(direita);
+            if (tamanhoEsquerda == 0)
+                return direita;
+            if (tamanhoDireita == 0)
+                return esquerda;
+            var tamanho = (long)tamanhoEsquerda + tamanhoDireita;
             ConferirTamanhoDoTexto(tamanho, trecho);
             return new TextoJunto(esquerda, direita, (int)tamanho);
         }

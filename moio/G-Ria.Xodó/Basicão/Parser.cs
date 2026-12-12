@@ -84,6 +84,14 @@ public static class Parser
                 case TipoToken.Pare:
                     Avançar();
                     return new Pare(new(início, FecharInstrução()));
+                case TipoToken.Função:
+                    if (_blocosAbertos > 0)
+                        _diagnósticos.Add(new("GR111", "Opa, ‘função’ só pode ser declarada fora de blocos.", Atual.Trecho));
+                    return LerFunção();
+                case TipoToken.Devolve:
+                    Avançar();
+                    var valor = Atual.Tipo == TipoToken.PontoEVírgula ? null : LerExpressão();
+                    return new Devolve(valor, new(início, FecharInstrução()));
             }
 
             var tipo = Atual.Tipo switch
@@ -108,6 +116,26 @@ public static class Parser
             var trecho = new Trecho(início, FecharInstrução());
             return tipo == TipoAssim.Nem ? new Atribuição(nome, expressão, trecho)
                 : new Declaração(nome, expressão, trecho) { Tipo = tipo };
+        }
+
+        private Função LerFunção()
+        {
+            var início = Avançar().Trecho.Início;
+            var nome = Exigir(TipoToken.Nome, "GR102", "Cadê o nome dessa função?");
+            AbrirParêntese();
+            var parâmetros = new List<Token>();
+            if (Atual.Tipo != TipoToken.FechaParêntese)
+            {
+                parâmetros.Add(Exigir(TipoToken.Nome, "GR102", "Cadê o nome desse parâmetro?"));
+                while (Atual.Tipo == TipoToken.Vírgula)
+                {
+                    Avançar();
+                    parâmetros.Add(Exigir(TipoToken.Nome, "GR102", "Cadê o nome desse parâmetro?"));
+                }
+            }
+            FecharParêntese();
+            var corpo = LerBloco();
+            return new(nome, parâmetros.AsReadOnly(), corpo, new(início, corpo.Trecho.Fim));
         }
 
         private Percorre LerPercorre()
@@ -305,7 +333,8 @@ public static class Parser
 
         private bool ComeçaInstrução() =>
             Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Bão or TipoToken.Se or
-                TipoToken.Enquanto or TipoToken.Percorre or TipoToken.Pare ||
+                TipoToken.Enquanto or TipoToken.Percorre or TipoToken.Pare or TipoToken.Devolve ||
+            _blocosAbertos == 0 && Atual.Tipo == TipoToken.Função ||
             Atual.Tipo == TipoToken.Nome && PróximoTipo is TipoToken.Igual or TipoToken.AbreParêntese;
 
         private Token Exigir(TipoToken tipo, string código, string mensagem)

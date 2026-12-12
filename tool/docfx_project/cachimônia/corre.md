@@ -4,6 +4,7 @@ Com o SDK do .NET 10 instalado, rode um arquivo `.gria` em UTF-8 a partir da rai
 
 ```sh
 dotnet run --project moio/G-Ria.Corre -- rode funfa/G-Ria.Paranauê.Funfa/ola-do-manual.gria
+dotnet run --project moio/G-Ria.Corre -- rode funfa/G-Ria.Paranauê.Funfa/functions.gria
 ```
 
 A saída do programa vai pra saída padrão. Se der ruim, os diagnósticos vão pra saída de erro com código e posição (linha:coluna), e o Corre termina com código diferente de zero.

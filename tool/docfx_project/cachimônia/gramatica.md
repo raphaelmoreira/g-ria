@@ -1,6 +1,6 @@
 # Gramática do primeiro rabisco
 
-O Xodó já roda programas com texto, números, booleanos, decisões e laços. Use `Mimimi` pra declarar texto e `Blá` pra mandar uma linha pra saída. O `escreva` do artigo faz a mesma coisa.
+O Xodó já roda programas com texto, números, booleanos, decisões, laços e funções. Use `Mimimi` pra declarar texto e `Blá` pra mandar uma linha pra saída. O `escreva` do artigo faz a mesma coisa.
 
 ```text
 Mimimi texto = "Olár, mundiça!";
@@ -10,14 +10,16 @@ Blá(texto);
 ## O que já funfa
 
 ```ebnf
-programa   = { instrução } ;
+programa   = { função | instrução } ;
+função     = "função" nome "(" [ nome { "," nome } ] ")" bloco ;
 instrução  = tipo atribuição ";"
            | atribuição ";"
            | chamada ";"
            | "se" "(" expressão ")" bloco [ "senão" bloco ]
            | "enquanto" "(" expressão ")" bloco
            | "percorre" "(" atribuição ";" expressão ";" atribuição ")" bloco
-           | "pare" ";" ;
+           | "pare" ";"
+           | "devolve" [ expressão ] ";" ;
 tipo       = "Mimimi" | "Pingado" | "Bão" ;
 atribuição = nome "=" expressão ;
 bloco      = "{" { instrução } "}" ;
@@ -40,7 +42,10 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - `Bão` é o tipo de `verdadeiro` e `falso`. Condições e operadores lógicos pedem booleanos. `e` não avalia a direita se a esquerda for falsa; `ou` não avalia a direita se a esquerda for verdadeira.
 - Atribuir a um nome novo cria a variável no escopo atual. Ler antes de definir dá erro. Uma declaração explícita fixa o tipo e, dentro de um bloco, pode esconder um nome de fora. Uma atribuição sem declaração atualiza a variável visível; nomes criados no bloco não saem dele.
 - `percorre` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `pare` sai só do laço mais próximo, sem executar o passo.
-- As únicas chamadas disponíveis são `Blá(texto)` e seu apelido `escreva(texto)`: cada uma aceita um texto, escreve uma linha e não devolve valor. Por isso elas não podem ser usadas como valor de outra expressão.
+- `Blá(texto)` e seu apelido `escreva(texto)` aceitam um texto, escrevem uma linha e não devolvem valor. Por isso elas não podem ser usadas como valor de outra expressão.
+- Declare funções fora dos blocos. Dá pra chamar antes da declaração, inclusive em recursão. Passe um argumento pra cada parâmetro; os argumentos são avaliados da esquerda pra direita antes de entrar na função.
+- Cada chamada tem seus próprios parâmetros e variáveis locais: não enxerga as variáveis locais de quem chamou. Nomes globais continuam visíveis, mas precisam ter recebido um valor pra poder ser lidos.
+- `devolve` sai da função na hora, até de dentro de um laço. `devolve;` e chegar ao fim do corpo não dão valor; se a chamada estiver numa expressão, ela precisa devolver um valor. Uma chamada usada sozinha descarta o valor devolvido.
 
 ```text
 // A atribuição também pode apresentar a variável.
@@ -60,10 +65,10 @@ se (soma == 10 e não falso) {
 }
 ```
 
-Por padrão, o Xodó para depois de 100.000 instruções (cada teste de condição de um laço também conta) ou se um texto passar de 1.000.000 de unidades UTF-16. O host pode ajustar os limites em `OpçõesDeExecução` e cancelar a execução pelo `Pasquale`.
+Por padrão, o Xodó para depois de 100.000 instruções (cada teste de condição de um laço e cada chamada de função do usuário também contam) ou se um texto passar de 1.000.000 de unidades UTF-16. O host pode ajustar esses dois limites em `OpçõesDeExecução` e cancelar a execução pelo `Pasquale`. A pilha tem espaço pra até 32 chamadas de funções do usuário ao mesmo tempo.
 
 Já dá pra [rodar arquivos e prosear com o Corre](corre.md).
 
 ## Ainda é conversa pro próximo causo
 
-Funções do usuário, compilador e integração do motor com o painel da Caranga fazem parte da proposta, mas ainda não rodam.
+Compilador e integração do motor com o painel da Caranga fazem parte da proposta, mas ainda não rodam.

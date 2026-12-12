@@ -1,0 +1,46 @@
+// Composição, recursão e conferência dos resultados de functions.cscs.
+função maior(a, b) {
+    se (a >= b) {
+        devolve a;
+    }
+    devolve b;
+}
+
+função maiorDeTrês(a, b, c) {
+    devolve maior(a, maior(b, c));
+}
+
+função fatorial(n) {
+    se (n <= 1) {
+        devolve 1;
+    }
+    devolve n * fatorial(n - 1);
+}
+
+função catalão(n) {
+    se (n <= 1) {
+        devolve 1;
+    }
+    devolve 2 * (2 * n - 1) * catalão(n - 1) / (n + 1);
+}
+
+função fibonacci(n) {
+    se (n <= 1) {
+        devolve n;
+    }
+    resultado = fibonacci(n - 2) + fibonacci(n - 1);
+    devolve resultado;
+}
+
+função confere(nome, valor, esperado) {
+    se (valor == esperado) {
+        Blá(nome + ": deu certinho!");
+        devolve;
+    }
+    Blá(nome + ": uai, não bateu.");
+}
+
+confere("Maior de três", maiorDeTrês(4, 9, 7), 9);
+confere("Fatorial de 5", fatorial(5), 120);
+confere("Catalão de 5", catalão(5), 42);
+confere("Fibonacci de 8", fibonacci(8), 21);
