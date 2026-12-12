@@ -9,8 +9,38 @@ Puxe um caixote de tomate, sente-se confortavelmente e vamos prozear!
 
 Todo pitaco serve!
 
-Pra pegar no volante: [rode, proseie e compile com o Corre](tool/docfx_project/cachimônia/corre.md)
-ou [abra a oficina da Caranga Studio no Windows](tool/docfx_project/cachimônia/caranga.md).
+# Primeiros passos
+
+## Dependências
+
+- [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (único requisito; sem dependências externas no runtime).
+- **Windows** apenas para a IDE **Caranga Studio** (WPF). O CLI **Corre**, o interpretador e os testes rodam em Linux, macOS e Windows.
+
+## Rodar localmente
+
+```sh
+git clone https://github.com/raphaelmoreira/g-ria.git
+cd g-ria
+
+# Interpretar um arquivo .gria (exemplo incluso no repo)
+dotnet run --project moio/G-Ria.Corre -- rode funfa/G-Ria.Paranauê.Funfa/ola-do-manual.gria
+
+# Abrir o modo interativo (REPL)
+dotnet run --project moio/G-Ria.Corre -- proseie
+
+# Compilar para bytecode (.griac) e rodar na VM
+dotnet run --project moio/G-Ria.Corre -- compile funfa/G-Ria.Paranauê.Funfa/ola-do-manual.gria ola.griac
+dotnet run --project moio/G-Ria.Corre -- rode ola.griac
+
+# Abrir a IDE Caranga Studio (somente Windows)
+dotnet run --project moio/G-Ria.Caranga
+
+# Rodar os testes
+dotnet test G-Ria.sln                                  # Windows
+dotnet test G-Ria.sln -p:EnableWindowsTargeting=true   # Linux / macOS
+```
+
+Guias completos: [Corre (CLI e REPL)](tool/docfx_project/cachimônia/corre.md), [Caranga Studio (IDE)](tool/docfx_project/cachimônia/caranga.md) e [gramática](tool/docfx_project/cachimônia/gramatica.md).
 
 # Dicionário
 Aqui vão ficar o significado de cada gíria usada no sistema, a título de conhecimento cultural desnecessário
