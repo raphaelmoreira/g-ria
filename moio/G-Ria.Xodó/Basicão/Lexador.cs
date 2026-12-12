@@ -51,7 +51,7 @@ public static class Lexador
                 if (caractere == '/' && _cursor + 1 < Texto.Length && Texto[_cursor + 1] == '/')
                 {
                     _cursor += 2;
-                    while (_cursor < Texto.Length && Texto[_cursor] is not ('\r' or '\n'))
+                    while (_cursor < Texto.Length && !Fonte.ÉFimDeLinha(Texto[_cursor]))
                         _cursor++;
                     continue;
                 }
@@ -102,7 +102,7 @@ public static class Lexador
         private void LerTexto(int início)
         {
             _cursor++;
-            while (_cursor < Texto.Length && Texto[_cursor] is not ('"' or '\r' or '\n'))
+            while (_cursor < Texto.Length && Texto[_cursor] != '"' && !Fonte.ÉFimDeLinha(Texto[_cursor]))
                 _cursor++;
             var valor = Texto[(início + 1).._cursor];
             if (_cursor < Texto.Length && Texto[_cursor] == '"')

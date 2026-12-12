@@ -54,6 +54,31 @@ public class LexadorTestes
         Assert.Equal("Blá", léxico.Tokens[1].Valor);
     }
 
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r")]
+    [InlineData("\r\n")]
+    [InlineData("\u0085")]
+    [InlineData("\u2028")]
+    [InlineData("\u2029")]
+    public void EnxergaOFimDeLinhaNaPosiçãoNoComentárioENoTexto(string quebra)
+    {
+        const string comentário = "// sumiu";
+        const string linha2 = "Blá(\"incompleto";
+        var rabisco = comentário + quebra + linha2 + quebra + "Blá(\"ok\");";
+        var léxico = Lexador.Ler(new Fonte(rabisco));
+
+        var inícioLinha2 = comentário.Length + quebra.Length;
+        Assert.Equal(new Posição(inícioLinha2, 2, 1), léxico.Tokens[0].Trecho.Início);
+        Assert.Equal("incompleto", léxico.Tokens[2].Valor);
+        var erro = Assert.Single(léxico.Diagnósticos);
+        Assert.Equal("GR002", erro.Código);
+        Assert.Equal(new Trecho(new(inícioLinha2 + 4, 2, 5),
+            new(inícioLinha2 + linha2.Length, 2, linha2.Length + 1)), erro.Trecho);
+        Assert.Equal(new Posição(inícioLinha2 + linha2.Length + quebra.Length, 3, 1), léxico.Tokens[3].Trecho.Início);
+        Assert.Equal("ok", léxico.Tokens[5].Valor);
+    }
+
     [Fact]
     public void AceitaLetraUnicodeForaDoPlanoBásico()
     {

@@ -19,7 +19,7 @@ public sealed class Fonte
         Texto = texto;
         for (var i = 0; i < texto.Length; i++)
         {
-            if (texto[i] is not ('\r' or '\n'))
+            if (!ÉFimDeLinha(texto[i]))
                 continue;
             if (texto[i] == '\r' && i + 1 < texto.Length && texto[i + 1] == '\n')
                 i++;
@@ -30,6 +30,9 @@ public sealed class Fonte
     public string Texto { get; }
 
     public static Fonte DeUtf8(ReadOnlySpan<byte> bytes) => new(Utf8.GetString(bytes));
+
+    internal static bool ÉFimDeLinha(char caractere) =>
+        caractere is '\r' or '\n' or '\u0085' or '\u2028' or '\u2029';
 
     public Posição PosiçãoEm(int deslocamento)
     {
