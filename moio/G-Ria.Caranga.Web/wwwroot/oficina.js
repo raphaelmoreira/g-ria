@@ -91,9 +91,12 @@ window.caranga = {
             fechar(); // Nunca aceite uma sugestão da versão anterior do código.
             timer = setTimeout(() => consultar(), 100);
         }
-        lista.addEventListener('pointerdown', event => {
+        // Não aceite no pointerdown: um toque pode virar rolagem. O click nativo
+        // só chega após um toque concluído; mousedown preserva o foco no editor.
+        lista.addEventListener('mousedown', event => event.preventDefault(), opções);
+        lista.addEventListener('click', event => {
             const opção = event.target.closest('[role="option"]');
-            if (opção) { event.preventDefault(); inserir(Number(opção.dataset.indice)); }
+            if (opção) inserir(Number(opção.dataset.indice));
         }, opções);
         editor.addEventListener('input', () => { últimoValor = editor.value; agendar(); }, opções);
         editor.addEventListener('click', agendar, opções);
