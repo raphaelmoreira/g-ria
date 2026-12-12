@@ -4,36 +4,36 @@ Pingado soma = 0;
 enquanto (i < 13) {
     soma = soma + (i * 4 - 1);
     i = i + 1;
-    se (i >= 4) {
-        Blá("dentro do se: pare");
+    sepá (i >= 4) {
+        Blá("dentro do sepá: pare");
         pare;
-    } senão {
-        Blá("dentro do senão");
+    } dalinha {
+        Blá("dentro do dalinha");
     }
     // O continue do original era a última ação; chegar ao fim do bloco já repete.
 }
-se (i == 4 e soma == 20) { Blá("enquanto acabou"); }
+sepá (i == 4 e soma == 20) { Blá("enquanto acabou"); }
 
 Bão n = falso;
 Bão y = verdadeiro;
 Bão primeiro = não não não n e não não y;
 Bão segundo = não primeiro ou não y ou n;
 Bão terceiro = não não (não y ou não n e y);
-se (primeiro e não segundo e terceiro) { Blá("booleanos conferem"); }
+sepá (primeiro e não segundo e terceiro) { Blá("booleanos conferem"); }
 
 Pingado maior = 23;
 Pingado menor = 22;
 Mimimi ramo = "na";
-se (maior < menor) {
-    se (menor < 15) {
+sepá (maior < menor) {
+    sepá (menor < 15) {
         ramo = "cond1";
-    } senão {
-        se (menor < 50) { ramo = "cond2"; }
+    } dalinha {
+        sepá (menor < 50) { ramo = "cond2"; }
     }
-} senão {
-    se (maior >= 25) {
+} dalinha {
+    sepá (maior >= 25) {
         ramo = "cond3";
-    } senão {
+    } dalinha {
         ramo = "cond4";
     }
 }

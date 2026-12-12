@@ -1,5 +1,5 @@
 //variável chamada "texto" armazena a expressão "Raphael"
 texto = "Raphael";
 
-//invoco a função "escreva", juntando a expressão "Olá, " com a variável "texto"
-escreva("Olá, " + texto);
+//invoco a função "Blá", juntando a expressão "Olá, " com a variável "texto"
+Blá("Olá, " + texto);

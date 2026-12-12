@@ -63,17 +63,17 @@ public static class Parser
             var início = Atual.Trecho.Início;
             switch (Atual.Tipo)
             {
-                case TipoToken.Se:
+                case TipoToken.Sepá:
                     Avançar();
-                    var condiçãoSe = LerCondição();
+                    var condiçãoSepá = LerCondição();
                     var então = LerBloco();
-                    Bloco? senão = null;
-                    if (Atual.Tipo == TipoToken.Senão)
+                    Bloco? dalinha = null;
+                    if (Atual.Tipo == TipoToken.Dalinha)
                     {
                         Avançar();
-                        senão = LerBloco();
+                        dalinha = LerBloco();
                     }
-                    return new Se(condiçãoSe, então, senão, new(início, (senão ?? então).Trecho.Fim));
+                    return new Sepá(condiçãoSepá, então, dalinha, new(início, (dalinha ?? então).Trecho.Fim));
                 case TipoToken.Enquanto:
                     Avançar();
                     var condiçãoEnquanto = LerCondição();
@@ -332,7 +332,7 @@ public static class Parser
             Exigir(TipoToken.AbreParêntese, "GR105", "Opa, faltou abrir o parêntese.");
 
         private bool ComeçaInstrução() =>
-            Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Bão or TipoToken.Se or
+            Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Bão or TipoToken.Sepá or
                 TipoToken.Enquanto or TipoToken.Percorre or TipoToken.Pare or TipoToken.Devolve ||
             _blocosAbertos == 0 && Atual.Tipo == TipoToken.Função ||
             Atual.Tipo == TipoToken.Nome && PróximoTipo is TipoToken.Igual or TipoToken.AbreParêntese;

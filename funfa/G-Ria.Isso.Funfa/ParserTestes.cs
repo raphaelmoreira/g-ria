@@ -6,14 +6,14 @@ namespace G_Ria.Isso.Funfa;
 public class ParserTestes
 {
     [Fact]
-    public void RecuperaPontoEVírgulaAntesDoFimDoBlocoSemPerderSenão()
+    public void RecuperaPontoEVírgulaAntesDoFimDoBlocoSemPerderDalinha()
     {
-        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte("se (falso) { pare } senão { Pingado n = 42; }")));
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte("sepá (falso) { pare } dalinha { Pingado n = 42; }")));
 
         Assert.Equal("GR101", Assert.Single(sintaxe.Diagnósticos).Código);
-        var se = Assert.IsType<Se>(Assert.Single(sintaxe.Programa.Instruções));
-        Assert.IsType<Pare>(Assert.Single(se.Então.Instruções));
-        var declaração = Assert.IsType<Declaração>(Assert.Single(se.Senão!.Instruções));
+        var sepá = Assert.IsType<Sepá>(Assert.Single(sintaxe.Programa.Instruções));
+        Assert.IsType<Pare>(Assert.Single(sepá.Então.Instruções));
+        var declaração = Assert.IsType<Declaração>(Assert.Single(sepá.Dalinha!.Instruções));
         Assert.Equal(TipoAssim.Pingado, declaração.Tipo);
         Assert.Equal(42L, Assert.IsType<LiteralInteiro>(declaração.Valor).Valor);
     }
@@ -42,16 +42,16 @@ public class ParserTestes
     }
 
     [Fact]
-    public void RecuperaSeInválidoSemFecharOBlocoExterno()
+    public void RecuperaSepáInválidoSemFecharOBlocoExterno()
     {
-        const string rabisco = "se (verdadeiro) { se () {} Blá(\"dentro\"); } Blá(\"fora\");";
+        const string rabisco = "sepá (verdadeiro) { sepá () {} Blá(\"dentro\"); } Blá(\"fora\");";
         var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(rabisco)));
 
         Assert.Equal("GR104", Assert.Single(sintaxe.Diagnósticos).Código);
         Assert.Collection(sintaxe.Programa.Instruções,
             nó =>
             {
-                var bloco = Assert.IsType<Se>(nó).Então;
+                var bloco = Assert.IsType<Sepá>(nó).Então;
                 ConferirChamada(Assert.Single(bloco.Instruções), "dentro");
             },
             nó => ConferirChamada(nó, "fora"));

@@ -50,15 +50,15 @@ public class MaquinaTestes
     [InlineData("""
         função ache() {
             percorre (i = 0; i < 5; i = i + 1) {
-                enquanto (verdadeiro) { se (i == 2) { devolve i; } pare; }
+                enquanto (verdadeiro) { sepá (i == 2) { devolve i; } pare; }
             }
             devolve -1;
         }
         resultado = ache();
         """, 2L)]
     [InlineData("""
-        função par(n) { se (n == 0 ou ímpar(n - 1) == 1) { devolve 1; } devolve 0; }
-        função ímpar(n) { se (n != 0 e par(n - 1) == 1) { devolve 1; } devolve 0; }
+        função par(n) { sepá (n == 0 ou ímpar(n - 1) == 1) { devolve 1; } devolve 0; }
+        função ímpar(n) { sepá (n != 0 e par(n - 1) == 1) { devolve 1; } devolve 0; }
         resultado = ímpar(31);
         """, 1L)]
     public void PreservaResultadoComQuadrosDeChamada(string fonte, long esperado)
@@ -87,7 +87,7 @@ public class MaquinaTestes
 
     [Theory]
     [InlineData("função afunda() {\n  afunda();\n}\nafunda();", "GR307")]
-    [InlineData("função afunda(n) { se (n == 0) { devolve 0; } devolve afunda(n - 1); }\nx = afunda(32);", "GR307")]
+    [InlineData("função afunda(n) { sepá (n == 0) { devolve 0; } devolve afunda(n - 1); }\nx = afunda(32);", "GR307")]
     [InlineData("função vazia() {}\nx = vazia();", "GR308")]
     [InlineData("função vazia() { devolve; }\nx = vazia();", "GR308")]
     [InlineData("função leia() { devolve depois; }\nx = leia();\ndepois = 42;", "GR201")]
@@ -116,7 +116,7 @@ public class MaquinaTestes
     [InlineData("Bão x = 1;", "GR303")]
     [InlineData("Mimimi x = \"oi\" + 2;", "GR303")]
     [InlineData("Blá(1);", "GR303")]
-    [InlineData("se (1) {}", "GR303")]
+    [InlineData("sepá (1) {}", "GR303")]
     [InlineData("x = verdadeiro e 1;", "GR303")]
     [InlineData("x = falso ou (1 / 0 == 0);", "GR301")]
     public void FalhasDeExecuçãoPreservamDiagnósticoESaídaAnterior(string instrução, string código)

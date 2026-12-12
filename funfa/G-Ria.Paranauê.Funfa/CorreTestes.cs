@@ -271,7 +271,7 @@ public class CorreTestes
             Blá(diga());
             Pingado nome = 42;
             Blá(diga());
-            se (nome == 42) { Blá("global"); }
+            sepá (nome == 42) { Blá("global"); }
             """);
 
         Assert.Equal(0, código);
@@ -286,7 +286,7 @@ public class CorreTestes
             Pingado conta = 0;
             enquanto (conta < 30000) { conta = conta + 1; }
             enquanto (conta < 60000) { conta = conta + 1; }
-            se (conta == 60000) { Blá("chegou"); }
+            sepá (conta == 60000) { Blá("chegou"); }
             """);
 
         Assert.Equal(0, código);
@@ -315,7 +315,7 @@ public class CorreTestes
     public void ProseieEsperaAbrirEFecharBlocoDeFluxoEmMaisDeUmaLinha()
     {
         var (código, saída, erros) = Execute(["proseie"], """
-            se (1 == 1)
+            sepá (1 == 1)
             {
                 Blá("dentro");
             }
@@ -328,10 +328,10 @@ public class CorreTestes
     }
 
     [Fact]
-    public void ProseieExecutaSeSemSenãoAoReceberLinhaEmBranco()
+    public void ProseieExecutaSepáSemDalinhaAoReceberLinhaEmBranco()
     {
         var (código, saída, erros) = Execute(["proseie"], """
-            se (verdadeiro) { Blá("então"); }
+            sepá (verdadeiro) { Blá("então"); }
 
             Blá("fora");
             """);
@@ -344,17 +344,17 @@ public class CorreTestes
     [Theory]
     [InlineData("verdadeiro", 1)]
     [InlineData("falso", 10)]
-    public void ProseieMantémSenãoDaPróximaLinhaNoMesmoComando(string condição, int esperado)
+    public void ProseieMantémDalinhaDaPróximaLinhaNoMesmoComando(string condição, int esperado)
     {
         var (código, saída, erros) = Execute(["proseie"], $$"""
             Pingado conta = 0;
-            se ({{condição}}) {
+            sepá ({{condição}}) {
                 conta = conta + 1;
             }
-            senão {
+            dalinha {
                 conta = conta + 10;
             }
-            se (conta == {{esperado}}) { Blá("certo"); }
+            sepá (conta == {{esperado}}) { Blá("certo"); }
             """);
 
         Assert.Equal(0, código);
@@ -363,17 +363,17 @@ public class CorreTestes
     }
 
     [Fact]
-    public void ProseieAceitaComentárioEntreSeESenão()
+    public void ProseieAceitaComentárioEntreSepáEDalinha()
     {
         var (código, saída, erros) = Execute(["proseie"], """
             Mimimi texto = "antes";
-            se (verdadeiro) {
+            sepá (verdadeiro) {
                 Blá("então");
             }
-            // Ainda tem senão.
+            // Ainda tem dalinha.
               // Outra linha de comentário.
-            senão {
-                texto = "senão";
+            dalinha {
+                texto = "dalinha";
             }
             Blá(texto);
             """);

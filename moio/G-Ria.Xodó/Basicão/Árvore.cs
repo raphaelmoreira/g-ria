@@ -17,7 +17,7 @@ public sealed record ChamadaComoInstrução(Chamada Chamada, Trecho Trecho) : In
 
 public sealed record Bloco(IReadOnlyList<Instrução> Instruções, Trecho Trecho) : Nó(Trecho);
 
-public sealed record Se(Expressão Condição, Bloco Então, Bloco? Senão, Trecho Trecho) : Instrução(Trecho);
+public sealed record Sepá(Expressão Condição, Bloco Então, Bloco? Dalinha, Trecho Trecho) : Instrução(Trecho);
 
 public sealed record Enquanto(Expressão Condição, Bloco Corpo, Trecho Trecho) : Instrução(Trecho);
 

@@ -1,6 +1,6 @@
 # Gramática do primeiro rabisco
 
-O Xodó já roda programas com texto, números, booleanos, decisões, laços e funções. Use `Mimimi` pra declarar texto e `Blá` pra mandar uma linha pra saída. O `escreva` do artigo faz a mesma coisa.
+O Xodó já roda programas com texto, números, booleanos, decisões, laços e funções. Use `Mimimi` pra declarar texto e `Blá` pra mandar uma linha pra saída.
 
 ```text
 Mimimi texto = "Olár, mundiça!";
@@ -15,7 +15,7 @@ função     = "função" nome "(" [ nome { "," nome } ] ")" bloco ;
 instrução  = tipo atribuição ";"
            | atribuição ";"
            | chamada ";"
-           | "se" "(" expressão ")" bloco [ "senão" bloco ]
+           | "sepá" "(" expressão ")" bloco [ "dalinha" bloco ]
            | "enquanto" "(" expressão ")" bloco
            | "percorre" "(" atribuição ";" expressão ";" atribuição ")" bloco
            | "pare" ";"
@@ -42,7 +42,7 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - `Bão` é o tipo de `verdadeiro` e `falso`. Condições e operadores lógicos pedem booleanos. `e` não avalia a direita se a esquerda for falsa; `ou` não avalia a direita se a esquerda for verdadeira.
 - Atribuir a um nome novo cria a variável no escopo atual. Ler antes de definir dá erro. Uma declaração explícita fixa o tipo e, dentro de um bloco, pode esconder um nome de fora. Uma atribuição sem declaração atualiza a variável visível; nomes criados no bloco não saem dele.
 - `percorre` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `pare` sai só do laço mais próximo, sem executar o passo.
-- `Blá(texto)` e seu apelido `escreva(texto)` aceitam um texto, escrevem uma linha e não devolvem valor. Por isso elas não podem ser usadas como valor de outra expressão.
+- `Blá(texto)` aceita um texto, escreve uma linha e não devolve valor. Por isso ela não pode ser usada como valor de outra expressão.
 - Declare funções fora dos blocos. Dá pra chamar antes da declaração, inclusive em recursão. Passe um argumento pra cada parâmetro; os argumentos são avaliados da esquerda pra direita antes de entrar na função.
 - Cada chamada tem seus próprios parâmetros e variáveis locais: não enxerga as variáveis locais de quem chamou. Nomes globais continuam visíveis, mas precisam ter recebido um valor pra poder ser lidos.
 - `devolve` sai da função na hora, até de dentro de um laço. `devolve;` e chegar ao fim do corpo não dão valor; se a chamada estiver numa expressão, ela precisa devolver um valor. Uma chamada usada sozinha descarta o valor devolvido.
@@ -50,7 +50,7 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 ```text
 // A atribuição também pode apresentar a variável.
 texto = "Raphael";
-escreva("Olá, " + texto);
+Blá("Olá, " + texto);
 ```
 
 ```text
@@ -58,9 +58,9 @@ Pingado soma = 0;
 percorre (i = 1; i <= 4; i = i + 1) {
     soma = soma + i;
 }
-se (soma == 10 e não falso) {
+sepá (soma == 10 e não falso) {
     Blá("Deu certinho!");
-} senão {
+} dalinha {
     Blá("Uai, essa conta não bateu.");
 }
 ```

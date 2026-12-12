@@ -1,7 +1,7 @@
 # Paranauê: do rabisco ao `.griac`
 
-O Paranauê compila texto, expressões, variáveis, `se`/`senão`, `enquanto`,
-`percorre`, `pare`, a saída `Blá` (ou `escreva`) e as funções do usuário
+O Paranauê compila texto, expressões, variáveis, `sepá`/`dalinha`, `enquanto`,
+`percorre`, `pare`, a saída `Blá` e as funções do usuário
 (`função` e `devolve`). Ele pega o programa já resolvido pelo Xodó: se houver
 diagnóstico de fonte, não entrega artefato.
 

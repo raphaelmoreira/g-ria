@@ -45,10 +45,10 @@ public class FluxoTestes
         var retorno = Pasquale.Vai.DaALetra("""
             Mimimi texto = "fora";
             Mimimi saída = "";
-            se (verdadeiro) {
+            sepá (verdadeiro) {
                 Mimimi texto = texto + " e dentro";
                 saída = texto;
-            } senão {
+            } dalinha {
                 saída = "errado";
             }
             Blá(saída);
@@ -67,7 +67,7 @@ public class FluxoTestes
             Pingado interno = 0;
             percorre (i = 0; i < 3; i = i + 1) {
                 percorre (interno = 0; interno < 3; interno = interno + 1) {
-                    se (interno == 1) { pare; }
+                    sepá (interno == 1) { pare; }
                     total = total + 1;
                 }
                 total = total + interno;
@@ -80,13 +80,13 @@ public class FluxoTestes
     }
 
     [Theory]
-    [InlineData("se (verdadeiro) { local = 1; } res = local;", "GR201", "local")]
+    [InlineData("sepá (verdadeiro) { local = 1; } res = local;", "GR201", "local")]
     [InlineData("percorre (i = 0; i < 1; i = i + 1) {} res = i;", "GR201", "i")]
-    [InlineData("se (falso) { pare; }", "GR206", "pare;")]
+    [InlineData("sepá (falso) { pare; }", "GR206", "pare;")]
     [InlineData("Pingado x = 1; x = falso;", "GR303", "falso")]
     [InlineData("Bão x = 1;", "GR303", "1")]
     [InlineData("Mimimi x = \"Oi\" + 2;", "GR303", "\"Oi\" + 2")]
-    [InlineData("se (1) {}", "GR303", "1")]
+    [InlineData("sepá (1) {}", "GR303", "1")]
     [InlineData("res = verdadeiro e 1;", "GR303", "1")]
     [InlineData("res = falso ou (1 / 0 == 0);", "GR301", "/")]
     [InlineData("res = 8 / 0;", "GR301", "/")]
