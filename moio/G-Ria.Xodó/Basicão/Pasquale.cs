@@ -46,7 +46,7 @@ public class Pasquale
         return new(resultado, matraca.Linhas.AsReadOnly(), diagnósticos);
     }
 
-    private static (Análise Análise, ProgramaResolvido? Programa) Preparar(string papagaiada)
+    internal static (Análise Análise, ProgramaResolvido? Programa) Preparar(string papagaiada)
     {
         var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(papagaiada)));
         if (sintaxe.Diagnósticos.Count != 0)
