@@ -115,6 +115,7 @@ public class InteligênciaTestes
     }
 
     [Theory]
+    [InlineData("função teste() { devo|\nBlá(\"oi\"); }", "devolve", "devolve ;")]
     [InlineData("enquanto (verdadeiro) { pa| }", "pare", "pare;")]
     [InlineData("|nome = \"Zé\";", "Mimimi", "Mimimi ")]
     [InlineData("|n = 1;", "Pingado", "Pingado ")]
