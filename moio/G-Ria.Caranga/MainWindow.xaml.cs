@@ -208,11 +208,16 @@ namespace G_Ria.Caranga
                 var resultado = await Task.Run(() => Pasquale.Vai.DaALetra(texto, saída: null, opções: new(), cancelamento: token));
 
                 Saida.Text = string.Join(Environment.NewLine, resultado.Saída);
+                if (token.IsCancellationRequested)
+                {
+                    Recado.Text = "Caranga parada, sô.";
+                    return;
+                }
+
                 if (resultado.Diagnósticos.Count > 0)
                     Tropecos.ItemsSource = resultado.Diagnósticos.Select(d => new Tropeco(d)).ToList();
                 Recado.Text = resultado.Diagnósticos.FirstOrDefault()?.Código switch
                 {
-                    "GR305" => "Caranga parada, sô.",
                     "GR304" => "Vixe, a Caranga bateu no limite de instruções.",
                     null => "A Caranga chegou, sô.",
                     _ => "Eita, o trem tropeçou. Clica no recado da Matraca."
