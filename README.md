@@ -9,6 +9,9 @@ Puxe um caixote de tomate, sente-se confortavelmente e vamos prozear!
 
 Todo pitaco serve!
 
+Pra pegar no volante: [rode, proseie e compile com o Corre](tool/docfx_project/cachimônia/corre.md)
+ou [abra a oficina da Caranga Studio no Windows](tool/docfx_project/cachimônia/caranga.md).
+
 # Dicionário
 Aqui vão ficar o significado de cada gíria usada no sistema, a título de conhecimento cultural desnecessário
 

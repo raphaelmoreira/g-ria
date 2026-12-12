@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using G_ria.Paranauê;
 using G_ria.Xodó.Basicão;
 using Microsoft.Win32;
 
@@ -22,6 +23,7 @@ namespace G_Ria.Caranga
         private string? _arquivo;
         private string _textoGuardado = "";
         private CancellationTokenSource? _partida;
+        private bool _compilando;
 
         public MainWindow()
         {
@@ -31,6 +33,7 @@ namespace G_Ria.Caranga
         }
 
         private bool TemRabiscoSolto => Rabisco.Text != _textoGuardado;
+        private bool PainelOcupado => _partida is not null || _compilando;
 
         private void AtualizarTítulo()
         {
@@ -39,7 +42,7 @@ namespace G_Ria.Caranga
         }
 
         private void Arquivo_CanExecute(object sender, CanExecuteRoutedEventArgs e) =>
-            e.CanExecute = _partida is null;
+            e.CanExecute = !PainelOcupado;
 
         private void Novo_OnExecuted(object sender, ExecutedRoutedEventArgs e)
         {
@@ -179,20 +182,20 @@ namespace G_Ria.Caranga
             if (Tropecos.ItemsSource is not null)
             {
                 Tropecos.ItemsSource = null;
-                Recado.Text = "Rabisco mudou. Dá partida de novo pra conferir.";
+                Recado.Text = "Rabisco mudou. Roda ou compila de novo pra conferir.";
             }
         }
 
         private void AoFechar(object? sender, CancelEventArgs e)
         {
-            e.Cancel = !PodeLargarRabisco();
+            e.Cancel = _compilando || !PodeLargarRabisco();
             if (!e.Cancel)
                 _partida?.Cancel();
         }
 
         private async void DarPartida_OnClick(object sender, RoutedEventArgs e)
         {
-            if (_partida is not null)
+            if (PainelOcupado)
                 return;
 
             var texto = Rabisco.Text;
@@ -200,7 +203,7 @@ namespace G_Ria.Caranga
             _partida = partida;
             var token = partida.Token;
             LimparMatraca();
-            PrepararPainel(rodando: true);
+            PrepararPainel();
             Recado.Text = "Caranga rodando...";
 
             try
@@ -232,7 +235,7 @@ namespace G_Ria.Caranga
             finally
             {
                 _partida = null;
-                PrepararPainel(rodando: false);
+                PrepararPainel();
             }
         }
 
@@ -243,11 +246,59 @@ namespace G_Ria.Caranga
             Recado.Text = "Pedindo pro trem encostar...";
         }
 
-        private void PrepararPainel(bool rodando)
+        private async void CompilarRabisco_OnClick(object sender, RoutedEventArgs e)
         {
-            Rabisco.IsReadOnly = rodando;
-            DarPartida.IsEnabled = !rodando;
-            PuxarFreio.IsEnabled = rodando;
+            if (PainelOcupado || (_arquivo is null && !GuardarRabisco()))
+                return;
+
+            var texto = Rabisco.Text;
+            var destino = Path.ChangeExtension(_arquivo!, Griac.Extensão);
+            _compilando = true;
+            LimparMatraca();
+            PrepararPainel();
+            Recado.Text = "Peraí que o trem tá compilando...";
+
+            try
+            {
+                var resultado = await Task.Run(() =>
+                {
+                    var compilação = Compilador.Compile(texto);
+                    if (compilação.Artefato is { } artefato)
+                        Griac.GraveAtomicamente(artefato, destino,
+                            temporário => Trace.TraceError($"Não consegui apagar o temporário ‘{temporário}’."));
+                    return compilação;
+                });
+
+                if (resultado.Artefato is not null)
+                {
+                    Saida.Text = $"Saiu do forno, sô!{Environment.NewLine}{destino}";
+                    Recado.Text = "Bytecode no ponto.";
+                }
+                else
+                {
+                    Tropecos.ItemsSource = resultado.Diagnósticos.Select(d => new Tropeco(d)).ToList();
+                    Recado.Text = "Eita, o trem tropeçou. Clica no recado da Matraca.";
+                }
+            }
+            catch (Exception erro)
+            {
+                Trace.TraceError(erro.ToString());
+                Saida.Text = $"Vixe, num deu pra gerar o .griac em:{Environment.NewLine}{destino}";
+                Recado.Text = "A Caranga engasgou.";
+            }
+            finally
+            {
+                _compilando = false;
+                PrepararPainel();
+            }
+        }
+
+        private void PrepararPainel()
+        {
+            Rabisco.IsReadOnly = PainelOcupado;
+            DarPartida.IsEnabled = !PainelOcupado;
+            CompilarRabisco.IsEnabled = !PainelOcupado;
+            PuxarFreio.IsEnabled = _partida is not null;
             CommandManager.InvalidateRequerySuggested();
         }
 
