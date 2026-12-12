@@ -7,10 +7,23 @@ public static class Program
 {
     public static int Main(string[] args)
     {
+        var entradaRedirecionada = Console.IsInputRedirected;
+        var codificaçãoDeEntradaOriginal = entradaRedirecionada ? Console.InputEncoding : null;
+        var codificaçãoDeSaídaOriginal = Console.OutputEncoding;
         var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-        Console.InputEncoding = utf8;
-        Console.OutputEncoding = utf8;
-        return Execute(args, Console.In, Console.Out, Console.Error, !Console.IsInputRedirected);
+        try
+        {
+            if (entradaRedirecionada)
+                Console.InputEncoding = utf8;
+            Console.OutputEncoding = utf8;
+            return Execute(args, Console.In, Console.Out, Console.Error, !entradaRedirecionada);
+        }
+        finally
+        {
+            Console.OutputEncoding = codificaçãoDeSaídaOriginal;
+            if (codificaçãoDeEntradaOriginal is not null)
+                Console.InputEncoding = codificaçãoDeEntradaOriginal;
+        }
     }
 
     public static int Execute(string[] args, TextReader entrada, TextWriter saída, TextWriter erros,
