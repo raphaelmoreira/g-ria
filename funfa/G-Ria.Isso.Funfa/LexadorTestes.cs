@@ -7,6 +7,22 @@ namespace G_Ria.Isso.Funfa;
 public class LexadorTestes
 {
     [Fact]
+    public void LêOperadoresDeDoisCaracteresEDiferenciaDivisãoDeComentário()
+    {
+        const string rabisco = "Ba\u0303o resultado = 4/2<=2 e 4>=2 e 2==2 e 2!=3; // divisão";
+        var léxico = Lexador.Ler(new Fonte(rabisco));
+
+        Assert.Empty(léxico.Diagnósticos);
+        Assert.Equal(new[] { TipoToken.Bão, TipoToken.Nome, TipoToken.Igual, TipoToken.Inteiro, TipoToken.Dividido,
+            TipoToken.Inteiro, TipoToken.MenorOuIgual, TipoToken.Inteiro, TipoToken.E, TipoToken.Inteiro,
+            TipoToken.MaiorOuIgual, TipoToken.Inteiro, TipoToken.E, TipoToken.Inteiro, TipoToken.IgualIgual,
+            TipoToken.Inteiro, TipoToken.E, TipoToken.Inteiro, TipoToken.Diferente, TipoToken.Inteiro,
+            TipoToken.PontoEVírgula, TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
+        Assert.Equal(2, léxico.Tokens[6].Trecho.Comprimento);
+        Assert.Equal("Ba\u0303o", léxico.Tokens[0].Grafia);
+    }
+
+    [Fact]
     public void LêUtf8NormalizandoNomeMasNãoGrafiaNemTexto()
     {
         const string rabisco = "Bla\u0301(_cafe\u03012, \"mundiça\u0301 //\");";

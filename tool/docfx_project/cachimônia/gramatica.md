@@ -1,6 +1,6 @@
 # Gramática do primeiro rabisco
 
-O Xodó já roda programas de texto. Use `Mimimi` pra declarar uma variável e `Blá` pra mandar uma linha pra saída. O `escreva` do artigo faz a mesma coisa.
+O Xodó já roda programas com texto, números, booleanos, decisões e laços. Use `Mimimi` pra declarar texto e `Blá` pra mandar uma linha pra saída. O `escreva` do artigo faz a mesma coisa.
 
 ```text
 Mimimi texto = "Olár, mundiça!";
@@ -10,19 +10,36 @@ Blá(texto);
 ## O que já funfa
 
 ```ebnf
-programa  = { instrução } ;
-instrução = "Mimimi" nome "=" expressão ";"
-          | nome "=" expressão ";"
-          | chamada ";" ;
-expressão = primário { "+" primário } ;
-primário  = texto | nome | chamada | "(" expressão ")" ;
-chamada   = nome "(" [ expressão { "," expressão } ] ")" ;
+programa   = { instrução } ;
+instrução  = tipo atribuição ";"
+           | atribuição ";"
+           | chamada ";"
+           | "se" "(" expressão ")" bloco [ "senão" bloco ]
+           | "enquanto" "(" expressão ")" bloco
+           | "percorre" "(" atribuição ";" expressão ";" atribuição ")" bloco
+           | "pare" ";" ;
+tipo       = "Mimimi" | "Pingado" | "Bão" ;
+atribuição = nome "=" expressão ;
+bloco      = "{" { instrução } "}" ;
+expressão  = conjunção { "ou" conjunção } ;
+conjunção  = igualdade { "e" igualdade } ;
+igualdade  = comparação { ( "==" | "!=" ) comparação } ;
+comparação = soma [ ( "<" | "<=" | ">" | ">=" ) soma ] ;
+soma       = produto { ( "+" | "-" ) produto } ;
+produto    = unário { ( "*" | "/" ) unário } ;
+unário     = ( "-" | "não" ) unário | primário ;
+primário   = texto | inteiro | "verdadeiro" | "falso" | nome | chamada | "(" expressão ")" ;
+chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 ```
 
 - O fonte é UTF-8. Comentários começam com `//` e vão até o fim da linha. Textos ficam entre aspas duplas, numa só linha.
 - Nomes começam por letra Unicode ou `_`; depois também valem dígitos decimais e marcas combinantes. Maiúsculas e acentos fazem diferença; grafias Unicode equivalentes em NFC têm o mesmo nome. O conteúdo do texto não é normalizado.
 - Os diagnósticos usam linha e coluna a partir de 1. Os deslocamentos começam em 0, em unidades UTF-16 do texto decodificado, com fim exclusivo.
-- Atribuir a um nome novo já cria a variável. Ler antes de atribuir dá erro. O `+` junta dois textos, sem conversão automática.
+- `Pingado` é um inteiro decimal de 64 bits com sinal. A divisão descarta a parte fracionária; dividir por zero ou estourar o intervalo dá erro.
+- O `+` soma dois inteiros ou junta dois textos. Não há conversão automática; `==` e `!=` comparam dois valores do mesmo tipo, e as comparações de ordem são pra inteiros.
+- `Bão` é o tipo de `verdadeiro` e `falso`. Condições e operadores lógicos pedem booleanos. `e` não avalia a direita se a esquerda for falsa; `ou` não avalia a direita se a esquerda for verdadeira.
+- Atribuir a um nome novo cria a variável no escopo atual. Ler antes de definir dá erro. Uma declaração explícita fixa o tipo e, dentro de um bloco, pode esconder um nome de fora. Uma atribuição sem declaração atualiza a variável visível; nomes criados no bloco não saem dele.
+- `percorre` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `pare` sai só do laço mais próximo, sem executar o passo.
 - As únicas chamadas disponíveis são `Blá(texto)` e seu apelido `escreva(texto)`: cada uma aceita um texto, escreve uma linha e não devolve valor. Por isso elas não podem ser usadas como valor de outra expressão.
 
 ```text
@@ -31,6 +48,22 @@ texto = "Raphael";
 escreva("Olá, " + texto);
 ```
 
+```text
+Pingado soma = 0;
+percorre (i = 1; i <= 4; i = i + 1) {
+    soma = soma + i;
+}
+se (soma == 10 e não falso) {
+    Blá("Deu certinho!");
+} senão {
+    Blá("Uai, essa conta não bateu.");
+}
+```
+
+Por padrão, o Xodó para depois de 100.000 instruções (cada teste de condição de um laço também conta) ou se um texto passar de 1.000.000 de unidades UTF-16. O host pode ajustar os limites em `OpçõesDeExecução` e cancelar a execução pelo `Pasquale`.
+
+Já dá pra [rodar arquivos e prosear com o Corre](corre.md).
+
 ## Ainda é conversa pro próximo causo
 
-Números (`Pingado`), booleanos (`Bão`), blocos, decisões, laços e funções do usuário fazem parte da proposta, mas ainda não rodam. O mesmo vale pro compilador, pro REPL e pra integração do motor com o painel da Caranga.
+Funções do usuário, compilador e integração do motor com o painel da Caranga fazem parte da proposta, mas ainda não rodam.

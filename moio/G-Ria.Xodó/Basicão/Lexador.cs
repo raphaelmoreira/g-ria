@@ -15,7 +15,31 @@ public enum TipoToken
     PontoEVírgula,
     AbreParêntese,
     FechaParêntese,
-    Vírgula
+    Vírgula,
+    Pingado,
+    Bão,
+    Inteiro,
+    Verdadeiro,
+    Falso,
+    Se,
+    Senão,
+    Enquanto,
+    Percorre,
+    Pare,
+    E,
+    Ou,
+    Não,
+    Menos,
+    Vezes,
+    Dividido,
+    IgualIgual,
+    Diferente,
+    Menor,
+    MenorOuIgual,
+    Maior,
+    MaiorOuIgual,
+    AbreChave,
+    FechaChave
 }
 
 public sealed record Token(TipoToken Tipo, string Grafia, Trecho Trecho, string? Valor = null);
@@ -73,23 +97,65 @@ public static class Lexador
                         _cursor += tamanho;
 
                     var nome = Texto[início.._cursor].Normalize();
-                    Adicionar(nome == "Mimimi" ? TipoToken.Mimimi : TipoToken.Nome, início, nome);
+                    var palavra = nome switch
+                    {
+                        "Mimimi" => TipoToken.Mimimi,
+                        "Pingado" => TipoToken.Pingado,
+                        "Bão" => TipoToken.Bão,
+                        "verdadeiro" => TipoToken.Verdadeiro,
+                        "falso" => TipoToken.Falso,
+                        "se" => TipoToken.Se,
+                        "senão" => TipoToken.Senão,
+                        "enquanto" => TipoToken.Enquanto,
+                        "percorre" => TipoToken.Percorre,
+                        "pare" => TipoToken.Pare,
+                        "e" => TipoToken.E,
+                        "ou" => TipoToken.Ou,
+                        "não" => TipoToken.Não,
+                        _ => TipoToken.Nome
+                    };
+                    Adicionar(palavra, início, nome);
+                    continue;
+                }
+
+                if (char.IsAsciiDigit(caractere))
+                {
+                    do
+                        _cursor++;
+                    while (_cursor < Texto.Length && char.IsAsciiDigit(Texto[_cursor]));
+                    Adicionar(TipoToken.Inteiro, início);
                     continue;
                 }
 
                 _cursor += válido ? tamanho : 1;
-                var tipo = caractere switch
+                var seguidoDeIgual = _cursor < Texto.Length && Texto[_cursor] == '=';
+                var tipo = (caractere, seguidoDeIgual) switch
                 {
-                    '=' => TipoToken.Igual,
-                    '+' => TipoToken.Mais,
-                    ';' => TipoToken.PontoEVírgula,
-                    '(' => TipoToken.AbreParêntese,
-                    ')' => TipoToken.FechaParêntese,
-                    ',' => TipoToken.Vírgula,
+                    ('=', true) => TipoToken.IgualIgual,
+                    ('!', true) => TipoToken.Diferente,
+                    ('<', true) => TipoToken.MenorOuIgual,
+                    ('>', true) => TipoToken.MaiorOuIgual,
+                    ('=', _) => TipoToken.Igual,
+                    ('<', _) => TipoToken.Menor,
+                    ('>', _) => TipoToken.Maior,
+                    ('+', _) => TipoToken.Mais,
+                    ('-', _) => TipoToken.Menos,
+                    ('*', _) => TipoToken.Vezes,
+                    ('/', _) => TipoToken.Dividido,
+                    (';', _) => TipoToken.PontoEVírgula,
+                    ('(', _) => TipoToken.AbreParêntese,
+                    (')', _) => TipoToken.FechaParêntese,
+                    ('{', _) => TipoToken.AbreChave,
+                    ('}', _) => TipoToken.FechaChave,
+                    (',', _) => TipoToken.Vírgula,
                     _ => (TipoToken?)null
                 };
                 if (tipo is { } pontuação)
+                {
+                    if (pontuação is TipoToken.IgualIgual or TipoToken.Diferente or TipoToken.MenorOuIgual or TipoToken.MaiorOuIgual)
+                        _cursor++;
                     Adicionar(pontuação, início);
+                }
                 else
                     _diagnósticos.Add(new("GR001", $"Opa, não conheço esse caractere: ‘{Texto[início.._cursor]}’.",
                         fonte.TrechoEntre(início, _cursor)));
