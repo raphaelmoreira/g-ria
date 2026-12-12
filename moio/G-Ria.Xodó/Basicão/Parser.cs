@@ -39,11 +39,14 @@ public static class Parser
                 }
                 catch (SintaxeInválida erro)
                 {
-                    if (_cursor == início)
+                    if (_cursor == início && Atual.Tipo != TipoToken.AbreChave)
                         Avançar();
                     while (!FimDeInstruções() && Atual.Tipo != TipoToken.PontoEVírgula &&
                            (erro.AninhamentoDemais || !ComeçaInstrução()))
-                        Avançar();
+                    {
+                        if (Avançar().Tipo == TipoToken.AbreChave)
+                            PularBlocoAberto();
+                    }
                     if (Atual.Tipo == TipoToken.PontoEVírgula)
                         Avançar();
                 }
@@ -143,16 +146,7 @@ public static class Parser
             if (_blocosAbertos == LimiteDeAninhamento)
             {
                 _diagnósticos.Add(new("GR106", "Vixe, tem bloco demais um dentro do outro.", Anterior.Trecho));
-                var abertos = 1;
-                while (abertos != 0 && Atual.Tipo != TipoToken.Fim)
-                {
-                    abertos += Avançar().Tipo switch
-                    {
-                        TipoToken.AbreChave => 1,
-                        TipoToken.FechaChave => -1,
-                        _ => 0
-                    };
-                }
+                PularBlocoAberto();
                 return new([], new(início, Anterior.Trecho.Fim));
             }
             _blocosAbertos++;
@@ -165,6 +159,20 @@ public static class Parser
             finally
             {
                 _blocosAbertos--;
+            }
+        }
+
+        private void PularBlocoAberto()
+        {
+            var abertos = 1;
+            while (abertos != 0 && Atual.Tipo != TipoToken.Fim)
+            {
+                abertos += Avançar().Tipo switch
+                {
+                    TipoToken.AbreChave => 1,
+                    TipoToken.FechaChave => -1,
+                    _ => 0
+                };
             }
         }
 

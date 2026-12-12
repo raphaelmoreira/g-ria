@@ -42,6 +42,28 @@ public class ParserTestes
     }
 
     [Fact]
+    public void RecuperaSeInválidoSemFecharOBlocoExterno()
+    {
+        const string rabisco = "se (verdadeiro) { se () {} Blá(\"dentro\"); } Blá(\"fora\");";
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(rabisco)));
+
+        Assert.Equal("GR104", Assert.Single(sintaxe.Diagnósticos).Código);
+        Assert.Collection(sintaxe.Programa.Instruções,
+            nó =>
+            {
+                var bloco = Assert.IsType<Se>(nó).Então;
+                ConferirChamada(Assert.Single(bloco.Instruções), "dentro");
+            },
+            nó => ConferirChamada(nó, "fora"));
+
+        static void ConferirChamada(Instrução instrução, string esperado)
+        {
+            var chamada = Assert.IsType<ChamadaComoInstrução>(instrução).Chamada;
+            Assert.Equal(esperado, Assert.IsType<LiteralTexto>(Assert.Single(chamada.Argumentos)).Valor);
+        }
+    }
+
+    [Fact]
     public void RecuperaInstruçãoSeguinteDepoisDePontoEVírgulaAusente()
     {
         var sintaxe = Parser.Ler(Lexador.Ler(new Fonte("Mimimi t = \"A\"\nBlá(t);")));
