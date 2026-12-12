@@ -40,4 +40,21 @@ public class ParserTestes
             nó => Assert.IsType<Declaração>(nó),
             nó => Assert.IsType<ChamadaComoInstrução>(nó));
     }
+
+    [Theory]
+    [InlineData("(")]
+    [InlineData("Blá(")]
+    public void DiagnosticaExpressãoFundaSemPerderAPróximaInstrução(string abertura)
+    {
+        const int profundidade = 100_000;
+        var rabisco = "texto = " + string.Concat(Enumerable.Repeat(abertura, profundidade)) +
+            "\"antes\"" + new string(')', profundidade) + "; Blá(\"depois\");";
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(rabisco)));
+
+        var erro = Assert.Single(sintaxe.Diagnósticos);
+        Assert.Equal("GR106", erro.Código);
+        Assert.True(erro.Trecho.Início.Deslocamento > "texto = ".Length);
+        var chamada = Assert.IsType<ChamadaComoInstrução>(Assert.Single(sintaxe.Programa.Instruções));
+        Assert.Equal("depois", Assert.IsType<LiteralTexto>(Assert.Single(chamada.Chamada.Argumentos)).Valor);
+    }
 }

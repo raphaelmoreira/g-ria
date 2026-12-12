@@ -8,8 +8,10 @@ public static class Parser
 
     private sealed class Leitura(ResultadoLéxico léxico)
     {
+        private const int LimiteDeExpressõesAninhadas = 256;
         private readonly List<Diagnóstico> _diagnósticos = [.. léxico.Diagnósticos];
         private int _cursor;
+        private int _profundidade;
         private Token Atual => léxico.Tokens[_cursor];
         private Token Anterior => léxico.Tokens[_cursor - 1];
         private TipoToken PróximoTipo => léxico.Tokens[Math.Min(_cursor + 1, léxico.Tokens.Count - 1)].Tipo;
@@ -24,11 +26,12 @@ public static class Parser
                 {
                     instruções.Add(LerInstrução());
                 }
-                catch (SintaxeInválida)
+                catch (SintaxeInválida erro)
                 {
                     if (_cursor == início)
                         Avançar();
-                    while (Atual.Tipo is not (TipoToken.Fim or TipoToken.PontoEVírgula) && !ComeçaInstrução())
+                    while (Atual.Tipo is not (TipoToken.Fim or TipoToken.PontoEVírgula) &&
+                           (erro.AninhamentoDemais || !ComeçaInstrução()))
                         Avançar();
                     if (Atual.Tipo == TipoToken.PontoEVírgula)
                         Avançar();
@@ -76,14 +79,28 @@ public static class Parser
 
         private Expressão LerExpressão()
         {
-            var esquerda = LerPrimário();
-            while (Atual.Tipo == TipoToken.Mais)
+            if (_profundidade == LimiteDeExpressõesAninhadas)
             {
-                Avançar();
-                var direita = LerPrimário();
-                esquerda = new Concatenação(esquerda, direita, new(esquerda.Trecho.Início, direita.Trecho.Fim));
+                _diagnósticos.Add(new("GR106", "Vixe, tem expressão demais uma dentro da outra.", Atual.Trecho));
+                throw new SintaxeInválida(aninhamentoDemais: true);
             }
-            return esquerda;
+
+            _profundidade++;
+            try
+            {
+                var esquerda = LerPrimário();
+                while (Atual.Tipo == TipoToken.Mais)
+                {
+                    Avançar();
+                    var direita = LerPrimário();
+                    esquerda = new Concatenação(esquerda, direita, new(esquerda.Trecho.Início, direita.Trecho.Fim));
+                }
+                return esquerda;
+            }
+            finally
+            {
+                _profundidade--;
+            }
         }
 
         private Expressão LerPrimário()
@@ -138,6 +155,9 @@ public static class Parser
 
         private Token Avançar() => léxico.Tokens[_cursor++];
 
-        private sealed class SintaxeInválida : Exception;
+        private sealed class SintaxeInválida(bool aninhamentoDemais = false) : Exception
+        {
+            public bool AninhamentoDemais { get; } = aninhamentoDemais;
+        }
     }
 }
