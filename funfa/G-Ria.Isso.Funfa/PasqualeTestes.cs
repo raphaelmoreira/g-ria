@@ -38,8 +38,9 @@ public class PasqualeTestes
     [InlineData("café = \"A\"; Blá(cafe);", "GR201")]
     [InlineData("x = x + \"A\";", "GR201")]
     [InlineData("Bla(\"A\");", "GR202")]
+    [InlineData("escreva(\"A\");", "GR202")]
     [InlineData("Blá();", "GR203")]
-    [InlineData("escreva(\"A\", \"B\");", "GR203")]
+    [InlineData("Blá(\"A\", \"B\");", "GR203")]
     [InlineData("x = Blá(\"A\");", "GR204")]
     public void DiagnosticaNomeOuChamadaInválida(string rabisco, string código)
     {

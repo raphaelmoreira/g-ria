@@ -90,7 +90,7 @@ public class FunçõesTestes
             função ache() {
                 percorre (i = 0; i < 5; i = i + 1) {
                     enquanto (verdadeiro) {
-                        se (i == 2) { devolve i; }
+                        sepá (i == 2) { devolve i; }
                         pare;
                     }
                 }
@@ -151,7 +151,7 @@ public class FunçõesTestes
         var execução = Task.Run(() => Pasquale.Vai.DaALetra("""
             função duplica(texto) { devolve texto + texto; }
             função dobra(n) {
-                se (n == 0) { devolve ""; }
+                sepá (n == 0) { devolve ""; }
                 devolve duplica(dobra(n - 1));
             }
             Blá(dobra(30));
@@ -187,7 +187,7 @@ public class FunçõesTestes
 
     [Theory]
     [InlineData("devolve;", "GR207", 1, 1)]
-    [InlineData("se (falso) { devolve 42; }", "GR207", 1, 14)]
+    [InlineData("sepá (falso) { devolve 42; }", "GR207", 1, 16)]
     [InlineData("função id(a) { devolve a; }\nid();", "GR203", 2, 1)]
     [InlineData("função id(a) { devolve a; }\nx = id(1, 2);", "GR203", 2, 5)]
     [InlineData("função eco() {}\nx = eco();", "GR308", 2, 5)]
@@ -195,7 +195,7 @@ public class FunçõesTestes
     [InlineData("função id(a, a) {}", "GR209", 1, 14)]
     [InlineData("função id() {}\nfunção id() {}", "GR208", 2, 8)]
     [InlineData("função Blá(texto) {}", "GR208", 1, 8)]
-    [InlineData("se (verdadeiro) { função id() {} }", "GR111", 1, 19)]
+    [InlineData("sepá (verdadeiro) { função id() {} }", "GR111", 1, 21)]
     public void DiagnósticosDeFunçãoTêmPosição(string fonte, string código, int linha, int coluna)
     {
         var retorno = Pasquale.Vai.DaALetra(fonte);

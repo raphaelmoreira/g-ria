@@ -102,9 +102,9 @@ internal sealed class Validador(Validador? anterior = null)
                     else if (ConfereArgumentos(chamada, 1, nativa: true))
                         resolvidas.Add(new Escreve(ResolverExpressão(chamada.Argumentos[0]), chamada.Trecho));
                     break;
-                case Se se:
-                    resolvidas.Add(new Decide(ResolverExpressão(se.Condição), ResolverBloco(se.Então),
-                        se.Senão is null ? [] : ResolverBloco(se.Senão), se.Trecho));
+                case Sepá sepá:
+                    resolvidas.Add(new Decide(ResolverExpressão(sepá.Condição), ResolverBloco(sepá.Então),
+                        sepá.Dalinha is null ? [] : ResolverBloco(sepá.Dalinha), sepá.Trecho));
                     break;
                 case Enquanto enquanto:
                     var condição = ResolverExpressão(enquanto.Condição);
@@ -296,7 +296,7 @@ internal sealed class Validador(Validador? anterior = null)
         return new(operações, expressão.Trecho);
     }
 
-    private static bool ÉNativa(Token nome) => nome.Valor is "Blá" or "escreva";
+    private static bool ÉNativa(Token nome) => nome.Valor == "Blá";
 
     private bool ConfereArgumentos(Chamada chamada, int aridade, bool nativa = false)
     {

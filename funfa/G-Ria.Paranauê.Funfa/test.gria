@@ -3,7 +3,7 @@ Pingado conta = (-3 + 2 * 9) - (10 - 15);
 conta = conta + 1;
 conta = conta - 1;
 // A divisão Pingado é inteira: 15 / 2 resulta em 7, não 7,5.
-se (conta == 20 e 2 - 11 - 3 * 7 == -30 e ((16 - 3) - 3) + 15 / 2 * 5 == 45) {
+sepá (conta == 20 e 2 - 11 - 3 * 7 == -30 e ((16 - 3) - 3) + 15 / 2 * 5 == 45) {
     Blá("contas conferem");
 }
 
@@ -19,4 +19,4 @@ Pingado dobro = 2;
 saldo = saldo + 3;
 dobro = dobro * 5;
 dobro = dobro / 2;
-se (saldo == 3 e dobro == 5) { Blá("atribuições conferem"); }
+sepá (saldo == 3 e dobro == 5) { Blá("atribuições conferem"); }

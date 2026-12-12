@@ -24,18 +24,18 @@ public static class Exemplos
         new("É bão ou num é?", "Decisões e booleanos", "decisoes.gria", """
             Pingado temperatura = 32;
             Bão temCafé = verdadeiro;
-            se (temperatura > 30 e temCafé) {
+            sepá (temperatura > 30 e temCafé) {
                 Blá("Tá quente, mas café nóis aceita.");
-            } senão {
+            } dalinha {
                 Blá("Põe a chaleira no fogo, sô.");
             }
             """),
         new("Fatorial da roça", "Funções e recursão", "fatorial.gria", """
             função fatorial(n) {
-                se (n <= 1) { devolve 1; }
+                sepá (n <= 1) { devolve 1; }
                 devolve n * fatorial(n - 1);
             }
-            se (fatorial(5) == 120) {
+            sepá (fatorial(5) == 120) {
                 Blá("Fatorial de 5 deu 120. Certinho, sô!");
             }
             """),

@@ -27,9 +27,9 @@ public class CompiladorTestes
     {
         var bytecode = CompilarELer("""
             Mimimi prosa = "olá";
-            se (verdadeiro) {
+            sepá (verdadeiro) {
                 Mimimi prosa = "ô";
-                escreva(prosa + "olá");
+                Blá(prosa + "olá");
             }
             Blá(prosa);
             """);
@@ -51,8 +51,8 @@ public class CompiladorTestes
     {
         var bytecode = CompilarELer("""
             Bão piá = verdadeiro;
-            se (falso e (1 / 0 == 0) ou verdadeiro) { Blá("sim"); }
-            senão { escreva("não"); }
+            sepá (falso e (1 / 0 == 0) ou verdadeiro) { Blá("sim"); }
+            dalinha { Blá("não"); }
             """);
 
         Assert.Equal(new object[] { true, false, 1L, 0L, "sim", "não" }, bytecode.Constantes);

@@ -141,7 +141,7 @@ public static class Program
         var sessão = Pasquale.Vai.AbraSessão();
         var trecho = new StringBuilder();
         IReadOnlyList<Diagnóstico> diagnósticosPendentes = [];
-        var aguardaSenão = false;
+        var aguardaDalinha = false;
         var houveErro = false;
 
         if (interativo)
@@ -157,7 +157,7 @@ public static class Program
 
             var linha = entrada.ReadLine();
             var encerrou = linha is null || linha.Trim() == ":sair";
-            if (aguardaSenão && (encerrou || !PodeContinuarComSenão(linha!)))
+            if (aguardaDalinha && (encerrou || !PodeContinuarComDalinha(linha!)))
                 Envie(trecho.ToString(), aceiteContinuação: false);
             if (encerrou)
             {
@@ -169,8 +169,8 @@ public static class Program
                 trecho.Append('\n');
             trecho.Append(linha);
             var comando = trecho.ToString();
-            aguardaSenão = PodeTerSenão(comando);
-            if (!aguardaSenão)
+            aguardaDalinha = PodeTerDalinha(comando);
+            if (!aguardaDalinha)
                 Envie(comando, aceiteContinuação: true);
         }
 
@@ -197,24 +197,24 @@ public static class Program
         }
     }
 
-    private static bool PodeContinuarComSenão(string linha)
+    private static bool PodeContinuarComDalinha(string linha)
     {
         if (string.IsNullOrWhiteSpace(linha))
             return false;
 
         var léxico = Lexador.Ler(new Fonte(linha));
-        return léxico.Tokens[0].Tipo == TipoToken.Senão ||
+        return léxico.Tokens[0].Tipo == TipoToken.Dalinha ||
             léxico.Tokens[0].Tipo == TipoToken.Fim && léxico.Diagnósticos.Count == 0;
     }
 
-    private static bool PodeTerSenão(string comando)
+    private static bool PodeTerDalinha(string comando)
     {
         if (!comando.Contains('}'))
             return false;
 
         var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(comando)));
         return sintaxe.Diagnósticos.Count == 0 &&
-            sintaxe.Programa.Instruções.LastOrDefault() is Se { Senão: null };
+            sintaxe.Programa.Instruções.LastOrDefault() is Sepá { Dalinha: null };
     }
 
     private static bool FaltaMaisUmaLinha(string fonte, IReadOnlyList<Diagnóstico> diagnósticos)

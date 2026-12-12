@@ -104,4 +104,16 @@ public class LexadorTestes
         Assert.Equal("𐐀1", léxico.Tokens[0].Valor);
         Assert.Equal(3, léxico.Tokens[0].Trecho.Comprimento);
     }
+
+    [Fact]
+    public void ReconheceSepáEDalinhaENãoMaisSeOuSenão()
+    {
+        var léxico = Lexador.Ler(new Fonte("sepá sepa\u0301 dalinha se senão"));
+
+        Assert.Empty(léxico.Diagnósticos);
+        Assert.Equal(new[] { TipoToken.Sepá, TipoToken.Sepá, TipoToken.Dalinha, TipoToken.Nome, TipoToken.Nome,
+            TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
+        Assert.Equal("sepa\u0301", léxico.Tokens[1].Grafia);
+        Assert.Equal("sepá", léxico.Tokens[1].Valor);
+    }
 }
