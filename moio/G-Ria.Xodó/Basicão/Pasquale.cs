@@ -19,7 +19,7 @@ public class Pasquale
 {
     public static Pasquale Vai { get; } = new();
 
-    public Análise Analise(string papagaiada) => Preparar(papagaiada, new()).Análise;
+    public Análise Analise(string papagaiada) => Preparar(papagaiada).Análise;
 
     public Sessão AbraSessão() => new();
 
@@ -80,6 +80,9 @@ public class Pasquale
             memóriaConfirmada = globais;
         return new(resultado, matraca.Linhas.AsReadOnly(), diagnósticos);
     }
+
+    internal static (Análise Análise, ProgramaResolvido? Programa) Preparar(string papagaiada) =>
+        Preparar(papagaiada, new());
 
     private static (Análise Análise, ProgramaResolvido? Programa) Preparar(string papagaiada, Validador validador)
     {

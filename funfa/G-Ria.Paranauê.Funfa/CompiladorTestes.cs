@@ -1,0 +1,156 @@
+using G_ria.Paranauê;
+using G_ria.Xodó.Basicão;
+using Xunit;
+
+namespace G_Ria.Paranauê.Funfa;
+
+public class CompiladorTestes
+{
+    [Theory]
+    [InlineData("ola-do-artigo.gria")]
+    [InlineData("mimimi-do-artigo.gria")]
+    [InlineData("raphael-do-artigo.gria")]
+    [InlineData("ola-do-manual.gria")]
+    [InlineData("if_while_bool.gria")]
+    [InlineData("test.gria")]
+    public void ProgramasDoSubconjuntoViraramArtefato(string arquivo)
+    {
+        var fonte = Fonte.DeUtf8(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, arquivo)));
+        var bytecode = CompilarELer(fonte.Texto);
+
+        Assert.Contains(bytecode.Código, ordem => ordem.Código == OpCódigo.Blá);
+        Assert.Equal(new Ordem(OpCódigo.Fim), bytecode.Código[^1]);
+    }
+
+    [Fact]
+    public void ConstantesECompartimentosPreservamOsEscopos()
+    {
+        var bytecode = CompilarELer("""
+            Mimimi prosa = "olá";
+            se (verdadeiro) {
+                Mimimi prosa = "ô";
+                escreva(prosa + "olá");
+            }
+            Blá(prosa);
+            """);
+
+        Assert.Equal(2, bytecode.QuantidadeDeCompartimentos);
+        Assert.Equal(new object[] { "olá", true, "ô" }, bytecode.Constantes);
+        Assert.Equal(new[] { new Ordem(OpCódigo.GuardeMimimi, 0), new(OpCódigo.GuardeMimimi, 1) },
+            bytecode.Código.Where(ordem => ordem.Código == OpCódigo.GuardeMimimi));
+        Assert.Equal(new[] { new Ordem(OpCódigo.Carregue, 1), new(OpCódigo.Carregue, 0) },
+            bytecode.Código.Where(ordem => ordem.Código == OpCódigo.Carregue));
+        Assert.Equal(new[] { new Ordem(OpCódigo.Empilhe, 0), new(OpCódigo.Empilhe, 1),
+            new(OpCódigo.Empilhe, 2), new(OpCódigo.Empilhe, 0) },
+            bytecode.Código.Where(ordem => ordem.Código == OpCódigo.Empilhe));
+        Assert.Equal(2, bytecode.Código.Count(ordem => ordem.Código == OpCódigo.Blá));
+    }
+
+    [Fact]
+    public void CurtosEDecisãoSaltamParaOsDestinosAbsolutos()
+    {
+        var bytecode = CompilarELer("""
+            Bão piá = verdadeiro;
+            se (falso e (1 / 0 == 0) ou verdadeiro) { Blá("sim"); }
+            senão { escreva("não"); }
+            """);
+
+        Assert.Equal(new object[] { true, false, 1L, 0L, "sim", "não" }, bytecode.Constantes);
+        Assert.Equal(new Ordem[] {
+            new(OpCódigo.Empilhe, 0), new(OpCódigo.GuardeBão, 0),
+            new(OpCódigo.Empilhe, 1), new(OpCódigo.CurtoSeFalso, 10),
+            new(OpCódigo.Empilhe, 2), new(OpCódigo.Empilhe, 3), new(OpCódigo.Divida),
+            new(OpCódigo.Empilhe, 3), new(OpCódigo.Igual), new(OpCódigo.ConfiraBão),
+            new(OpCódigo.CurtoSeVerdadeiro, 13), new(OpCódigo.Empilhe, 0), new(OpCódigo.ConfiraBão),
+            new(OpCódigo.PuleSeFalso, 17), new(OpCódigo.Empilhe, 4), new(OpCódigo.Blá),
+            new(OpCódigo.Pule, 19), new(OpCódigo.Empilhe, 5), new(OpCódigo.Blá), new(OpCódigo.Fim)
+        }, bytecode.Código);
+    }
+
+    [Fact]
+    public void PareSaiSóDoLaçoMaisInternoEPulaOPasso()
+    {
+        var bytecode = CompilarELer("""
+            percorre (i = 0; i < 2; i = i + 1) {
+                enquanto (verdadeiro) { pare; }
+                pare;
+            }
+            Blá("fim");
+            """);
+
+        Assert.Equal(1, bytecode.QuantidadeDeCompartimentos);
+        Assert.Equal(new object[] { 0L, 2L, true, 1L, "fim" }, bytecode.Constantes);
+        Assert.Equal(new Ordem[] {
+            new(OpCódigo.Empilhe, 0), new(OpCódigo.Guarde, 0),
+            new(OpCódigo.Carregue, 0), new(OpCódigo.Empilhe, 1), new(OpCódigo.Menor), new(OpCódigo.PuleSeFalso, 16),
+            new(OpCódigo.Empilhe, 2), new(OpCódigo.PuleSeFalso, 10), new(OpCódigo.Pule, 10), new(OpCódigo.Pule, 6),
+            new(OpCódigo.Pule, 16), new(OpCódigo.Carregue, 0), new(OpCódigo.Empilhe, 3), new(OpCódigo.Some),
+            new(OpCódigo.Guarde, 0), new(OpCódigo.Pule, 2), new(OpCódigo.Empilhe, 4), new(OpCódigo.Blá), new(OpCódigo.Fim)
+        }, bytecode.Código);
+    }
+
+    [Theory]
+    [InlineData("Blá(@);", "GR001")]
+    [InlineData("Blá(\"oi\")", "GR101")]
+    [InlineData("Blá(cadê);", "GR201")]
+    [InlineData("devolve 1;", "GR207")]
+    public void FonteInválidaTrazDiagnósticoDoXodóESemArtefato(string fonte, string código)
+    {
+        var resultado = Compilador.Compile(fonte);
+
+        Assert.Null(resultado.Artefato);
+        Assert.Contains(resultado.Diagnósticos, diagnóstico => diagnóstico.Código == código);
+        Assert.Equal(Pasquale.Vai.Analise(fonte).Diagnósticos.ToArray(), resultado.Diagnósticos.ToArray());
+    }
+
+    [Theory]
+    [InlineData("função prosa() {}")]
+    [InlineData("função prosa() { devolve \"ô\"; } Blá(prosa());")]
+    public void FunçãoDoUsuárioAindaNãoViraArtefato(string fonte)
+    {
+        var resultado = Compilador.Compile(fonte);
+
+        Assert.Empty(Pasquale.Vai.Analise(fonte).Diagnósticos);
+        Assert.Null(resultado.Artefato);
+        var diagnóstico = Assert.Single(resultado.Diagnósticos);
+        Assert.Equal("GR401", diagnóstico.Código);
+        Assert.Contains("‘prosa’", diagnóstico.Mensagem);
+        Assert.Equal("prosa", fonte.Substring(diagnóstico.Trecho.Início.Deslocamento, diagnóstico.Trecho.Comprimento));
+    }
+
+    [Fact]
+    public void GravaELêOsBytesDaVersãoUm()
+    {
+        var bytecode = CompilarELer("Blá(\"é\");");
+        using var destino = new MemoryStream();
+        Griac.Grave(bytecode, destino);
+
+        Assert.Equal(Convert.FromHexString("47524941" + "0100" + "00000000" + "01000000" +
+            "01" + "01000000" + "E900" + "03000000" + "0100000000" + "0700000000" + "0000000000"), destino.ToArray());
+    }
+
+    [Theory]
+    [InlineData("475249410200")] // versão desconhecida
+    [InlineData("47524941010000000000000000000100000000")] // instrução truncada
+    [InlineData("47524941010000000000000000000200000014020000000000000000")] // salto fora do código
+    public void RecusaArtefatoForaDoContrato(string bytes)
+    {
+        using var origem = new MemoryStream(Convert.FromHexString(bytes));
+        Assert.Throws<InvalidDataException>(() => Griac.Leia(origem));
+    }
+
+    private static Bytecode CompilarELer(string fonte)
+    {
+        var resultado = Compilador.Compile(fonte);
+        Assert.Empty(resultado.Diagnósticos);
+        var original = Assert.IsType<Bytecode>(resultado.Artefato);
+        using var arquivo = new MemoryStream();
+        Griac.Grave(original, arquivo);
+        arquivo.Position = 0;
+        var lido = Griac.Leia(arquivo);
+        Assert.Equal(original.QuantidadeDeCompartimentos, lido.QuantidadeDeCompartimentos);
+        Assert.Equal(original.Constantes.ToArray(), lido.Constantes.ToArray());
+        Assert.Equal(original.Código.ToArray(), lido.Código.ToArray());
+        return lido;
+    }
+}
