@@ -1,7 +1,7 @@
 window.caranga = {
     preparar(editor, linhas, dotnet) {
         editor.addEventListener('scroll', () => { linhas.scrollTop = editor.scrollTop; });
-        editor.addEventListener('keydown', event => {
+        document.addEventListener('keydown', event => {
             if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
                 event.preventDefault();
                 dotnet.invokeMethodAsync('Rodar');
