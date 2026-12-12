@@ -9,6 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="../G-Ria.Paranauê/G-Ria.Paranauê.csproj"/>
         <ProjectReference Include="../G-Ria.Xodó/G-Ria.Xodó.csproj"/>
     </ItemGroup>
 

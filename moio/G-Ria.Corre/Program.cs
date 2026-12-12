@@ -1,4 +1,5 @@
 using System.Text;
+using G_ria.Paranauê;
 using G_ria.Xodó.Basicão;
 
 namespace G_Ria.Corre;
@@ -30,6 +31,8 @@ public static class Program
         bool interativo = false) =>
         args switch
         {
+            ["compile", var arquivo] => Compile(arquivo, Path.ChangeExtension(arquivo, Griac.Extensão), erros),
+            ["compile", var arquivo, var destino] => Compile(arquivo, destino, erros),
             ["rode", var arquivo] => Rode(arquivo, saída, erros),
             ["proseie"] => Proseie(entrada, saída, erros, interativo),
             _ => MostreUso(erros)
@@ -37,32 +40,86 @@ public static class Program
 
     private static int MostreUso(TextWriter erros)
     {
-        erros.WriteLine("Uai, chama o Corre assim: rode arquivo.gria ou proseie.");
+        erros.WriteLine("Uai, chama o Corre assim: compile arquivo.gria [destino.griac], rode arquivo.gria, rode arquivo.griac ou proseie.");
         return 1;
     }
 
     private static int Rode(string arquivo, TextWriter saída, TextWriter erros)
     {
-        string fonte;
+        ResultadoDaLetra retorno;
+        if (arquivo.EndsWith(Griac.Extensão, StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                using var origem = File.OpenRead(arquivo);
+                retorno = Máquina.Rode(Griac.Leia(origem));
+            }
+            catch (InvalidDataException erro)
+            {
+                erros.WriteLine($"‘{arquivo}’: {erro.Message}");
+                return 1;
+            }
+            catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                erros.WriteLine($"Vixe, não consegui abrir ‘{arquivo}’ pra leitura.");
+                return 1;
+            }
+        }
+        else
+        {
+            var fonte = LeiaFonte(arquivo, erros);
+            if (fonte is null)
+                return 1;
+            retorno = Pasquale.Vai.DaALetra(fonte);
+        }
+
+        EscrevaSaída(saída, retorno.Saída);
+        MostreDiagnósticos(erros, retorno.Diagnósticos);
+        return retorno.Diagnósticos.Count == 0 ? 0 : 1;
+    }
+
+    private static int Compile(string arquivo, string destino, TextWriter erros)
+    {
+        var fonte = LeiaFonte(arquivo, erros);
+        if (fonte is null)
+            return 1;
+
+        var retorno = Compilador.Compile(fonte);
+        if (retorno.Artefato is null)
+        {
+            MostreDiagnósticos(erros, retorno.Diagnósticos);
+            return 1;
+        }
+
         try
         {
-            fonte = Fonte.DeUtf8(File.ReadAllBytes(arquivo)).Texto;
+            using var saída = File.Create(destino);
+            Griac.Grave(retorno.Artefato, saída);
+            return 0;
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            erros.WriteLine($"Vixe, não consegui gravar ‘{destino}’.");
+            return 1;
+        }
+    }
+
+    private static string? LeiaFonte(string arquivo, TextWriter erros)
+    {
+        try
+        {
+            return Fonte.DeUtf8(File.ReadAllBytes(arquivo)).Texto;
         }
         catch (DecoderFallbackException)
         {
             erros.WriteLine($"Vixe, ‘{arquivo}’ não tá em UTF-8.");
-            return 1;
+            return null;
         }
         catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or ArgumentException)
         {
             erros.WriteLine($"Vixe, não consegui abrir ‘{arquivo}’ pra leitura.");
-            return 1;
+            return null;
         }
-
-        var retorno = Pasquale.Vai.DaALetra(fonte);
-        EscrevaSaída(saída, retorno.Saída);
-        MostreDiagnósticos(erros, retorno.Diagnósticos);
-        return retorno.Diagnósticos.Count == 0 ? 0 : 1;
     }
 
     private static int Proseie(TextReader entrada, TextWriter saída, TextWriter erros, bool interativo)
