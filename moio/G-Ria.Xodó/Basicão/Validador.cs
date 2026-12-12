@@ -169,9 +169,11 @@ internal sealed class Validador
         {
             destino = existente;
         }
-        else if (escopo.TryGetValue(nome.Valor!, out var local) && local.Tipo != TipoAssim.Nem)
+        else if (escopo.TryGetValue(nome.Valor!, out var local))
         {
-            if (local.Tipo != tipo)
+            if (local.Tipo == TipoAssim.Nem)
+                local = escopo[nome.Valor!] = local with { Tipo = tipo };
+            else if (local.Tipo != tipo)
                 _diagnósticos.Add(new("GR205", $"Uai, ‘{nome.Grafia}’ já foi declarada como {local.Tipo}.", nome.Trecho));
             destino = local;
         }

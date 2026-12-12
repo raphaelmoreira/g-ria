@@ -68,6 +68,22 @@ public class FunçõesTestes
     }
 
     [Fact]
+    public void FunçãoLêGlobalAntesEDepoisDeUmaDeclaraçãoTipada()
+    {
+        var retorno = Pasquale.Vai.DaALetra("""
+            x = "antes";
+            função lê() { devolve x; }
+            Blá(x);
+            Blá(lê());
+            Mimimi x = "depois";
+            Blá(lê());
+            """);
+
+        Assert.Empty(retorno.Diagnósticos);
+        Assert.Equal(new[] { "antes", "antes", "depois" }, retorno.Saída);
+    }
+
+    [Fact]
     public void DevolveSaiDosLaçosEPareSaiSóDoLaçoInterno()
     {
         var retorno = Pasquale.Vai.DaALetra("""
