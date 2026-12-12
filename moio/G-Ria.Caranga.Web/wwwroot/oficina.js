@@ -36,6 +36,9 @@ window.caranga = {
         }
         function inserir(índice) {
             if (!consulta || editor.readOnly) return;
+            if (editor.selectionStart !== editor.selectionEnd || editor.selectionStart !== consulta.início + consulta.prefixo.length) {
+                fechar(); return;
+            }
             const item = consulta.sugestões[índice];
             editor.focus();
             const início = consulta.início;
@@ -100,6 +103,11 @@ window.caranga = {
         }, opções);
         editor.addEventListener('input', () => { últimoValor = editor.value; agendar(); }, opções);
         editor.addEventListener('click', agendar, opções);
+        editor.addEventListener('select', () => { if (editor.selectionStart !== editor.selectionEnd) fechar(); }, opções);
+        document.addEventListener('selectionchange', () => {
+            if (document.activeElement === editor && consulta &&
+                (editor.selectionStart !== editor.selectionEnd || editor.selectionStart !== consulta.início + consulta.prefixo.length)) agendar();
+        }, opções);
         editor.addEventListener('blur', fechar, opções);
         editor.addEventListener('compositionstart', () => { compondo = true; fechar(); }, opções);
         editor.addEventListener('compositionend', () => { compondo = false; agendar(); }, opções);
@@ -110,6 +118,10 @@ window.caranga = {
                 event.preventDefault(); consultar(true); return;
             }
             if (event.key === 'Escape') { event.preventDefault(); fechar(); return; }
+            const navegação = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key);
+            if ((event.ctrlKey || event.metaKey || event.shiftKey) && (navegação || event.key.toLowerCase() === 'a')) {
+                agendar(); return;
+            }
             if (event.ctrlKey || event.metaKey || event.altKey) return;
             if (!corpo.hidden && !painel.hidden && consulta) {
                 if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -119,7 +131,7 @@ window.caranga = {
                 }
                 if (event.key === 'Tab' || event.key === 'Enter') { event.preventDefault(); inserir(selecionado); return; }
             }
-            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) agendar();
+            if (navegação) agendar();
         }, opções);
         document.addEventListener('keydown', event => {
             if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
