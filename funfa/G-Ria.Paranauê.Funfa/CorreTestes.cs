@@ -120,6 +120,69 @@ public class CorreTestes
     }
 
     [Fact]
+    public void CompileRecusaDestinoSemExtensãoGriac()
+    {
+        var arquivo = Path.Combine(AppContext.BaseDirectory, "ola-do-artigo.gria");
+        using var pasta = new PastaTemporária();
+        var destino = Path.Combine(pasta.Caminho, "prosa.txt");
+
+        var (código, saída, erros) = Execute(["compile", arquivo, destino]);
+
+        Assert.NotEqual(0, código);
+        Assert.Empty(saída);
+        Assert.Contains("precisa terminar com ‘.griac’", erros);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(pasta.Caminho));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CompileRecusaSobrescreverAEntrada(bool destinoExplícito)
+    {
+        using var pasta = new PastaTemporária();
+        var arquivo = Path.Combine(pasta.Caminho, "prosa.griac");
+        const string fonte = "Blá(\"ô\");";
+        File.WriteAllText(arquivo, fonte);
+        var destino = Path.Combine(pasta.Caminho, ".", "prosa.griac");
+
+        var (código, saída, erros) = Execute(destinoExplícito ? ["compile", arquivo, destino] : ["compile", arquivo]);
+
+        Assert.NotEqual(0, código);
+        Assert.Empty(saída);
+        Assert.Contains("não vou sobrescrever o arquivo de entrada", erros);
+        Assert.Equal(fonte, File.ReadAllText(arquivo));
+    }
+
+    [Fact]
+    public void CompileSubstituiArtefatoQueJáExiste()
+    {
+        var arquivo = Path.Combine(AppContext.BaseDirectory, "ola-do-artigo.gria");
+        using var pasta = new PastaTemporária();
+        var artefato = Path.Combine(pasta.Caminho, "prosa.griac");
+        File.WriteAllBytes(artefato, new byte[1024]);
+
+        Assert.Equal((0, "", ""), Execute(["compile", arquivo, artefato]));
+        Assert.Equal((0, "Olá, mundo!" + Environment.NewLine, ""), Execute(["rode", artefato]));
+        Assert.Equal(artefato, Assert.Single(Directory.EnumerateFileSystemEntries(pasta.Caminho)));
+    }
+
+    [Fact]
+    public void CompileRemoveTemporárioQuandoNãoConseguePublicarArtefato()
+    {
+        var arquivo = Path.Combine(AppContext.BaseDirectory, "ola-do-artigo.gria");
+        using var pasta = new PastaTemporária();
+        var destino = Directory.CreateDirectory(Path.Combine(pasta.Caminho, "prosa.griac")).FullName;
+
+        var (código, saída, erros) = Execute(["compile", arquivo, destino]);
+
+        Assert.NotEqual(0, código);
+        Assert.Empty(saída);
+        Assert.Contains("não consegui gravar", erros);
+        Assert.Equal(destino, Assert.Single(Directory.EnumerateFileSystemEntries(pasta.Caminho)));
+        Assert.True(Directory.Exists(destino));
+    }
+
+    [Fact]
     public async Task CompileAvisaQuandoNãoConsegueGravarOArtefato()
     {
         var arquivo = Path.Combine(AppContext.BaseDirectory, "ola-do-artigo.gria");

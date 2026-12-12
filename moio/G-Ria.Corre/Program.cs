@@ -80,27 +80,62 @@ public static class Program
 
     private static int Compile(string arquivo, string destino, TextWriter erros)
     {
-        var fonte = LeiaFonte(arquivo, erros);
-        if (fonte is null)
-            return 1;
-
-        var retorno = Compilador.Compile(fonte);
-        if (retorno.Artefato is null)
+        if (!destino.EndsWith(Griac.Extensão, StringComparison.OrdinalIgnoreCase))
         {
-            MostreDiagnósticos(erros, retorno.Diagnósticos);
+            erros.WriteLine($"Uai, o artefato compilado precisa terminar com ‘{Griac.Extensão}’.");
             return 1;
         }
 
+        string? temporário = null;
         try
         {
-            using var saída = File.Create(destino);
-            Griac.Grave(retorno.Artefato, saída);
+            var destinoCompleto = Path.GetFullPath(destino);
+            var comparação = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (string.Equals(Path.GetFullPath(arquivo), destinoCompleto, comparação))
+            {
+                erros.WriteLine("Opa, não vou sobrescrever o arquivo de entrada com o artefato compilado.");
+                return 1;
+            }
+
+            var fonte = LeiaFonte(arquivo, erros);
+            if (fonte is null)
+                return 1;
+
+            var retorno = Compilador.Compile(fonte);
+            if (retorno.Artefato is null)
+            {
+                MostreDiagnósticos(erros, retorno.Diagnósticos);
+                return 1;
+            }
+
+            var caminhoTemporário = Path.Combine(Path.GetDirectoryName(destinoCompleto)!, $".griac-{Guid.NewGuid():N}.tmp");
+            using (var saída = new FileStream(caminhoTemporário, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                temporário = caminhoTemporário;
+                Griac.Grave(retorno.Artefato, saída);
+            }
+            File.Move(temporário, destinoCompleto, overwrite: true);
+            temporário = null;
             return 0;
         }
         catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or ArgumentException)
         {
             erros.WriteLine($"Vixe, não consegui gravar ‘{destino}’.");
             return 1;
+        }
+        finally
+        {
+            if (temporário is not null)
+            {
+                try
+                {
+                    File.Delete(temporário);
+                }
+                catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+                {
+                    erros.WriteLine($"Vixe, não consegui apagar o arquivo temporário ‘{temporário}’.");
+                }
+            }
         }
     }
 
