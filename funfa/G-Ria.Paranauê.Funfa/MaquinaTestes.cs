@@ -13,6 +13,8 @@ public class MaquinaTestes
     [InlineData("ola-do-manual.gria")]
     [InlineData("if_while_bool.gria")]
     [InlineData("test.gria")]
+    [InlineData("functions.gria")]
+    [InlineData("functions-primos.gria")]
     public void PreservaSaídaEResultadoDosProgramas(string arquivo)
     {
         var fonte = Fonte.DeUtf8(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, arquivo)));
@@ -27,6 +29,81 @@ public class MaquinaTestes
     [InlineData("x = falso e (1 / 0 == 0);")]
     [InlineData("x = verdadeiro ou (1 / 0 == 0);")]
     public void PreservaResultadoInclusiveAoPularExpressão(string fonte) => ConfiraParidade(fonte);
+
+    [Theory]
+    [InlineData("""
+        Pingado ordem = 0;
+        Pingado resultado = combina(marca(1), marca(2));
+        função marca(n) { ordem = ordem * 10 + n; devolve ordem; }
+        função combina(a, b) { devolve a * 100 + b; }
+        """, 112L)]
+    [InlineData("""
+        Pingado número = 5;
+        função leia() { devolve número; }
+        função muda(número) {
+            número = número + 1;
+            Pingado temporário = número * 2;
+            devolve temporário + leia();
+        }
+        resultado = muda(número) + muda(número) + número;
+        """, 39L)]
+    [InlineData("""
+        função ache() {
+            percorre (i = 0; i < 5; i = i + 1) {
+                enquanto (verdadeiro) { se (i == 2) { devolve i; } pare; }
+            }
+            devolve -1;
+        }
+        resultado = ache();
+        """, 2L)]
+    [InlineData("""
+        função par(n) { se (n == 0 ou ímpar(n - 1) == 1) { devolve 1; } devolve 0; }
+        função ímpar(n) { se (n != 0 e par(n - 1) == 1) { devolve 1; } devolve 0; }
+        resultado = ímpar(31);
+        """, 1L)]
+    public void PreservaResultadoComQuadrosDeChamada(string fonte, long esperado)
+    {
+        Assert.Equal(esperado, Pasquale.Vai.DaALetra(fonte).Resultado?.Pingado);
+        ConfiraParidade(fonte);
+    }
+
+    [Fact]
+    public void ChamadaComoInstruçãoDescartaValorESaiComOuSemDevolve()
+    {
+        const string fonte = """
+            função eco() { Blá("ô"); }
+            função chega() { devolve; Blá("não"); }
+            função valor() { devolve 5; }
+            último = 1;
+            chega();
+            eco();
+            valor();
+            """;
+        ConfiraParidade(fonte);
+        var resultado = Máquina.Rode(CompileELê(fonte));
+        Assert.Equal("ô", Assert.Single(resultado.Saída));
+        Assert.Null(resultado.Resultado);
+    }
+
+    [Theory]
+    [InlineData("função afunda() {\n  afunda();\n}\nafunda();", "GR307")]
+    [InlineData("função afunda(n) { se (n == 0) { devolve 0; } devolve afunda(n - 1); }\nx = afunda(32);", "GR307")]
+    [InlineData("função vazia() {}\nx = vazia();", "GR308")]
+    [InlineData("função vazia() { devolve; }\nx = vazia();", "GR308")]
+    [InlineData("função leia() { devolve depois; }\nx = leia();\ndepois = 42;", "GR201")]
+    [InlineData("função conta(n) { devolve 5 / n; }\nx = conta(0);", "GR301")]
+    [InlineData("função eco(n) { Pingado x = n; devolve x; }\nx = eco(falso);", "GR303")]
+    public void FunçõesPreservamDiagnósticoESaída(string trecho, string código)
+    {
+        var fonte = "Blá(\"antes\");\n" + trecho + "\nBlá(\"depois\");";
+        var interpretado = Pasquale.Vai.DaALetra(fonte);
+        var compilado = Máquina.Rode(CompileELê(fonte));
+
+        Assert.Equal(código, Assert.Single(interpretado.Diagnósticos).Código);
+        Assert.Equal(interpretado.Diagnósticos.ToArray(), compilado.Diagnósticos.ToArray());
+        Assert.Equal("antes", Assert.Single(compilado.Saída));
+        Assert.Null(compilado.Resultado);
+    }
 
     [Theory]
     [InlineData("x = 8 / 0;", "GR301")]
@@ -52,7 +129,8 @@ public class MaquinaTestes
         Assert.Null(resultado.Resultado);
         Assert.Equal("antes", Assert.Single(resultado.Saída));
         Assert.Equal(resultado.Saída, ouviu.Linhas);
-        ConfiraFalha(resultado, código, Assert.Single(esperado.Diagnósticos).Mensagem);
+        Assert.Equal(código, Assert.Single(resultado.Diagnósticos).Código);
+        Assert.Equal(esperado.Diagnósticos.ToArray(), resultado.Diagnósticos.ToArray());
     }
 
     [Fact]
@@ -85,7 +163,10 @@ public class MaquinaTestes
         var retorno = Máquina.Rode(bytecode, null, new() { LimiteDeTexto = 2 });
 
         Assert.Empty(retorno.Saída);
-        ConfiraFalha(retorno, "GR306", "Vixe, esse Mimimi passou do limite de tamanho.");
+        var esperado = Pasquale.Vai.DaALetra(fonte, null, new() { LimiteDeTexto = 2 });
+        Assert.Null(retorno.Resultado);
+        Assert.Equal("GR306", Assert.Single(retorno.Diagnósticos).Código);
+        Assert.Equal(esperado.Diagnósticos.ToArray(), retorno.Diagnósticos.ToArray());
         Assert.Equal("🪗!", Assert.Single(Máquina.Rode(bytecode, null, new() { LimiteDeTexto = 3 }).Saída));
     }
 
@@ -120,7 +201,7 @@ public class MaquinaTestes
     private static void ConfiraParidade(string fonte)
     {
         var esperado = Pasquale.Vai.DaALetra(fonte);
-        var resultado = Máquina.Rode(Compile(fonte));
+        var resultado = Máquina.Rode(CompileELê(fonte));
 
         Assert.Empty(esperado.Diagnósticos);
         Assert.Empty(resultado.Diagnósticos);
@@ -129,6 +210,14 @@ public class MaquinaTestes
         Assert.Equal(esperado.Resultado?.Mimimi, resultado.Resultado?.Mimimi);
         Assert.Equal(esperado.Resultado?.Pingado, resultado.Resultado?.Pingado);
         Assert.Equal(esperado.Resultado?.Bão, resultado.Resultado?.Bão);
+    }
+
+    private static Bytecode CompileELê(string fonte)
+    {
+        using var artefato = new MemoryStream();
+        Griac.Grave(Compile(fonte), artefato);
+        artefato.Position = 0;
+        return Griac.Leia(artefato);
     }
 
     private static Bytecode Compile(string fonte)

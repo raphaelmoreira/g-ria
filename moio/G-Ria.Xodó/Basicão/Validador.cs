@@ -2,7 +2,7 @@ namespace G_ria.Xodó.Basicão;
 
 internal sealed record ProgramaResolvido(int QuantidadeDeVariáveis, IReadOnlyList<InstruçãoResolvida> Instruções,
     IReadOnlyList<FunçãoResolvida> Funções);
-internal sealed record FunçãoResolvida(int QuantidadeDeLocais, IReadOnlyList<InstruçãoResolvida> Corpo);
+internal sealed record FunçãoResolvida(int Aridade, int QuantidadeDeLocais, IReadOnlyList<InstruçãoResolvida> Corpo);
 internal readonly record struct Endereço(int Posição, bool Global);
 internal abstract record InstruçãoResolvida(Trecho Trecho);
 internal sealed record Guarda(Endereço Destino, TipoAssim Tipo, ExpressãoResolvida Valor, Trecho Trecho)
@@ -80,7 +80,7 @@ internal sealed class Validador(Validador? anterior = null)
         var corpo = ResolverInstruções(função.Corpo.Instruções);
         _escopos.RemoveAt(_escopos.Count - 1);
         _emFunção = false;
-        return new(_quantidadeDeLocais, corpo);
+        return new(função.Parâmetros.Count, _quantidadeDeLocais, corpo);
     }
 
     private List<InstruçãoResolvida> ResolverInstruções(IReadOnlyList<Instrução> instruções)

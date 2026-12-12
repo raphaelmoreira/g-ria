@@ -21,33 +21,42 @@ public static class Máquina
         return new Execução(bytecode, saída, opções, cancelamento).Rodar();
     }
 
-    private sealed class Falha(string código, string mensagem) : Exception(mensagem)
+    private sealed class Falha(string código, string mensagem, Trecho? trecho = null) : Exception(mensagem)
     {
-        public Diagnóstico Diagnóstico { get; } = new(código, mensagem, TrechoDoArtefato);
+        public Falha(Diagnóstico diagnóstico) : this(diagnóstico.Código, diagnóstico.Mensagem, diagnóstico.Trecho) { }
+
+        public string Código { get; } = código;
+        public Trecho? Trecho { get; } = trecho;
     }
 
     private sealed record TextoJunto(object Esquerda, object Direita, int Tamanho);
+    private sealed record Quadro(int EndereçoDeVolta, int BaseDaPilha, bool DescartaResultado,
+        Dictionary<int, object> Locais);
 
     private sealed class Execução(
         Bytecode bytecode, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento)
     {
         private readonly Stack<object> _pilha = new();
-        private readonly Dictionary<int, object> _compartimentos = new();
+        private readonly Dictionary<int, object> _globais = new();
+        private readonly Stack<Quadro> _chamadas = new();
         private readonly List<string> _linhas = [];
         private object? _resultado;
 
         public ResultadoDaLetra Rodar()
         {
             var restantes = opções.LimiteDeInstruções;
-            var posição = 0;
+            var posição = bytecode.Início;
+            var trecho = TrechoDoArtefato;
             try
             {
                 while (true)
                 {
                     ConferirCancelamento();
                     if (restantes-- == 0)
-                        throw new Falha("GR304", "Vixe, a execução bateu no limite de instruções.");
+                        throw new Falha("GR304", "Vixe, a execução bateu no limite de instruções.", TrechoDoArtefato);
 
+                    var origem = Origem(posição);
+                    trecho = origem.Trecho;
                     var (código, operando) = bytecode.Código[posição++];
                     switch (código)
                     {
@@ -66,15 +75,33 @@ public static class Máquina
                             _pilha.Push(constante);
                             break;
                         case OpCódigo.Carregue:
-                            if (!_compartimentos.TryGetValue(operando, out var armazenado))
-                                throw new Falha("GR201", $"Uai, a variável no compartimento {operando} ainda não foi definida.");
+                        case OpCódigo.CarregueLocal:
+                            var memória = código == OpCódigo.Carregue ? _globais : _chamadas.Peek().Locais;
+                            if (!memória.TryGetValue(operando, out var armazenado))
+                                throw new Falha("GR201", origem.Nome < 0
+                                    ? $"Uai, a variável no compartimento {operando} ainda não foi definida."
+                                    : $"Uai, a variável ‘{bytecode.Nomes[origem.Nome]}’ ainda não foi definida.");
                             _pilha.Push(armazenado);
                             break;
                         case OpCódigo.Guarde:
                         case OpCódigo.GuardeMimimi:
                         case OpCódigo.GuardePingado:
                         case OpCódigo.GuardeBão:
-                            Guardar(código, operando);
+                            Guardar(código, operando, _globais);
+                            break;
+                        case OpCódigo.GuardeLocal:
+                        case OpCódigo.GuardeMimimiLocal:
+                        case OpCódigo.GuardePingadoLocal:
+                        case OpCódigo.GuardeBãoLocal:
+                            Guardar(código, operando, _chamadas.Peek().Locais);
+                            break;
+                        case OpCódigo.Chame:
+                        case OpCódigo.ChameEDescarte:
+                            posição = Chamar(operando, posição, código == OpCódigo.ChameEDescarte, origem);
+                            break;
+                        case OpCódigo.Devolva:
+                        case OpCódigo.Volte:
+                            posição = Retornar(código == OpCódigo.Devolva ? Retirar() : null);
                             break;
                         case OpCódigo.Blá:
                             var valor = Retirar();
@@ -82,7 +109,8 @@ public static class Máquina
                             var linha = Texto(valor);
                             _linhas.Add(linha);
                             saída?.EscreverLinha(linha);
-                            _resultado = null;
+                            if (_chamadas.Count == 0)
+                                _resultado = null;
                             ConferirCancelamento();
                             break;
                         case OpCódigo.InvertaSinal:
@@ -129,33 +157,81 @@ public static class Máquina
             }
             catch (Falha falha)
             {
-                return new(null, _linhas.AsReadOnly(), [falha.Diagnóstico]);
+                return new(null, _linhas.AsReadOnly(), [new(falha.Código, falha.Message, falha.Trecho ?? trecho)]);
             }
         }
 
-        private object Retirar() => _pilha.TryPop(out var valor) ? valor : throw PilhaVazia();
+        private OrigemDaOrdem Origem(int posição)
+        {
+            if (bytecode.Origens.Count == 0)
+                return new(TrechoDoArtefato, -1);
+            var origem = bytecode.Origens[posição];
+            return origem.Trecho == default ? origem with { Trecho = TrechoDoArtefato } : origem;
+        }
 
-        private object Espiar() => _pilha.TryPeek(out var valor) ? valor : throw PilhaVazia();
+        private int Chamar(int índice, int volta, bool descartaResultado, OrigemDaOrdem origem)
+        {
+            if (_chamadas.Count == Interpretador.LimiteDeChamadas)
+                throw new Falha(Interpretador.ChamadasDemais(bytecode.Nomes[origem.Nome], origem.Trecho));
+
+            var função = bytecode.Funções[índice];
+            if (função.Aridade > ValoresNoQuadro)
+                throw PilhaVazia();
+
+            var locais = new Dictionary<int, object>();
+            for (var i = função.Aridade - 1; i >= 0; i--)
+                locais.Add(i, Retirar());
+            _chamadas.Push(new(volta, _pilha.Count, descartaResultado, locais));
+            return função.Início;
+        }
+
+        private int Retornar(object? valor)
+        {
+            var quadro = _chamadas.Pop();
+            if (_pilha.Count != quadro.BaseDaPilha)
+                throw new InvalidDataException("Opa, sobrou valor na pilha da função do .griac.");
+            if (!quadro.DescartaResultado)
+            {
+                if (valor is null)
+                {
+                    var origem = Origem(quadro.EndereçoDeVolta - 1);
+                    throw new Falha(Interpretador.SemRetorno(bytecode.Nomes[origem.Nome], origem.Trecho));
+                }
+                _pilha.Push(valor);
+            }
+            else if (_chamadas.Count == 0)
+            {
+                _resultado = null;
+            }
+            return quadro.EndereçoDeVolta;
+        }
+
+        private int ValoresNoQuadro => _pilha.Count - (_chamadas.TryPeek(out var quadro) ? quadro.BaseDaPilha : 0);
+
+        private object Retirar() => ValoresNoQuadro > 0 ? _pilha.Pop() : throw PilhaVazia();
+
+        private object Espiar() => ValoresNoQuadro > 0 ? _pilha.Peek() : throw PilhaVazia();
 
         private static InvalidDataException PilhaVazia() =>
             new("Uai, tem ordem no .griac querendo tirar valor de uma pilha vazia.");
 
-        private void Guardar(OpCódigo código, int compartimento)
+        private void Guardar(OpCódigo código, int compartimento, Dictionary<int, object> memória)
         {
             var valor = Retirar();
             var tipo = código switch
             {
-                OpCódigo.GuardeMimimi => TipoAssim.Mimimi,
-                OpCódigo.GuardePingado => TipoAssim.Pingado,
-                OpCódigo.GuardeBão => TipoAssim.Bão,
+                OpCódigo.GuardeMimimi or OpCódigo.GuardeMimimiLocal => TipoAssim.Mimimi,
+                OpCódigo.GuardePingado or OpCódigo.GuardePingadoLocal => TipoAssim.Pingado,
+                OpCódigo.GuardeBão or OpCódigo.GuardeBãoLocal => TipoAssim.Bão,
                 _ => TipoAssim.Nem
             };
             if (tipo != TipoAssim.Nem)
                 ExigirTipo(valor, tipo);
             if (valor is TextoJunto)
                 valor = Texto(valor);
-            _compartimentos[compartimento] = valor;
-            _resultado = valor;
+            memória[compartimento] = valor;
+            if (_chamadas.Count == 0)
+                _resultado = valor;
         }
 
         private object Calcular(OpCódigo código, object esquerda, object direita)
@@ -283,7 +359,7 @@ public static class Máquina
         private void ConferirCancelamento()
         {
             if (cancelamento.IsCancellationRequested)
-                throw new Falha("GR305", "Pronto, a execução foi cancelada.");
+                throw new Falha(Interpretador.Cancelado(TrechoDoArtefato));
         }
     }
 }

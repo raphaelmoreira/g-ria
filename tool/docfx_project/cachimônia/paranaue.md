@@ -1,35 +1,61 @@
 # Paranauê: do rabisco ao `.griac`
 
 O Paranauê compila texto, expressões, variáveis, `se`/`senão`, `enquanto`,
-`percorre`, `pare` e a saída `Blá` (ou `escreva`). Ele pega o programa já
-resolvido pelo Xodó: se houver diagnóstico de fonte, não entrega artefato.
-Funções do usuário e `devolve` ficam pro pacote 10.
+`percorre`, `pare`, a saída `Blá` (ou `escreva`) e as funções do usuário
+(`função` e `devolve`). Ele pega o programa já resolvido pelo Xodó: se houver
+diagnóstico de fonte, não entrega artefato.
 
 A biblioteca oferece `Compilador.Compile(fonte)`; só com um `Artefato` no
 resultado é que o chamador abre o destino e chama `Griac.Grave(artefato, destino)`.
-`Griac.Leia(origem)` lê o mesmo formato. Nenhum dos dois fecha o stream do
-chamador. Por enquanto é só pra compilar e inspecionar o bytecode: a máquina
-virtual e a integração do `.griac` com o Corre vêm no pacote 9.
+`Griac.Leia(origem)` lê o mesmo formato e `Máquina.Rode(artefato)` roda o
+bytecode. Nem a gravação nem a leitura fecham o stream do chamador. No Corre,
+é só chamar `compile arquivo.gria` e depois `rode arquivo.griac`; pra rodar
+o artefato, nem precisa mais do fonte.
 
-## Contrato binário, versão 1
+Cada chamada ganha seus próprios slots de parâmetros e variáveis locais. Os
+slots globais são compartilhados com o resto do programa. `devolve` sai da
+função na hora, mesmo dentro de um laço. Se a chamada for uma instrução, o
+retorno é descartado; se for usada numa expressão, precisa devolver valor
+(`GR308`). Cabem até 32 chamadas ativas; a seguinte dá `GR307` no trecho da
+chamada que não coube. Esse limite não muda o orçamento de instruções da
+máquina: ele continua contando ordens do bytecode, inclusive `Fim`.
 
-Os valores de mais de um byte estão em little-endian, sem preenchimento.
+## Contrato binário, versão 2
 
-1. Marca ASCII `GRIA` (4 bytes), seguida da versão (`uint16`, valor 1).
-2. Número de compartimentos de variável (`int32` não negativo). São slots
+Os valores de mais de um byte estão em little-endian, sem preenchimento. A
+máquina ainda lê artefatos da versão 1, que não têm funções nem mapa de
+origens: nessa versão, pule os itens 4, 5 e 7 e comece na ordem zero. Regravar
+um artefato antigo preserva a versão 1; compilar gera a versão 2.
+
+1. Marca ASCII `GRIA` (4 bytes), seguida da versão (`uint16`, valor 2).
+2. Número de compartimentos globais (`int32` não negativo). São slots
    numerados a partir de zero, inicialmente indefinidos. A resolução do Xodó
    distingue nomes de escopos diferentes antes da geração; não há instrução
-   pra entrar ou sair de bloco, nem frames de chamada nesta versão.
+   pra entrar ou sair de bloco.
 3. Número de constantes (`int32` não negativo) e seus valores, em ordem de
    índice a partir de zero. Cada valor tem uma etiqueta de 1 byte:
    `1` = Mimimi (`int32` não negativo contando unidades UTF-16, seguido das
    unidades `uint16`, sem BOM ou terminador);
    `2` = Pingado (`int64` com sinal);
    `3` = Bão (1 byte, `0` falso, `1` verdadeiro).
-4. Número de instruções (`int32` positivo), seguido do código. Cada instrução
+4. Índice da primeira ordem do programa principal, seguido do número de
+   funções e da tabela de funções. Cada entrada tem o índice da primeira
+   ordem da função, a aridade e o número de slots locais (todos `int32`
+   não negativos). Os parâmetros ocupam os primeiros slots, na ordem da
+   declaração. As funções começam na ordem zero, em trechos consecutivos
+   terminados por `Volte`; depois vem o programa principal.
+5. Número de nomes (`int32` não negativo) e tabela de grafias para
+   diagnósticos, codificadas como Mimimi sem etiqueta.
+6. Número de instruções (`int32` positivo), seguido do código. Cada instrução
    tem 5 bytes: opcode (`uint8`) e operando (`int32`). Todo salto aponta pro
    índice absoluto da instrução, a partir de zero, não pra um deslocamento em
-   bytes. O código termina com uma única instrução `Fim`, sem bytes depois.
+   bytes, e fica dentro do trecho em execução. O código termina em `Fim`.
+7. Mapa de origens, com uma entrada por ordem: deslocamento, linha e coluna
+   do início e do fim exclusivo do trecho no fonte, seguidos do índice da
+   grafia (`int32` em todos os campos; `-1` indica que não há nome).
+   Deslocamentos contam unidades UTF-16 a partir de zero; linhas e colunas
+   começam em 1. Trecho todo zerado indica ordem sem posição no fonte.
+   Não há bytes depois do mapa.
 
 | Opcode | Ordem | Efeito |
 | --- | --- | --- |
@@ -45,6 +71,9 @@ Os valores de mais de um byte estão em little-endian, sem preenchimento.
 | 21 | `PuleSeFalso` | Consome um Bão; vai pro destino se falso. |
 | 22–23 | `CurtoSeFalso`, `CurtoSeVerdadeiro` | Conferem Bão no topo. Se o salto for tomado, preservam o topo; se não, consomem o topo e seguem pra expressão da direita. |
 | 24 | `ConfiraBão` | Exige Bão no topo, sem consumir. |
+| 25–29 | `CarregueLocal`, `GuardeLocal`, `GuardeMimimiLocal`, `GuardePingadoLocal`, `GuardeBãoLocal` | Como as ordens 2–6, mas no quadro da chamada atual. |
+| 30–31 | `Chame`, `ChameEDescarte` | O operando indexa a tabela de funções. Retiram os argumentos da pilha, preenchem os parâmetros e entram num quadro novo. A segunda ordem não empilha o retorno. |
+| 32–33 | `Devolva`, `Volte` | Encerram o quadro e retomam o chamador. `Devolva` consome o valor de retorno; `Volte` sai sem valor. |
 
 Ordens sem índice, slot ou destino usam operando zero. Não há conversão
 implícita de tipos. A pilha começa vazia e cada expressão compilada deixa
