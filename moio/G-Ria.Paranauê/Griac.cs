@@ -12,6 +12,37 @@ public static class Griac
 
     private enum Etiqueta : byte { Mimimi = 1, Pingado = 2, Bão = 3 }
 
+    public static void GraveAtomicamente(Bytecode bytecode, string destino, Action<string>? aoFalharLimpeza = null)
+    {
+        var destinoCompleto = Path.GetFullPath(destino);
+        var caminhoTemporário = Path.Combine(Path.GetDirectoryName(destinoCompleto)!, $".griac-{Guid.NewGuid():N}.tmp");
+        string? temporário = null;
+        try
+        {
+            using (var saída = new FileStream(caminhoTemporário, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                temporário = caminhoTemporário;
+                Grave(bytecode, saída);
+            }
+            File.Move(temporário, destinoCompleto, overwrite: true);
+            temporário = null;
+        }
+        finally
+        {
+            if (temporário is not null)
+            {
+                try
+                {
+                    File.Delete(temporário);
+                }
+                catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
+                {
+                    aoFalharLimpeza?.Invoke(temporário);
+                }
+            }
+        }
+    }
+
     public static void Grave(Bytecode bytecode, Stream destino)
     {
         ArgumentNullException.ThrowIfNull(bytecode);

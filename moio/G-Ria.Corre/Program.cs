@@ -86,7 +86,6 @@ public static class Program
             return 1;
         }
 
-        string? temporário = null;
         try
         {
             var destinoCompleto = Path.GetFullPath(destino);
@@ -108,34 +107,14 @@ public static class Program
                 return 1;
             }
 
-            var caminhoTemporário = Path.Combine(Path.GetDirectoryName(destinoCompleto)!, $".griac-{Guid.NewGuid():N}.tmp");
-            using (var saída = new FileStream(caminhoTemporário, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                temporário = caminhoTemporário;
-                Griac.Grave(retorno.Artefato, saída);
-            }
-            File.Move(temporário, destinoCompleto, overwrite: true);
-            temporário = null;
+            Griac.GraveAtomicamente(retorno.Artefato, destinoCompleto,
+                temporário => erros.WriteLine($"Vixe, não consegui apagar o arquivo temporário ‘{temporário}’."));
             return 0;
         }
         catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or ArgumentException)
         {
             erros.WriteLine($"Vixe, não consegui gravar ‘{destino}’.");
             return 1;
-        }
-        finally
-        {
-            if (temporário is not null)
-            {
-                try
-                {
-                    File.Delete(temporário);
-                }
-                catch (Exception erro) when (erro is IOException or UnauthorizedAccessException)
-                {
-                    erros.WriteLine($"Vixe, não consegui apagar o arquivo temporário ‘{temporário}’.");
-                }
-            }
         }
     }
 

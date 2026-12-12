@@ -197,6 +197,26 @@ public class CorreTestes
     }
 
     [Fact]
+    public void CompileComDiagnósticoPreservaArtefatoAnterior()
+    {
+        using var pasta = new PastaTemporária();
+        var arquivo = Path.Combine(pasta.Caminho, "prosa.gria");
+        var artefato = Path.ChangeExtension(arquivo, ".griac");
+        File.WriteAllText(arquivo, "função prosa() { devolve \"Ô, sô!\"; } Blá(prosa());");
+        Assert.Equal((0, "", ""), Execute(["compile", arquivo]));
+        var anterior = File.ReadAllBytes(artefato);
+
+        File.WriteAllText(arquivo, "Blá(semNome);");
+        var (código, saída, erros) = Execute(["compile", arquivo]);
+
+        Assert.Equal(1, código);
+        Assert.Empty(saída);
+        Assert.StartsWith("GR201 1:5:", erros);
+        Assert.Equal(anterior, File.ReadAllBytes(artefato));
+        Assert.Equal((0, "Ô, sô!" + Environment.NewLine, ""), Execute(["rode", artefato]));
+    }
+
+    [Fact]
     public void CompileRemoveTemporárioQuandoNãoConseguePublicarArtefato()
     {
         var arquivo = Path.Combine(AppContext.BaseDirectory, "ola-do-artigo.gria");

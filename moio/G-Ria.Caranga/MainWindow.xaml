@@ -17,6 +17,9 @@
             <Separator />
             <Button x:Name="DarPartida" Click="DarPartida_OnClick" Padding="8,4">Dá partida</Button>
             <Button x:Name="PuxarFreio" Click="PuxarFreio_OnClick" IsEnabled="False" Padding="8,4">Puxa o freio</Button>
+            <Separator />
+            <Button x:Name="CompilarRabisco" Click="CompilarRabisco_OnClick" Padding="8,4"
+                    ToolTip="Compila o rabisco pra um arquivo .griac.">Compila esse trem</Button>
         </ToolBar>
         <StatusBar DockPanel.Dock="Bottom">
             <TextBlock x:Name="Recado" Text="Caranga no ponto, sô." />

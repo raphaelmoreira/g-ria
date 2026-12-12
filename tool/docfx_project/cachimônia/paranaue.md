@@ -6,11 +6,13 @@ O Paranauê compila texto, expressões, variáveis, `se`/`senão`, `enquanto`,
 diagnóstico de fonte, não entrega artefato.
 
 A biblioteca oferece `Compilador.Compile(fonte)`; só com um `Artefato` no
-resultado é que o chamador abre o destino e chama `Griac.Grave(artefato, destino)`.
+resultado é que o Corre e a Caranga chamam `Griac.GraveAtomicamente(artefato, caminho)`.
+Pra gravar num stream do chamador, use `Griac.Grave(artefato, destino)`.
 `Griac.Leia(origem)` lê o mesmo formato e `Máquina.Rode(artefato)` roda o
 bytecode. Nem a gravação nem a leitura fecham o stream do chamador. No Corre,
 é só chamar `compile arquivo.gria` e depois `rode arquivo.griac`; pra rodar
-o artefato, nem precisa mais do fonte.
+o artefato, nem precisa mais do fonte. Veja o [passo a passo no Corre](corre.md#compila-e-roda-na-máquina-virtual)
+ou [na Caranga Studio](caranga.md).
 
 Cada chamada ganha seus próprios slots de parâmetros e variáveis locais. Os
 slots globais são compartilhados com o resto do programa. `devolve` sai da
