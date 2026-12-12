@@ -11,6 +11,25 @@ Todo pitaco serve!
 
 # Primeiros passos
 
+## Brincar agora, sem instalar nada
+
+Abra o **[Caranga Web](https://raphaelmoreira.github.io/g-ria/)**, escolha um causo e clique em **Dar partida** (ou `Ctrl+Enter` / `⌘+Enter`).
+O g-RIA roda inteiro no navegador: escolha **Interpretador** ou **Compilador + VM** para usar o mesmo núcleo do CLI e da IDE.
+Os diagnósticos são clicáveis e selecionam o trecho do código. Nenhum rabisco é enviado a um servidor.
+
+O primeiro acesso baixa o runtime .NET; depois é só prosear. O playground limita fonte, instruções, texto e saída para não engasgar a aba.
+Os rabiscos ficam apenas na aba: recarregar a página descarta suas alterações.
+
+Para desenvolver o playground (qualquer sistema com .NET 10):
+
+```sh
+dotnet run --project moio/G-Ria.Caranga.Web
+```
+
+O workflow [Caranga Web](.github/workflows/caranga-web.yml) compila e testa a solução, publica o WebAssembly em PRs e o entrega no GitHub Pages a cada push em `main`.
+Na primeira publicação, o repositório deve usar **Settings → Pages → Source: GitHub Actions**.
+O workflow ajusta o `<base href>` para `/g-ria/`; não precisa de backend, banco ou chave de API.
+
 ## Dependências
 
 - [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (único requisito; sem dependências externas no runtime).

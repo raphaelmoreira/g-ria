@@ -1,0 +1,46 @@
+namespace G_Ria.Caranga.Web.Playground;
+
+public sealed record Exemplo(string Nome, string Resumo, string Arquivo, string Código);
+
+public static class Exemplos
+{
+    public static IReadOnlyList<Exemplo> Todos { get; } =
+    [
+        new("Ô, mundo!", "A primeira prosa", "ola-mundo.gria", """
+            // Puxe um caixote. A prosa começa aqui.
+            Mimimi nome = "mundo";
+            Blá("Ô, " + nome + "!");
+            Blá("A Caranga tá rodando no navegador, sô.");
+            """),
+        new("Café com repetição", "Variáveis e enquanto", "cafe.gria", """
+            // Um cafezinho pra cada visita.
+            Pingado visita = 1;
+            enquanto (visita <= 5) {
+                Blá("Cafezinho nº " + visita);
+                visita = visita + 1;
+            }
+            Blá("Passa o bolo de fubá!");
+            """),
+        new("É bão ou num é?", "Decisões e booleanos", "decisoes.gria", """
+            Pingado temperatura = 32;
+            Bão temCafé = verdadeiro;
+            se (temperatura > 30 e temCafé) {
+                Blá("Tá quente, mas café nóis aceita.");
+            } senão {
+                Blá("Põe a chaleira no fogo, sô.");
+            }
+            """),
+        new("Fatorial da roça", "Funções e recursão", "fatorial.gria", """
+            função fatorial(n) {
+                se (n <= 1) { devolve 1; }
+                devolve n * fatorial(n - 1);
+            }
+            Blá("Fatorial de 5: " + fatorial(5));
+            """),
+        new("Um tropeço de propósito", "Encontre e corrija o erro", "tropeco.gria", """
+            // Rode e clique no diagnóstico pra achar o tropeço.
+            Mimimi nome = "Zé";
+            Blá(apelido);
+            """)
+    ];
+}

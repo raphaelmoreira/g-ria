@@ -1,0 +1,123 @@
+@inject IJSRuntime JS
+
+<div class="app-shell">
+    <header class="topbar">
+        <a class="wordmark" href="."><span class="brand-mark">g.</span><span>Caranga <strong>Web</strong></span></a>
+        <span class="top-caption">O terreiro do g-RIA</span>
+        <a class="repo-link" href="https://github.com/raphaelmoreira/g-ria" target="_blank" rel="noopener noreferrer">Código aberto <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <div class="workbench">
+        <aside class="sidebar" aria-label="Exemplos e ajuda">
+            <div class="sidebar-heading"><span class="eyebrow">PORTA-LUVAS</span><span class="small-badge">@Exemplos.Todos.Count</span></div>
+            <h2>Escolha um causo.</h2>
+            <p class="muted intro">Um rabisco pronto pra começar.<br />O resto é por sua conta, sô.</p>
+            <nav class="examples" aria-label="Exemplos prontos">
+                @for (var i = 0; i < Exemplos.Todos.Count; i++)
+                {
+                    var exemplo = Exemplos.Todos[i];
+                    <button class="example @(_exemplo == exemplo ? "selected" : "")" disabled="@_rodando" @onclick="() => Escolher(exemplo)">
+                        <span class="example-index">@((i + 1).ToString("00"))</span>
+                        <span><strong>@exemplo.Nome</strong><small>@exemplo.Resumo</small></span>
+                        @if (_exemplo == exemplo) { <span class="example-dot" aria-label="Selecionado"></span> }
+                    </button>
+                }
+            </nav>
+            <div class="pocket-note"><span class="eyebrow">DEBAIXO DO CAPÔ</span><p>Gíria brasileira.<br />Motor de verdade.</p><span class="muted">Interpretador e compilador em .NET 10. Tudo roda aqui, no seu navegador.</span><a href="https://github.com/raphaelmoreira/g-ria/blob/main/tool/docfx_project/cachim%C3%B4nia/gramatica.md" target="_blank" rel="noopener noreferrer">Espiar a gramática <span aria-hidden="true">↗</span></a></div>
+            <div class="local-note"><span class="status-dot"></span> Sem conta. Sem instalação.</div>
+        </aside>
+
+        <main>
+            <section class="welcome" aria-label="Boas-vindas"><div><span class="eyebrow">PUXE UM CAIXOTE E CHEGUE MAIS</span><h1>Bora botar esse trem pra rodar<span>.</span></h1><p>Rabisque em g-RIA, dê partida e veja a prosa acontecer.</p></div><span class="edition">PLAYGROUND<br /><strong>01 / WEB</strong></span></section>
+
+            <section class="editor-panel" aria-label="Editor de código">
+                <div class="panel-bar"><div class="file-tab"><span class="file-icon" aria-hidden="true">{ }</span> @_exemplo.Arquivo @if (_código != _exemplo.Código) { <span class="edited" title="Exemplo alterado">●</span> }</div><button class="text-button" @onclick="Restaurar" disabled="@_rodando">Restaurar exemplo</button></div>
+                <div class="editor-wrap">
+                    <div class="line-numbers" aria-hidden="true" @ref="_linhas">@for (var i = 1; i <= _código.Count(c => c == '\n') + 1; i++) { <div>@i</div> }</div>
+                    <textarea @ref="_editor" aria-label="Seu código g-RIA" value="@_código" @oninput="Editar" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" readonly="@_rodando"></textarea>
+                </div>
+                <div class="editor-footer"><span>g-RIA <span class="separator">/</span> UTF-8</span><span>@_código.Length.ToString("N0") caracteres</span></div>
+            </section>
+
+            <div class="drive-bar"><div class="engine-control"><label for="motor">MOTOR</label><select id="motor" @bind="_caminho" disabled="@_rodando"><option value="@Caminho.Interpretador">Interpretador</option><option value="@Caminho.Bytecode">Compilador + VM</option></select></div><span class="shortcut">Ctrl + Enter pra dar partida</span><button class="run-button" @onclick="Rodar" disabled="@_rodando"><span aria-hidden="true">▶</span> @(_rodando ? "Rodando…" : "Dar partida")</button></div>
+
+            <section class="output-panel" aria-label="Resultados da execução">
+                <div class="panel-bar"><h2><span class="terminal-icon" aria-hidden="true">&gt;_</span> Matraca <span class="muted">/ saída</span></h2><div class="output-meta">@if (_tempo is not null) { <span>@_tempo ms</span> }<button class="text-button" @onclick="Limpar" disabled="@_rodando">Limpar</button></div></div>
+                <div class="console" aria-live="polite" aria-atomic="true">
+                    @if (_volta is null) { <div class="empty-output"><span aria-hidden="true">↳</span><div>A prosa vai aparecer aqui.<small>Dê partida no exemplo ou invente seu próprio causo.</small></div></div> }
+                    else
+                    {
+                        @if (_volta.Saída.Count > 0) { <pre>@string.Join("\n", _volta.Saída)</pre> }
+                        @foreach (var diagnóstico in _volta.Diagnósticos)
+                        {
+                            <button class="diagnostic" @onclick="() => Pular(diagnóstico)"><strong>@diagnóstico.Código <span>· linha @diagnóstico.Trecho.Início.Linha, coluna @diagnóstico.Trecho.Início.Coluna ↗</span></strong><span>@diagnóstico.Mensagem</span></button>
+                        }
+                        @if (_volta.Diagnósticos.Count == 0) { <div class="success">✓ A Caranga chegou, sô.@if (_volta.Instruções is { } ordens) { <span> · @ordens instruções de bytecode</span> }</div> }
+                    }
+                </div>
+            </section>
+            <footer class="bottom-note"><span><span class="status-dot"></span> Seu código não sai do navegador.</span><span>Feito de café, C# e uma boa prosa.</span></footer>
+            <p class="limits">Terreiro de experimentos: até 16 mil caracteres, 10 mil instruções por partida e saída limitada. Sem acesso a arquivos ou rede pelo g-RIA.</p>
+        </main>
+    </div>
+</div>
+
+@code {
+    private Exemplo _exemplo = Exemplos.Todos[0];
+    private string _código = Exemplos.Todos[0].Código;
+    private Caminho _caminho;
+    private Volta? _volta;
+    private bool _rodando;
+    private long? _tempo;
+    private ElementReference _editor, _linhas;
+    private DotNetObjectReference<Oficina>? _referência;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _referência = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("caranga.preparar", _editor, _linhas, _referência);
+        }
+    }
+
+    private void Editar(ChangeEventArgs e)
+    {
+        _código = e.Value?.ToString() ?? "";
+        Limpar(); // Os trechos dos diagnósticos pertencem à versão executada.
+    }
+
+    private async Task Escolher(Exemplo exemplo)
+    {
+        if (_código != _exemplo.Código && !await JS.InvokeAsync<bool>("confirm", "Trocar o causo e descartar suas alterações?")) return;
+        _exemplo = exemplo;
+        Repor();
+    }
+
+    private async Task Restaurar()
+    {
+        if (_código != _exemplo.Código && !await JS.InvokeAsync<bool>("confirm", "Restaurar o exemplo e descartar suas alterações?")) return;
+        Repor();
+    }
+
+    private void Repor() { _código = _exemplo.Código; Limpar(); }
+    private void Limpar() { _volta = null; _tempo = null; }
+
+    [JSInvokable]
+    public async Task Rodar()
+    {
+        if (_rodando) return;
+        _rodando = true;
+        Limpar();
+        StateHasChanged();
+        await Task.Delay(30); // Deixa o navegador pintar o estado ocupado antes do trabalho limitado.
+        var relógio = System.Diagnostics.Stopwatch.StartNew();
+        try { _volta = Motor.Rode(_código, _caminho); }
+        catch (Exception) { _volta = new([], [new("GRW999", "A Caranga engasgou. Tente um rabisco menor ou restaure um exemplo.", new(new(0, 1, 1), new(0, 1, 1)))]); }
+        finally { _tempo = relógio.ElapsedMilliseconds; _rodando = false; }
+        StateHasChanged();
+    }
+
+    private async Task Pular(Diagnóstico diagnóstico) =>
+        await JS.InvokeVoidAsync("caranga.pular", _editor, diagnóstico.Trecho.Início.Deslocamento, diagnóstico.Trecho.Comprimento);
+}

@@ -1,0 +1,63 @@
+name: Caranga Web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caranga-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, testes e playground
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore G-Ria.slnx -p:EnableWindowsTargeting=true
+      - run: dotnet build G-Ria.slnx -c Release --no-restore -p:EnableWindowsTargeting=true
+      - run: dotnet test G-Ria.slnx -c Release --no-build -p:EnableWindowsTargeting=true
+      - name: Publicar WebAssembly
+        run: dotnet publish moio/G-Ria.Caranga.Web -c Release --no-restore -o artifacts/caranga -p:WasmBuildNative=false
+      - name: Preparar caminho do GitHub Pages
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path('artifacts/caranga/wwwroot')
+          index = root / 'index.html'
+          repo = os.environ['REPOSITORY_NAME']
+          base = '/' if repo.endswith('.github.io') else f'/{repo}/'
+          index.write_text(index.read_text().replace('<base href="/" />', f'<base href="{base}" />'))
+          (root / '.nojekyll').touch()
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: artifacts/caranga/wwwroot
+
+  deploy:
+    name: Publicar no GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
