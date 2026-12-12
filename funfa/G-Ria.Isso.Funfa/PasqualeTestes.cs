@@ -49,6 +49,57 @@ public class PasqualeTestes
         Assert.Equal(código, Assert.Single(retorno.Diagnósticos).Código);
     }
 
+    [Fact]
+    public void SessãoGuardaValoresEFunçõesSemCompartilháLosComOutrasSessões()
+    {
+        var sessão = Pasquale.Vai.AbraSessão();
+        Assert.Empty(sessão.DaALetra("""
+            nome = "Raphael";
+            função leia() { devolve nome; }
+            """).Diagnósticos);
+        Assert.Empty(sessão.DaALetra("""nome = nome + " Moreira";""").Diagnósticos);
+
+        var retorno = sessão.DaALetra("Blá(leia());");
+        Assert.Empty(retorno.Diagnósticos);
+        Assert.Equal("Raphael Moreira", Assert.Single(retorno.Saída));
+        Assert.Equal("GR202", Assert.Single(Pasquale.Vai.AbraSessão().DaALetra("leia();").Diagnósticos).Código);
+        Assert.Equal("GR201", Assert.Single(Pasquale.Vai.DaALetra("Blá(nome);").Diagnósticos).Código);
+    }
+
+    [Fact]
+    public void SessãoDescartaAlteraçõesDeComandoQueFalhaDuranteExecução()
+    {
+        var sessão = Pasquale.Vai.AbraSessão();
+        Assert.Empty(sessão.DaALetra("""nome = "Raphael";""").Diagnósticos);
+
+        var falha = sessão.DaALetra("""
+            função leia() { devolve nome; }
+            nome = "Outro";
+            novo = 1 / 0;
+            """);
+        Assert.Equal("GR301", Assert.Single(falha.Diagnósticos).Código);
+        Assert.Equal("GR201", Assert.Single(sessão.DaALetra("Blá(novo);").Diagnósticos).Código);
+        Assert.Equal("GR202", Assert.Single(sessão.DaALetra("leia();").Diagnósticos).Código);
+
+        var retorno = sessão.DaALetra("função leia() { devolve nome; } Blá(leia());");
+        Assert.Empty(retorno.Diagnósticos);
+        Assert.Equal("Raphael", Assert.Single(retorno.Saída));
+    }
+
+    [Fact]
+    public void SessãoRespeitaTipoDeclaradoDepoisQueFunçãoSeLigouÀGlobal()
+    {
+        var sessão = Pasquale.Vai.AbraSessão();
+        Assert.Empty(sessão.DaALetra("""
+            conta = "antes";
+            função mude(valor) { conta = valor; }
+            """).Diagnósticos);
+        Assert.Empty(sessão.DaALetra("Pingado conta = 42;").Diagnósticos);
+        Assert.Equal("GR303", Assert.Single(sessão.DaALetra("""mude("texto");""").Diagnósticos).Código);
+        Assert.Empty(sessão.DaALetra("mude(43);").Diagnósticos);
+        Assert.Equal(43L, sessão.DaALetra("cópia = conta;").Resultado?.Pingado);
+    }
+
     private sealed class SaídaDeTeste : ISaída
     {
         public List<string> Linhas { get; } = [];

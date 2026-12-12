@@ -19,14 +19,44 @@ public class Pasquale
 {
     public static Pasquale Vai { get; } = new();
 
-    public Análise Analise(string papagaiada) => Preparar(papagaiada).Análise;
+    public Análise Analise(string papagaiada) => Preparar(papagaiada, new()).Análise;
+
+    public Sessão AbraSessão() => new();
 
     public ResultadoDaLetra DaALetra(string papagaiada, ISaída? saída = null) =>
         DaALetra(papagaiada, saída, new());
 
     public ResultadoDaLetra DaALetra(
-        string papagaiada, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default)
+        string papagaiada, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default) =>
+        Executar(papagaiada, saída, opções, cancelamento, new(), null, out _);
+
+    public sealed class Sessão
     {
+        private Validador? _validador;
+        private object?[] _globais = [];
+
+        public ResultadoDaLetra DaALetra(string papagaiada, ISaída? saída = null) =>
+            DaALetra(papagaiada, saída, new());
+
+        public ResultadoDaLetra DaALetra(
+            string papagaiada, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default)
+        {
+            var validador = new Validador(_validador);
+            var retorno = Executar(papagaiada, saída, opções, cancelamento, validador, _globais, out var globais);
+            if (globais is not null)
+            {
+                Array.Resize(ref globais, validador.QuantidadeDeGlobais);
+                _validador = validador;
+                _globais = globais;
+            }
+            return retorno;
+        }
+    }
+
+    private static ResultadoDaLetra Executar(string papagaiada, ISaída? saída, OpçõesDeExecução opções,
+        CancellationToken cancelamento, Validador validador, object?[]? memóriaAnterior, out object?[]? memóriaConfirmada)
+    {
+        memóriaConfirmada = null;
         ArgumentNullException.ThrowIfNull(opções);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeInstruções);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeTexto);
@@ -36,23 +66,28 @@ public class Pasquale
             return new(null, [], [Interpretador.Cancelado(new(início, início))]);
         }
 
-        var (análise, programa) = Preparar(papagaiada);
+        var (análise, programa) = Preparar(papagaiada, validador);
         if (programa is null)
             return new(null, [], análise.Diagnósticos);
 
         var matraca = new Matraca(saída);
-        var (resultado, diagnósticos) = new Interpretador(programa, matraca, opções, cancelamento)
+        var globais = new object?[programa.QuantidadeDeVariáveis];
+        memóriaAnterior?.CopyTo(globais, 0);
+        var tiposGlobais = memóriaAnterior is null ? null : validador.TiposGlobais();
+        var (resultado, diagnósticos) = new Interpretador(programa, matraca, opções, cancelamento, globais, tiposGlobais)
             .Rodar(análise.Programa.Trecho);
+        if (diagnósticos.Count == 0)
+            memóriaConfirmada = globais;
         return new(resultado, matraca.Linhas.AsReadOnly(), diagnósticos);
     }
 
-    private static (Análise Análise, ProgramaResolvido? Programa) Preparar(string papagaiada)
+    private static (Análise Análise, ProgramaResolvido? Programa) Preparar(string papagaiada, Validador validador)
     {
         var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(papagaiada)));
         if (sintaxe.Diagnósticos.Count != 0)
             return (new(sintaxe.Programa, sintaxe.Diagnósticos), null);
 
-        var (programa, diagnósticos) = new Validador().Resolver(sintaxe.Programa);
+        var (programa, diagnósticos) = validador.Resolver(sintaxe.Programa);
         return (new(sintaxe.Programa, diagnósticos), diagnósticos.Count == 0 ? programa : null);
     }
 

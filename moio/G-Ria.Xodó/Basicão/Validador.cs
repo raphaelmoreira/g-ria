@@ -26,18 +26,27 @@ internal sealed record CalculaUnária(TipoToken Tipo, Trecho Trecho) : Operaçã
 internal sealed record SaltaSe(bool Valor, int Destino, Trecho Trecho) : Operação(Trecho);
 internal sealed record ConfereBão(Trecho Trecho) : Operação(Trecho);
 
-internal sealed class Validador
+internal sealed class Validador(Validador? anterior = null)
 {
     private readonly record struct Variável(Endereço Endereço, TipoAssim Tipo);
     private readonly record struct Assinatura(int Índice, int Aridade);
 
-    private readonly List<Dictionary<string, Variável>> _escopos = [new(StringComparer.Ordinal)];
+    private readonly List<Dictionary<string, Variável>> _escopos =
+        [anterior is null ? new(StringComparer.Ordinal) : new(anterior._escopos[0], StringComparer.Ordinal)];
     private readonly List<Diagnóstico> _diagnósticos = [];
-    private readonly Dictionary<string, Assinatura> _funções = new(StringComparer.Ordinal);
-    private int _quantidadeDeVariáveis;
+    private readonly Dictionary<string, Assinatura> _funções =
+        anterior is null ? new(StringComparer.Ordinal) : new(anterior._funções, StringComparer.Ordinal);
+    private readonly List<FunçãoResolvida> _corpos = anterior is null ? [] : new(anterior._corpos);
+    private int _quantidadeDeVariáveis = anterior?.QuantidadeDeGlobais ?? 0;
     private int _quantidadeDeLocais;
     private bool _emFunção;
     private int _laços;
+
+    public int QuantidadeDeGlobais => _escopos[0].Values.Select(variável => variável.Endereço.Posição + 1)
+        .DefaultIfEmpty().Max();
+
+    public Dictionary<int, TipoAssim> TiposGlobais() => _escopos[0].Values
+        .ToDictionary(variável => variável.Endereço.Posição, variável => variável.Tipo);
 
     public (ProgramaResolvido Programa, IReadOnlyList<Diagnóstico> Diagnósticos) Resolver(Programa programa)
     {
@@ -45,15 +54,15 @@ internal sealed class Validador
         foreach (var função in programa.Instruções.OfType<Função>())
         {
             var nome = função.Nome;
-            if (ÉNativa(nome) || !_funções.TryAdd(nome.Valor!, new(declarações.Count, função.Parâmetros.Count)))
+            if (ÉNativa(nome) || !_funções.TryAdd(nome.Valor!, new(_corpos.Count + declarações.Count, função.Parâmetros.Count)))
                 _diagnósticos.Add(new("GR208", $"Opa, a função ‘{nome.Grafia}’ já tem dona.", nome.Trecho));
             else
                 declarações.Add(função);
         }
 
         var instruções = ResolverInstruções(programa.Instruções);
-        var funções = declarações.Select(ResolverFunção).ToArray();
-        return (new(_quantidadeDeVariáveis, instruções, funções), _diagnósticos.AsReadOnly());
+        _corpos.AddRange(declarações.Select(ResolverFunção));
+        return (new(_quantidadeDeVariáveis, instruções, _corpos), _diagnósticos.AsReadOnly());
     }
 
     private FunçãoResolvida ResolverFunção(Função função)

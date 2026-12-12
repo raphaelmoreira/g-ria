@@ -3,7 +3,8 @@ using System.Text;
 namespace G_ria.Xodó.Basicão;
 
 internal sealed class Interpretador(
-    ProgramaResolvido programa, ISaída saída, OpçõesDeExecução opções, CancellationToken cancelamento)
+    ProgramaResolvido programa, ISaída saída, OpçõesDeExecução opções, CancellationToken cancelamento,
+    object?[] globais, IReadOnlyDictionary<int, TipoAssim>? tiposGlobais)
 {
     private const int LimiteDeChamadas = 32;
 
@@ -16,7 +17,6 @@ internal sealed class Interpretador(
     private readonly record struct CursorDeBloco(IReadOnlyList<InstruçãoResolvida> Instruções,
         int Índice = 0, Repete? Laço = null);
 
-    private readonly object?[] _globais = new object?[programa.QuantidadeDeVariáveis];
     private readonly Stack<object> _valores = new();
     private object?[]? _locais;
     private int _profundidade;
@@ -129,8 +129,11 @@ internal sealed class Interpretador(
     private void Guardar(Guarda guarda)
     {
         var valor = Avaliar(guarda.Valor);
-        if (guarda.Tipo != TipoAssim.Nem)
-            ExigirTipo(valor, guarda.Tipo, guarda.Valor.Trecho);
+        var tipo = guarda.Tipo;
+        if (tipo == TipoAssim.Nem && _locais is not null && guarda.Destino.Global && tiposGlobais is not null)
+            tipo = tiposGlobais.GetValueOrDefault(guarda.Destino.Posição);
+        if (tipo != TipoAssim.Nem)
+            ExigirTipo(valor, tipo, guarda.Valor.Trecho);
         if (valor is TextoJunto)
             valor = Texto(valor, guarda.Valor.Trecho);
         Memória(guarda.Destino)[guarda.Destino.Posição] = valor;
@@ -138,7 +141,7 @@ internal sealed class Interpretador(
             _resultado = valor;
     }
 
-    private object?[] Memória(Endereço endereço) => endereço.Global ? _globais : _locais!;
+    private object?[] Memória(Endereço endereço) => endereço.Global ? globais : _locais!;
 
     private bool Testar(ExpressãoResolvida expressão) => Booleano(Avaliar(expressão), expressão.Trecho);
 
