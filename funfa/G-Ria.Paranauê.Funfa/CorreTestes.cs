@@ -60,6 +60,8 @@ public class CorreTestes
     [InlineData("ola-do-manual.gria", false)]
     [InlineData("if_while_bool.gria", false)]
     [InlineData("test.gria", false)]
+    [InlineData("functions.gria", false)]
+    [InlineData("functions-primos.gria", true)]
     public async Task ArtefatoRodaEmOutroProcessoSemAFonte(string nome, bool destinoExplícito)
     {
         using var pasta = new PastaTemporária();
@@ -86,8 +88,36 @@ public class CorreTestes
     }
 
     [Theory]
+    [InlineData("Blá(\"antes\");\nfunção funda() {\n  funda();\n}\nfunda();", true, "GR307")]
+    [InlineData("Blá(\"antes\");\nfunção vazia() { devolve; }\nx = vazia();", true, "GR308")]
+    [InlineData("função id(a) { devolve a; }\nid();", false, "GR203")]
+    [InlineData("devolve 42;", false, "GR207")]
+    public async Task FunçõesTrazemOMesmoDiagnósticoQueOInterpretador(string fonte, bool geraArtefato, string código)
+    {
+        using var pasta = new PastaTemporária();
+        var arquivo = Path.Combine(pasta.Caminho, "prosa.gria");
+        var artefato = Path.ChangeExtension(arquivo, ".griac");
+        File.WriteAllText(arquivo, fonte);
+        var esperado = await ExecuteEmProcesso("rode", arquivo);
+        Assert.Equal(1, esperado.Código);
+        Assert.StartsWith(código + " ", esperado.Erros);
+
+        var compilação = await ExecuteEmProcesso("compile", arquivo);
+        Assert.Equal(geraArtefato, File.Exists(artefato));
+        if (!geraArtefato)
+        {
+            Assert.Equal(esperado, compilação);
+            return;
+        }
+
+        Assert.Equal((0, "", ""), compilação);
+        File.Delete(arquivo);
+        Assert.Equal(esperado, await ExecuteEmProcesso("rode", artefato));
+    }
+
+    [Theory]
     [InlineData("47524941010000000000000000000100000000", "o .griac acabou antes da hora")]
-    [InlineData("475249410200", "não conheço a versão 2 do .griac")]
+    [InlineData("475249410300", "não conheço a versão 3 do .griac")]
     [InlineData("47524941010000000000000000000200000007000000000000000000", "pilha vazia")]
     public async Task RodeRecusaArtefatoInválido(string bytes, string diagnóstico)
     {

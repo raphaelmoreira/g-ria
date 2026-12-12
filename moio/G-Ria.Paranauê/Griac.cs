@@ -1,10 +1,12 @@
 using System.Text;
+using G_ria.Xodó.Basicão;
 
 namespace G_ria.Paranauê;
 
 public static class Griac
 {
-    public const ushort Versão = 1;
+    public const ushort Versão = 2;
+    private const ushort VersãoSemFunções = 1;
     public const string Extensão = ".griac";
     private static ReadOnlySpan<byte> Marca => "GRIA"u8;
 
@@ -15,7 +17,8 @@ public static class Griac
         ArgumentNullException.ThrowIfNull(bytecode);
         using var saída = new BinaryWriter(destino, Encoding.UTF8, leaveOpen: true);
         saída.Write(Marca);
-        saída.Write(Versão);
+        var comOrigens = bytecode.Origens.Count != 0;
+        saída.Write(comOrigens ? Versão : VersãoSemFunções);
         saída.Write(bytecode.QuantidadeDeCompartimentos);
         saída.Write(bytecode.Constantes.Count);
         foreach (var constante in bytecode.Constantes)
@@ -24,9 +27,7 @@ public static class Griac
             {
                 case string texto:
                     saída.Write((byte)Etiqueta.Mimimi);
-                    saída.Write(texto.Length);
-                    foreach (var unidade in texto)
-                        saída.Write((ushort)unidade);
+                    GraveTexto(saída, texto);
                     break;
                 case long inteiro:
                     saída.Write((byte)Etiqueta.Pingado);
@@ -41,11 +42,33 @@ public static class Griac
             }
         }
 
+        if (comOrigens)
+        {
+            saída.Write(bytecode.Início);
+            saída.Write(bytecode.Funções.Count);
+            foreach (var função in bytecode.Funções)
+            {
+                saída.Write(função.Início);
+                saída.Write(função.Aridade);
+                saída.Write(função.QuantidadeDeLocais);
+            }
+
+            saída.Write(bytecode.Nomes.Count);
+            foreach (var nome in bytecode.Nomes)
+                GraveTexto(saída, nome);
+        }
+
         saída.Write(bytecode.Código.Count);
         foreach (var ordem in bytecode.Código)
         {
             saída.Write((byte)ordem.Código);
             saída.Write(ordem.Operando);
+        }
+        foreach (var origem in bytecode.Origens)
+        {
+            GravePosição(saída, origem.Trecho.Início);
+            GravePosição(saída, origem.Trecho.Fim);
+            saída.Write(origem.Nome);
         }
     }
 
@@ -57,7 +80,7 @@ public static class Griac
             if (!entrada.ReadBytes(Marca.Length).AsSpan().SequenceEqual(Marca))
                 throw new InvalidDataException("Uai, faltou a marca GRIA do artefato.");
             var versão = entrada.ReadUInt16();
-            if (versão != Versão)
+            if (versão is not (VersãoSemFunções or Versão))
                 throw new InvalidDataException($"Eita, não conheço a versão {versão} do .griac.");
 
             var compartimentos = LeiaContagem(entrada);
@@ -79,38 +102,114 @@ public static class Griac
                 });
             }
 
+            var início = 0;
+            var funções = new List<EntradaDeFunção>();
+            var nomes = new List<string>();
+            if (versão == Versão)
+            {
+                início = LeiaContagem(entrada);
+                var quantidadeDeFunções = LeiaContagem(entrada);
+                for (var i = 0; i < quantidadeDeFunções; i++)
+                {
+                    var função = new EntradaDeFunção(LeiaContagem(entrada), LeiaContagem(entrada), LeiaContagem(entrada));
+                    if (função.Início >= início || (i == 0 ? função.Início != 0 : função.Início <= funções[^1].Início)
+                        || função.Aridade > função.QuantidadeDeLocais)
+                        throw new InvalidDataException("Opa, entrada de função fora de rumo no .griac.");
+                    funções.Add(função);
+                }
+                if (funções.Count == 0 && início != 0)
+                    throw new InvalidDataException("Opa, entrada do programa fora de rumo no .griac.");
+
+                var quantidadeDeNomes = LeiaContagem(entrada);
+                for (var i = 0; i < quantidadeDeNomes; i++)
+                    nomes.Add(LeiaTexto(entrada));
+            }
+
             var quantidadeDeOrdens = LeiaContagem(entrada);
+            if (início >= quantidadeDeOrdens)
+                throw new InvalidDataException("Opa, entrada do programa fora de rumo no .griac.");
             var código = new List<Ordem>();
+            var índiceDaFunção = 0;
+            var inícioDoTrecho = 0;
             for (var i = 0; i < quantidadeDeOrdens; i++)
             {
                 var op = (OpCódigo)entrada.ReadByte();
                 var operando = entrada.ReadInt32();
-                if (!Enum.IsDefined(op))
+                if (!Enum.IsDefined(op) || (versão == VersãoSemFunções && op > OpCódigo.ConfiraBão))
                     throw new InvalidDataException($"Uai, não conheço a ordem {(byte)op} do .griac.");
+                var emFunção = i < início;
+                var fimDoTrecho = emFunção
+                    ? índiceDaFunção + 1 < funções.Count ? funções[índiceDaFunção + 1].Início : início
+                    : quantidadeDeOrdens;
                 var válido = op switch
                 {
                     OpCódigo.Empilhe => operando >= 0 && operando < quantidadeDeConstantes,
                     OpCódigo.Carregue or OpCódigo.Guarde or OpCódigo.GuardeMimimi or OpCódigo.GuardePingado
                         or OpCódigo.GuardeBão => operando >= 0 && operando < compartimentos,
+                    OpCódigo.CarregueLocal or OpCódigo.GuardeLocal or OpCódigo.GuardeMimimiLocal
+                        or OpCódigo.GuardePingadoLocal or OpCódigo.GuardeBãoLocal
+                        => emFunção && operando >= 0 && operando < funções[índiceDaFunção].QuantidadeDeLocais,
+                    OpCódigo.Chame or OpCódigo.ChameEDescarte => operando >= 0 && operando < funções.Count,
+                    OpCódigo.Devolva or OpCódigo.Volte => emFunção && operando == 0,
                     OpCódigo.Pule or OpCódigo.PuleSeFalso or OpCódigo.CurtoSeFalso or OpCódigo.CurtoSeVerdadeiro
-                        => operando >= 0 && operando < quantidadeDeOrdens,
+                        => operando >= inícioDoTrecho && operando < fimDoTrecho,
                     _ => operando == 0
                 };
                 if (!válido)
                     throw new InvalidDataException($"Opa, operando fora de rumo na ordem {i} do .griac.");
                 if ((op == OpCódigo.Fim) != (i == quantidadeDeOrdens - 1))
                     throw new InvalidDataException("Opa, só a última ordem do .griac pode ser Fim.");
+                if (emFunção && i + 1 == fimDoTrecho)
+                {
+                    if (op != OpCódigo.Volte)
+                        throw new InvalidDataException("Opa, função do .griac sem Volte no fim.");
+                    índiceDaFunção++;
+                    inícioDoTrecho = i + 1;
+                }
                 código.Add(new(op, operando));
             }
 
-            if (código.Count == 0 || origem.ReadByte() != -1)
+            var origens = new List<OrigemDaOrdem>();
+            if (versão == Versão)
+            {
+                foreach (var ordem in código)
+                {
+                    var trecho = new Trecho(LeiaPosição(entrada), LeiaPosição(entrada));
+                    var nome = entrada.ReadInt32();
+                    var exigeNome = ordem.Código is OpCódigo.Carregue or OpCódigo.CarregueLocal
+                        or OpCódigo.Chame or OpCódigo.ChameEDescarte;
+                    if (exigeNome ? nome < 0 || nome >= nomes.Count : nome != -1)
+                        throw new InvalidDataException("Opa, índice de nome fora de rumo no .griac.");
+                    origens.Add(new(trecho, nome));
+                }
+            }
+
+            if (origem.ReadByte() != -1)
                 throw new InvalidDataException("Opa, o código do .griac veio vazio ou com sobra.");
-            return new(compartimentos, constantes.AsReadOnly(), código.AsReadOnly());
+            return new(compartimentos, constantes.AsReadOnly(), código.AsReadOnly(), início,
+                funções.AsReadOnly(), nomes.AsReadOnly(), origens.AsReadOnly());
         }
         catch (EndOfStreamException erro)
         {
             throw new InvalidDataException("Vixe, o .griac acabou antes da hora.", erro);
         }
+    }
+
+    private static void GravePosição(BinaryWriter saída, Posição posição)
+    {
+        saída.Write(posição.Deslocamento);
+        saída.Write(posição.Linha);
+        saída.Write(posição.Coluna);
+    }
+
+    private static Posição LeiaPosição(BinaryReader entrada) =>
+        new(LeiaContagem(entrada), LeiaContagem(entrada), LeiaContagem(entrada));
+
+    private static void GraveTexto(BinaryWriter saída, string texto)
+    {
+        saída.Write(texto.Length);
+        foreach (var unidade in texto)
+            saída.Write((ushort)unidade);
     }
 
     private static int LeiaContagem(BinaryReader entrada)

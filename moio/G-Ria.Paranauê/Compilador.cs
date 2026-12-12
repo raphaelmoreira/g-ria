@@ -12,28 +12,34 @@ public static class Compilador
         if (programa is null)
             return new(null, análise.Diagnósticos);
 
-        if (programa.Funções.Count != 0)
-        {
-            var nome = análise.Programa.Instruções.OfType<Função>().First().Nome;
-            return new(null, [new("GR401", $"Calma aí, o Paranauê ainda não compila funções do usuário como ‘{nome.Grafia}’ (nem ‘devolve’).",
-                nome.Trecho)]);
-        }
-
         return new(new Emissor().Emitir(programa), []);
     }
 
     private sealed class Emissor
     {
         private readonly List<Ordem> _código = [];
+        private readonly List<OrigemDaOrdem> _origens = [];
+        private readonly List<string> _nomes = [];
+        private readonly Dictionary<string, int> _índicesDosNomes = new(StringComparer.Ordinal);
         private readonly List<object> _constantes = [];
         private readonly Dictionary<object, int> _índices = [];
         private readonly Stack<List<int>> _saídasDosLaços = new();
 
         public Bytecode Emitir(ProgramaResolvido programa)
         {
+            var funções = new List<EntradaDeFunção>();
+            foreach (var função in programa.Funções)
+            {
+                funções.Add(new(_código.Count, função.Aridade, função.QuantidadeDeLocais));
+                Emitir(função.Corpo);
+                Emitir(OpCódigo.Volte);
+            }
+
+            var início = _código.Count;
             Emitir(programa.Instruções);
             Emitir(OpCódigo.Fim);
-            return new(programa.QuantidadeDeVariáveis, _constantes.AsReadOnly(), _código.AsReadOnly());
+            return new(programa.QuantidadeDeVariáveis, _constantes.AsReadOnly(), _código.AsReadOnly(),
+                início, funções.AsReadOnly(), _nomes.AsReadOnly(), _origens.AsReadOnly());
         }
 
         private void Emitir(IReadOnlyList<InstruçãoResolvida> instruções)
@@ -47,7 +53,7 @@ public static class Compilador
                         break;
                     case Escreve escreve:
                         EmitirExpressão(escreve.Valor);
-                        Emitir(OpCódigo.Blá);
+                        Emitir(OpCódigo.Blá, trecho: escreve.Valor.Trecho);
                         break;
                     case Decide decide:
                         EmitirDecisão(decide);
@@ -58,6 +64,16 @@ public static class Compilador
                     case Interrompe:
                         _saídasDosLaços.Peek().Add(Emitir(OpCódigo.Pule));
                         break;
+                    case Chama chama:
+                        EmitirExpressão(chama.Chamada);
+                        break;
+                    case Retorna { Valor: { } valor }:
+                        EmitirExpressão(valor);
+                        Emitir(OpCódigo.Devolva);
+                        break;
+                    case Retorna:
+                        Emitir(OpCódigo.Volte);
+                        break;
                     default:
                         throw new InvalidOperationException($"Instrução resolvida inesperada: {instrução.GetType().Name}.");
                 }
@@ -67,21 +83,25 @@ public static class Compilador
         private void EmitirGuarda(Guarda guarda)
         {
             EmitirExpressão(guarda.Valor);
-            var código = guarda.Tipo switch
+            var código = (guarda.Destino.Global, guarda.Tipo) switch
             {
-                TipoAssim.Nem => OpCódigo.Guarde,
-                TipoAssim.Mimimi => OpCódigo.GuardeMimimi,
-                TipoAssim.Pingado => OpCódigo.GuardePingado,
-                TipoAssim.Bão => OpCódigo.GuardeBão,
+                (true, TipoAssim.Nem) => OpCódigo.Guarde,
+                (true, TipoAssim.Mimimi) => OpCódigo.GuardeMimimi,
+                (true, TipoAssim.Pingado) => OpCódigo.GuardePingado,
+                (true, TipoAssim.Bão) => OpCódigo.GuardeBão,
+                (false, TipoAssim.Nem) => OpCódigo.GuardeLocal,
+                (false, TipoAssim.Mimimi) => OpCódigo.GuardeMimimiLocal,
+                (false, TipoAssim.Pingado) => OpCódigo.GuardePingadoLocal,
+                (false, TipoAssim.Bão) => OpCódigo.GuardeBãoLocal,
                 _ => throw new InvalidOperationException($"Tipo resolvido inesperado: {guarda.Tipo}.")
             };
-            Emitir(código, guarda.Destino.Posição);
+            Emitir(código, guarda.Destino.Posição, guarda.Valor.Trecho);
         }
 
         private void EmitirDecisão(Decide decide)
         {
             EmitirExpressão(decide.Condição);
-            var seFalso = Emitir(OpCódigo.PuleSeFalso);
+            var seFalso = Emitir(OpCódigo.PuleSeFalso, trecho: decide.Condição.Trecho);
             Emitir(decide.Então);
             if (decide.Senão.Count == 0)
             {
@@ -102,7 +122,7 @@ public static class Compilador
 
             var teste = _código.Count;
             EmitirExpressão(repete.Condição);
-            var seFalso = Emitir(OpCódigo.PuleSeFalso);
+            var seFalso = Emitir(OpCódigo.PuleSeFalso, trecho: repete.Condição.Trecho);
             _saídasDosLaços.Push([]);
             Emitir(repete.Corpo);
             if (repete.Passo is { } passo)
@@ -121,16 +141,15 @@ public static class Compilador
                 switch (operação)
                 {
                     case Constante constante:
-                        if (!_índices.TryGetValue(constante.Valor, out var índice))
-                        {
-                            índice = _constantes.Count;
-                            _constantes.Add(constante.Valor);
-                            _índices.Add(constante.Valor, índice);
-                        }
-                        Emitir(OpCódigo.Empilhe, índice);
+                        Emitir(OpCódigo.Empilhe, ÍndiceDaConstante(constante.Valor), operação.Trecho);
                         break;
                     case Carrega carrega:
-                        Emitir(OpCódigo.Carregue, carrega.Endereço.Posição);
+                        Emitir(carrega.Endereço.Global ? OpCódigo.Carregue : OpCódigo.CarregueLocal,
+                            carrega.Endereço.Posição, operação.Trecho, carrega.Nome);
+                        break;
+                    case Invoca invoca:
+                        Emitir(invoca.DescartaResultado ? OpCódigo.ChameEDescarte : OpCódigo.Chame,
+                            invoca.Função, operação.Trecho, invoca.Nome);
                         break;
                     case Calcula calcula:
                         Emitir(calcula.Tipo switch
@@ -146,17 +165,18 @@ public static class Compilador
                             TipoToken.Maior => OpCódigo.Maior,
                             TipoToken.MaiorOuIgual => OpCódigo.MaiorOuIgual,
                             _ => throw new InvalidOperationException($"Operador binário inesperado: {calcula.Tipo}.")
-                        });
+                        }, trecho: operação.Trecho);
                         break;
                     case CalculaUnária unária:
-                        Emitir(unária.Tipo == TipoToken.Não ? OpCódigo.Negue : OpCódigo.InvertaSinal);
+                        Emitir(unária.Tipo == TipoToken.Não ? OpCódigo.Negue : OpCódigo.InvertaSinal,
+                            trecho: operação.Trecho);
                         break;
                     case SaltaSe salto:
                         Emitir(salto.Valor ? OpCódigo.CurtoSeVerdadeiro : OpCódigo.CurtoSeFalso,
-                            começo + salto.Destino);
+                            começo + salto.Destino, operação.Trecho);
                         break;
                     case ConfereBão:
-                        Emitir(OpCódigo.ConfiraBão);
+                        Emitir(OpCódigo.ConfiraBão, trecho: operação.Trecho);
                         break;
                     default:
                         throw new InvalidOperationException($"Operação resolvida inesperada: {operação.GetType().Name}.");
@@ -164,10 +184,29 @@ public static class Compilador
             }
         }
 
-        private int Emitir(OpCódigo código, int operando = 0)
+        private int ÍndiceDaConstante(object valor)
         {
+            if (!_índices.TryGetValue(valor, out var índice))
+            {
+                índice = _constantes.Count;
+                _constantes.Add(valor);
+                _índices.Add(valor, índice);
+            }
+            return índice;
+        }
+
+        private int Emitir(OpCódigo código, int operando = 0, Trecho trecho = default, string? nome = null)
+        {
+            var índiceDoNome = -1;
+            if (nome is not null && !_índicesDosNomes.TryGetValue(nome, out índiceDoNome))
+            {
+                índiceDoNome = _nomes.Count;
+                _nomes.Add(nome);
+                _índicesDosNomes.Add(nome, índiceDoNome);
+            }
             var posição = _código.Count;
             _código.Add(new(código, operando));
+            _origens.Add(new(trecho, índiceDoNome));
             return posição;
         }
 

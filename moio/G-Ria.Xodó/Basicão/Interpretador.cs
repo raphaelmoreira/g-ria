@@ -6,7 +6,7 @@ internal sealed class Interpretador(
     ProgramaResolvido programa, ISaída saída, OpçõesDeExecução opções, CancellationToken cancelamento,
     object?[] globais, IReadOnlyDictionary<int, TipoAssim>? tiposGlobais)
 {
-    private const int LimiteDeChamadas = 32;
+    internal const int LimiteDeChamadas = 32;
 
     private sealed class Falha(Diagnóstico diagnóstico) : Exception(diagnóstico.Mensagem)
     {
@@ -208,9 +208,7 @@ internal sealed class Interpretador(
     private void Invocar(Invoca chamada)
     {
         if (_profundidade == LimiteDeChamadas)
-            throw new Falha(new("GR307",
-                $"Vixe, ‘{chamada.Nome}’ chamou função demais: a pilha só aguenta {LimiteDeChamadas} chamadas de uma vez.",
-                chamada.Trecho));
+            throw new Falha(ChamadasDemais(chamada.Nome, chamada.Trecho));
 
         Contar(chamada.Trecho);
         var função = programa.Funções[chamada.Função];
@@ -225,8 +223,7 @@ internal sealed class Interpretador(
         {
             var retorno = RodarInstruções(função.Corpo);
             if (!chamada.DescartaResultado)
-                _valores.Push(retorno ?? throw new Falha(new("GR308",
-                    $"Uai, ‘{chamada.Nome}’ não devolveu valor pra usar aqui.", chamada.Trecho)));
+                _valores.Push(retorno ?? throw new Falha(SemRetorno(chamada.Nome, chamada.Trecho)));
         }
         finally
         {
@@ -234,6 +231,12 @@ internal sealed class Interpretador(
             _locais = locaisDoChamador;
         }
     }
+
+    internal static Diagnóstico ChamadasDemais(string nome, Trecho trecho) => new("GR307",
+        $"Vixe, ‘{nome}’ chamou função demais: a pilha só aguenta {LimiteDeChamadas} chamadas de uma vez.", trecho);
+
+    internal static Diagnóstico SemRetorno(string nome, Trecho trecho) => new("GR308",
+        $"Uai, ‘{nome}’ não devolveu valor pra usar aqui.", trecho);
 
     private object Calcular(Calcula operação, object esquerda, object direita)
     {

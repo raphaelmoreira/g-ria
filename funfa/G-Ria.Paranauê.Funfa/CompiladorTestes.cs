@@ -94,6 +94,11 @@ public class CompiladorTestes
     [InlineData("Blá(\"oi\")", "GR101")]
     [InlineData("Blá(cadê);", "GR201")]
     [InlineData("devolve 1;", "GR207")]
+    [InlineData("função id(a) { devolve a; }\nid();", "GR203")]
+    [InlineData("função id(a) { devolve a; }\nx = id(1, 2);", "GR203")]
+    [InlineData("função id(a, a) {}", "GR209")]
+    [InlineData("função id() {}\nfunção id() {}", "GR208")]
+    [InlineData("função id() { nãoExiste(); }", "GR202")]
     public void FonteInválidaTrazDiagnósticoDoXodóESemArtefato(string fonte, string código)
     {
         var resultado = Compilador.Compile(fonte);
@@ -106,36 +111,52 @@ public class CompiladorTestes
     [Theory]
     [InlineData("função prosa() {}")]
     [InlineData("função prosa() { devolve \"ô\"; } Blá(prosa());")]
-    public void FunçãoDoUsuárioAindaNãoViraArtefato(string fonte)
+    public void FunçãoDoUsuárioViraArtefato(string fonte)
     {
-        var resultado = Compilador.Compile(fonte);
-
         Assert.Empty(Pasquale.Vai.Analise(fonte).Diagnósticos);
-        Assert.Null(resultado.Artefato);
-        var diagnóstico = Assert.Single(resultado.Diagnósticos);
-        Assert.Equal("GR401", diagnóstico.Código);
-        Assert.Contains("‘prosa’", diagnóstico.Mensagem);
-        Assert.Equal("prosa", fonte.Substring(diagnóstico.Trecho.Início.Deslocamento, diagnóstico.Trecho.Comprimento));
+        Assert.Contains(new Ordem(OpCódigo.Volte), CompilarELer(fonte).Código);
     }
 
     [Fact]
-    public void GravaELêOsBytesDaVersãoUm()
+    public void GravaELêOsBytesDaVersãoDois()
     {
         var bytecode = CompilarELer("Blá(\"é\");");
         using var destino = new MemoryStream();
         Griac.Grave(bytecode, destino);
 
-        Assert.Equal(Convert.FromHexString("47524941" + "0100" + "00000000" + "01000000" +
-            "01" + "01000000" + "E900" + "03000000" + "0100000000" + "0700000000" + "0000000000"), destino.ToArray());
+        const string trechoDoLiteral = "040000000100000005000000070000000100000008000000FFFFFFFF";
+        Assert.Equal(Convert.FromHexString("47524941" + "0200" + "00000000" + "01000000" +
+            "01" + "01000000" + "E900" + "000000000000000000000000" +
+            "03000000" + "0100000000" + "0700000000" + "0000000000" +
+            trechoDoLiteral + trechoDoLiteral + "000000000000000000000000000000000000000000000000FFFFFFFF"),
+            destino.ToArray());
     }
 
     [Theory]
-    [InlineData("475249410200")] // versão desconhecida
+    [InlineData("475249410300")] // versão desconhecida
     [InlineData("47524941010000000000000000000100000000")] // instrução truncada
     [InlineData("47524941010000000000000000000200000014020000000000000000")] // salto fora do código
     public void RecusaArtefatoForaDoContrato(string bytes)
     {
         using var origem = new MemoryStream(Convert.FromHexString(bytes));
+        Assert.Throws<InvalidDataException>(() => Griac.Leia(origem));
+    }
+
+    [Theory]
+    [InlineData(26, 1)] // aridade maior que a quantidade de locais
+    [InlineData(42, 25)] // leitura de local sem slot reservado
+    [InlineData(42, 20)] // salto da função para o programa principal
+    [InlineData(47, 33)] // retorno fora de função
+    [InlineData(76, 0)] // nome onde não cabe
+    public void RecusaMetadadosEOrdensInválidosDeFunção(int posição, byte valor)
+    {
+        using var destino = new MemoryStream();
+        Griac.Grave(CompilarELer("função vazia() {}"), destino);
+        var bytes = destino.ToArray();
+        bytes[posição] = valor;
+        if (valor == (byte)OpCódigo.Pule)
+            bytes[posição + 1] = 1;
+        using var origem = new MemoryStream(bytes);
         Assert.Throws<InvalidDataException>(() => Griac.Leia(origem));
     }
 
