@@ -28,6 +28,8 @@
         <ProjectReference Include="../../moio/G-Ria.Paranauê/G-Ria.Paranauê.csproj"/>
         <ProjectReference Include="../../moio/G-Ria.Xodó/G-Ria.Xodó.csproj"/>
         <None Update="*.gria" CopyToOutputDirectory="PreserveNewest"/>
+        <!-- Testa o adaptador sem carregar o host browser-wasm no test runner. -->
+        <Compile Include="../../moio/G-Ria.Caranga.Web/Playground/*.cs" Link="Playground/%(Filename)%(Extension)" />
     </ItemGroup>
 
 </Project>

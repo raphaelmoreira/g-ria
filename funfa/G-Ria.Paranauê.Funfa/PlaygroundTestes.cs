@@ -1,0 +1,61 @@
+using G_Ria.Caranga.Web.Playground;
+using Xunit;
+
+namespace G_Ria.Paranauê.Funfa;
+
+public class PlaygroundTestes
+{
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
+    public void CausosProntosRodamNosDoisMotores(Caminho caminho)
+    {
+        var saídas = new[]
+        {
+            new[] { "Ô, mundo!", "A Caranga tá rodando no navegador, sô." },
+            new[] { "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Passa o bolo de fubá!" },
+            new[] { "Tá quente, mas café nóis aceita." },
+            new[] { "Fatorial de 5 deu 120. Certinho, sô!" }
+        };
+        for (var i = 0; i < saídas.Length; i++)
+        {
+            var volta = Motor.Rode(Exemplos.Todos[i].Código, caminho);
+            Assert.Empty(volta.Diagnósticos);
+            Assert.Equal(saídas[i], volta.Saída);
+            Assert.Equal(caminho == Caminho.Bytecode, volta.Instruções > 0);
+        }
+        var erro = Assert.Single(Motor.Rode(Exemplos.Todos[^1].Código, caminho).Diagnósticos);
+        Assert.Equal(3, erro.Trecho.Início.Linha);
+        Assert.Equal("apelido", Exemplos.Todos[^1].Código.Substring(erro.Trecho.Início.Deslocamento, erro.Trecho.Comprimento));
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
+    public void LimitaLacoSemFimEPermiteOutraPartida(Caminho caminho)
+    {
+        Assert.Equal("GR304", Assert.Single(Motor.Rode("enquanto (verdadeiro) { }", caminho).Diagnósticos).Código);
+        Assert.Empty(Motor.Rode("Blá(\"De novo!\");", caminho).Diagnósticos);
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
+    public void LimitaSaidaTotalMesmoComVariasLinhasCurtas(Caminho caminho)
+    {
+        var volta = Motor.Rode("enquanto (verdadeiro) { Blá(\"" + new string('x', 100) + "\"); }", caminho);
+        Assert.Equal("GRW002", Assert.Single(volta.Diagnósticos).Código);
+        Assert.NotEmpty(volta.Saída);
+        Assert.True(volta.Saída.Sum(l => l.Length + 1) <= Motor.LimiteDeSaída);
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
+    public void RejeitaFonteGiganteEReiniciaVariaveis(Caminho caminho)
+    {
+        Assert.Equal("GRW001", Assert.Single(Motor.Rode(new string(' ', Motor.LimiteDeFonte + 1), caminho).Diagnósticos).Código);
+        Assert.Empty(Motor.Rode("Pingado visita = 7;", caminho).Diagnósticos);
+        Assert.NotEmpty(Motor.Rode("Blá(visita);", caminho).Diagnósticos);
+    }
+}
