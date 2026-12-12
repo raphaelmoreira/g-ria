@@ -25,6 +25,7 @@
 
     <ItemGroup>
         <ProjectReference Include="../../moio/G-Ria.Corre/G-Ria.Corre.csproj"/>
+        <ProjectReference Include="../../moio/G-Ria.Paranauê/G-Ria.Paranauê.csproj"/>
         <ProjectReference Include="../../moio/G-Ria.Xodó/G-Ria.Xodó.csproj"/>
         <None Update="*.gria" CopyToOutputDirectory="PreserveNewest"/>
     </ItemGroup>
