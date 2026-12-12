@@ -205,19 +205,18 @@ namespace G_Ria.Caranga
 
             try
             {
-                var resultado = await Task.Run(() => Pasquale.Vai.DaALetra(texto, new FreioNaSaída(token)), token);
-                token.ThrowIfCancellationRequested();
+                var resultado = await Task.Run(() => Pasquale.Vai.DaALetra(texto, saída: null, opções: new(), cancelamento: token));
 
                 Saida.Text = string.Join(Environment.NewLine, resultado.Saída);
                 if (resultado.Diagnósticos.Count > 0)
                     Tropecos.ItemsSource = resultado.Diagnósticos.Select(d => new Tropeco(d)).ToList();
-                Recado.Text = resultado.Diagnósticos.Count > 0
-                    ? "Eita, o trem tropeçou. Clica no recado da Matraca."
-                    : "A Caranga chegou, sô.";
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
-                Recado.Text = "Caranga parada, sô.";
+                Recado.Text = resultado.Diagnósticos.FirstOrDefault()?.Código switch
+                {
+                    "GR305" => "Caranga parada, sô.",
+                    "GR304" => "Vixe, a Caranga bateu no limite de instruções.",
+                    null => "A Caranga chegou, sô.",
+                    _ => "Eita, o trem tropeçou. Clica no recado da Matraca."
+                };
             }
             catch (Exception erro)
             {
@@ -274,11 +273,6 @@ namespace G_Ria.Caranga
         {
             public string Recado => $"{Diagnóstico.Código} • linha {Diagnóstico.Trecho.Início.Linha}, " +
                                     $"coluna {Diagnóstico.Trecho.Início.Coluna}: {Diagnóstico.Mensagem}";
-        }
-
-        private sealed class FreioNaSaída(CancellationToken token) : ISaída
-        {
-            public void EscreverLinha(string linha) => token.ThrowIfCancellationRequested();
         }
     }
 }
