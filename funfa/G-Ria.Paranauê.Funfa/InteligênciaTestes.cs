@@ -146,6 +146,18 @@ public class InteligênciaTestes
     }
 
     [Theory]
+    [InlineData("Mim", "Mimimi")]
+    [InlineData("Ping", "Pingado")]
+    [InlineData("Bao", "Bão")]
+    public void TipoAcimaDeChamadaMantemEspacoParaNovoNome(string prefixo, string nome)
+    {
+        var consulta = NoCursor(prefixo + "|\nBlá(\"oi\");");
+        var item = Assert.Single(consulta.Sugestões);
+        Assert.Equal(nome + " ", item.Inserção);
+        Assert.Equal(item.Inserção.Length, item.Cursor);
+    }
+
+    [Theory]
     [InlineData("funca|\ndobro(n) { devolve n * 2; }", "função")]
     [InlineData("função resposta() { devo|\n42; }", "devolve")]
     [InlineData("função resposta() { devo|\n(42); }", "devolve")]

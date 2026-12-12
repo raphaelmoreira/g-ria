@@ -122,7 +122,7 @@ public static class Inteligência
             {
                 "sepá" or "enquanto" or "percorre" => próximo == TipoToken.AbreParêntese,
                 "dalinha" => próximo == TipoToken.AbreChave,
-                "Mimimi" or "Pingado" or "Bão" => próximo == TipoToken.Nome,
+                "Mimimi" or "Pingado" or "Bão" => atribuição,
                 "função" => ÉCabeçalho(próximos),
                 "devolve" => expressão || próximo == TipoToken.PontoEVírgula,
                 "pare" => próximo == TipoToken.PontoEVírgula,
