@@ -16,7 +16,7 @@
                 @for (var i = 0; i < Exemplos.Todos.Count; i++)
                 {
                     var exemplo = Exemplos.Todos[i];
-                    <button class="example @(_exemplo == exemplo ? "selected" : "")" disabled="@_rodando" @onclick="() => Escolher(exemplo)">
+                    <button class="example @(_exemplo == exemplo ? "selected" : "")" aria-pressed="@(_exemplo == exemplo ? "true" : "false")" disabled="@_rodando" @onclick="() => Escolher(exemplo)">
                         <span class="example-index">@((i + 1).ToString("00"))</span>
                         <span><strong>@exemplo.Nome</strong><small>@exemplo.Resumo</small></span>
                         @if (_exemplo == exemplo) { <span class="example-dot" aria-label="Selecionado"></span> }
