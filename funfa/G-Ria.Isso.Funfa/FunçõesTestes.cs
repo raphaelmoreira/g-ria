@@ -130,6 +130,24 @@ public class FunçõesTestes
     }
 
     [Fact]
+    public async Task ConcatenaçãoRecursivaDeTextosVaziosNãoExpandeCópias()
+    {
+        var execução = Task.Run(() => Pasquale.Vai.DaALetra("""
+            função duplica(texto) { devolve texto + texto; }
+            função dobra(n) {
+                se (n == 0) { devolve ""; }
+                devolve duplica(dobra(n - 1));
+            }
+            Blá(dobra(30));
+            """));
+
+        var retorno = await execução.WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.Empty(retorno.Diagnósticos);
+        Assert.Equal(string.Empty, Assert.Single(retorno.Saída));
+    }
+
+    [Fact]
     public void PodeChamarSemAproveitarRetornoOuSemDevolverValor()
     {
         var retorno = Pasquale.Vai.DaALetra("""

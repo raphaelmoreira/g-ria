@@ -247,7 +247,13 @@ internal sealed class Interpretador(
         if (operação.Tipo == TipoToken.Mais && tipo == TipoAssim.Mimimi)
         {
             ExigirTipo(direita, TipoAssim.Mimimi, trecho);
-            var tamanho = (long)TamanhoDoTexto(esquerda) + TamanhoDoTexto(direita);
+            var tamanhoEsquerda = TamanhoDoTexto(esquerda);
+            var tamanhoDireita = TamanhoDoTexto(direita);
+            if (tamanhoEsquerda == 0)
+                return direita;
+            if (tamanhoDireita == 0)
+                return esquerda;
+            var tamanho = (long)tamanhoEsquerda + tamanhoDireita;
             ConferirTamanhoDoTexto(tamanho, trecho);
             return new TextoJunto(esquerda, direita, (int)tamanho);
         }
