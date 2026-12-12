@@ -169,6 +169,27 @@ public class CorreTestes
     }
 
     [Fact]
+    public void ProseieAceitaComentárioEntreSeESenão()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            Mimimi texto = "antes";
+            se (verdadeiro) {
+                Blá("então");
+            }
+            // Ainda tem senão.
+              // Outra linha de comentário.
+            senão {
+                texto = "senão";
+            }
+            Blá(texto);
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal($"então{Environment.NewLine}antes{Environment.NewLine}", saída);
+        Assert.Empty(erros);
+    }
+
+    [Fact]
     public void ProseieNãoGuardaComandoComErroERetornaFalha()
     {
         var (código, saída, erros) = Execute(["proseie"], """

@@ -86,7 +86,7 @@ public static class Program
 
             var linha = entrada.ReadLine();
             var encerrou = linha is null || linha.Trim() == ":sair";
-            if (aguardaSenão && (encerrou || !ComeçaComSenão(linha!)))
+            if (aguardaSenão && (encerrou || !PodeContinuarComSenão(linha!)))
                 Envie(trecho.ToString(), aceiteContinuação: false);
             if (encerrou)
             {
@@ -126,8 +126,15 @@ public static class Program
         }
     }
 
-    private static bool ComeçaComSenão(string linha) =>
-        Lexador.Ler(new Fonte(linha)).Tokens[0].Tipo == TipoToken.Senão;
+    private static bool PodeContinuarComSenão(string linha)
+    {
+        if (string.IsNullOrWhiteSpace(linha))
+            return false;
+
+        var léxico = Lexador.Ler(new Fonte(linha));
+        return léxico.Tokens[0].Tipo == TipoToken.Senão ||
+            léxico.Tokens[0].Tipo == TipoToken.Fim && léxico.Diagnósticos.Count == 0;
+    }
 
     private static bool PodeTerSenão(string comando)
     {
