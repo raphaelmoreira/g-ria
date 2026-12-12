@@ -17,7 +17,7 @@ namespace G_Ria.Caranga
     public partial class MainWindow
     {
         private const string Filtro = "Rabiscos do g-RIA (*.gria)|*.gria";
-        private static readonly UTF8Encoding Utf8 = new(false, true);
+        private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
         private string? _arquivo;
         private string _textoGuardado = "";
@@ -55,7 +55,10 @@ namespace G_Ria.Caranga
 
             try
             {
-                TrocarRabisco(janela.FileName, File.ReadAllText(janela.FileName, Utf8));
+                var bytes = File.ReadAllBytes(janela.FileName).AsSpan();
+                if (bytes.StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }))
+                    bytes = bytes[3..];
+                TrocarRabisco(janela.FileName, Utf8.GetString(bytes));
             }
             catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or DecoderFallbackException)
             {
