@@ -33,4 +33,6 @@ escreva("Olá, " + texto);
 
 ## Ainda é conversa pro próximo causo
 
-Números (`Pingado`), booleanos (`Bão`), blocos, decisões, laços e funções do usuário fazem parte da proposta, mas ainda não rodam. O mesmo vale pro compilador, pro REPL e pra integração do motor com o painel da Caranga.
+Números (`Pingado`), booleanos (`Bão`), blocos, decisões, laços e funções do usuário fazem parte da proposta, mas ainda não rodam. O mesmo vale pro compilador e pra integração do motor com o painel da Caranga.
+
+Já dá pra [rodar arquivos e prosear com o Corre](corre.md).
