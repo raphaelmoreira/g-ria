@@ -23,4 +23,9 @@
         </PackageReference>
     </ItemGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="../../moio/G-Ria.Xodó/G-Ria.Xodó.csproj"/>
+        <None Update="*.gria" CopyToOutputDirectory="PreserveNewest"/>
+    </ItemGroup>
+
 </Project>
