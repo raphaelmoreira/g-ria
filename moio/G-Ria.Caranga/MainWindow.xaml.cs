@@ -125,7 +125,10 @@ namespace G_Ria.Caranga
                     criado = true;
                     arquivo.Write(conteúdo);
                 }
-                File.Move(provisório, caminho, overwrite: true);
+                if (File.Exists(caminho))
+                    File.Replace(provisório, caminho, null);
+                else
+                    File.Move(provisório, caminho);
                 criado = false;
             }
             finally
