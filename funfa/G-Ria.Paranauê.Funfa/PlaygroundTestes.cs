@@ -13,9 +13,9 @@ public class PlaygroundTestes
         var saídas = new[]
         {
             new[] { "Ô, mundo!", "A Caranga tá rodando no navegador, sô." },
-            new[] { "Cafezinho nº 1", "Cafezinho nº 2", "Cafezinho nº 3", "Cafezinho nº 4", "Cafezinho nº 5", "Passa o bolo de fubá!" },
+            new[] { "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Passa o bolo de fubá!" },
             new[] { "Tá quente, mas café nóis aceita." },
-            new[] { "Fatorial de 5: 120" }
+            new[] { "Fatorial de 5 deu 120. Certinho, sô!" }
         };
         for (var i = 0; i < saídas.Length; i++)
         {

@@ -16,7 +16,7 @@ public static class Exemplos
             // Um cafezinho pra cada visita.
             Pingado visita = 1;
             enquanto (visita <= 5) {
-                Blá("Cafezinho nº " + visita);
+                Blá("Um cafezinho passado na hora!");
                 visita = visita + 1;
             }
             Blá("Passa o bolo de fubá!");
@@ -35,7 +35,9 @@ public static class Exemplos
                 se (n <= 1) { devolve 1; }
                 devolve n * fatorial(n - 1);
             }
-            Blá("Fatorial de 5: " + fatorial(5));
+            se (fatorial(5) == 120) {
+                Blá("Fatorial de 5 deu 120. Certinho, sô!");
+            }
             """),
         new("Um tropeço de propósito", "Encontre e corrija o erro", "tropeco.gria", """
             // Rode e clique no diagnóstico pra achar o tropeço.
