@@ -1,0 +1,98 @@
+using G_Ria.Caranga.Web.Playground;
+using G_ria.Xodó.Basicão;
+
+namespace G_ria.Paranauê.Funfa;
+
+public class InteligênciaTestes
+{
+    private static Consulta NoCursor(string código)
+    {
+        var posição = código.IndexOf('|');
+        return Inteligência.Consultar(código.Remove(posição, 1), posição);
+    }
+
+    [Fact]
+    public void CatalogoVazioExplicaTodosOsComandosAtuaisSemAliasesAntigos()
+    {
+        var consulta = Inteligência.Consultar("", 0);
+        Assert.Equal(16, consulta.Sugestões.Count);
+        Assert.Contains(consulta.Sugestões, s => s.Nome == "sepá");
+        Assert.Contains(consulta.Sugestões, s => s.Nome == "dalinha");
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "se" or "senão" or "escreva");
+        foreach (var sugestão in consulta.Sugestões)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(sugestão.Descrição));
+            Assert.False(string.IsNullOrWhiteSpace(sugestão.Exemplo));
+            Assert.InRange(sugestão.Cursor, 0, sugestão.Inserção.Length);
+            Assert.Empty(Lexador.Ler(new(sugestão.Inserção)).Diagnósticos);
+        }
+    }
+
+    [Theory]
+    [InlineData("Bl|", "Blá")]
+    [InlineData("bla|", "Blá")]
+    [InlineData("Ba|", "Bão")]
+    [InlineData("sepa|", "sepá")]
+    [InlineData("funca|", "função")]
+    [InlineData("Bla\u0301|", "Blá")]
+    public void FiltraComOuSemAcentosECaixa(string código, string esperado) =>
+        Assert.Equal(esperado, Assert.Single(NoCursor(código).Sugestões).Nome);
+
+    [Theory]
+    [InlineData("// Bl|")]
+    [InlineData("Mimimi nome = \"Bl|\";")]
+    [InlineData("Blá(\"// Bl|")]
+    [InlineData("\"texto\"; // função falsa(n) { } fa|")]
+    public void NaoSugereDentroDeTextoOuComentario(string código) =>
+        Assert.Empty(NoCursor(código).Sugestões);
+
+    [Fact]
+    public void RetomaAposComentarioETextoIncompletoNaLinhaAnterior()
+    {
+        Assert.Equal("Blá", Assert.Single(NoCursor("// comentário\nBl|").Sugestões).Nome);
+        Assert.Equal("Blá", Assert.Single(NoCursor("\"não fechou\nBl|").Sugestões).Nome);
+    }
+
+    [Fact]
+    public void SubstituiPalavraInteiraSemAfetarVizinhosOuOffsetsUnicode()
+    {
+        var consulta = NoCursor("// ☕\nBl|ablá(\"oi\");");
+        Assert.Equal(5, consulta.Início);
+        Assert.Equal(11, consulta.Fim);
+        Assert.Equal("Bl", consulta.Prefixo);
+        Assert.Equal("Blá", Assert.Single(consulta.Sugestões).Nome);
+    }
+
+    [Fact]
+    public void DescobreFuncoesAntesEDepoisDoCursorMesmoComChamadaIncompleta()
+    {
+        var consulta = NoCursor("so|\nfunção somar(a, b) { devolve a + b; }");
+        var soma = Assert.Single(consulta.Sugestões);
+        Assert.Equal("somar(a, b)", soma.Assinatura);
+        Assert.Equal("somar()", soma.Inserção);
+        Assert.Equal(6, soma.Cursor);
+        Assert.DoesNotContain(Inteligência.Consultar("// função falsa(a) { }\n\"função outra(b)\";", 0).Sugestões,
+            s => s.Categoria == "Sua função");
+    }
+
+    [Fact]
+    public void AjudaDistingueVirgulasDeChamadasAninhadasETextos()
+    {
+        const string funções = "função somar(a, b) { devolve a + b; }\n";
+        var consulta = NoCursor(funções + "somar(somar(1, 2), |);");
+        Assert.Equal(new[] { "a", "b" }, consulta.Chamada!.Parâmetros);
+        Assert.Equal(1, consulta.Chamada.Ativo);
+        Assert.Equal(0, NoCursor(funções + "somar(somar(|").Chamada!.Ativo);
+        Assert.Null(NoCursor(funções + "somar(1, 2);|").Chamada);
+        Assert.Equal(0, NoCursor("Blá(\"uma, prosa|\");").Chamada!.Ativo);
+        Assert.Null(NoCursor("função somar(a, |b) { }").Chamada);
+    }
+
+    [Fact]
+    public void LimitaFonteSemExecutarNemExigirProgramaValido()
+    {
+        Assert.Empty(Inteligência.Consultar(new string('x', Motor.LimiteDeFonte + 1), 1).Sugestões);
+        Assert.NotEmpty(Inteligência.Consultar("", -1).Sugestões);
+        Assert.Equal("Blá", Assert.Single(Inteligência.Consultar("Bl", 100).Sugestões).Nome);
+    }
+}
