@@ -67,11 +67,10 @@ public static class Program
 
     private static int Proseie(TextReader entrada, TextWriter saída, TextWriter erros, bool interativo)
     {
-        var histórico = new StringBuilder();
+        var sessão = Pasquale.Vai.AbraSessão();
         var trecho = new StringBuilder();
         IReadOnlyList<Diagnóstico> diagnósticosPendentes = [];
-        var linhasDoHistórico = 0;
-        var saídasDoHistórico = 0;
+        var aguardaSenão = false;
         var houveErro = false;
 
         if (interativo)
@@ -86,9 +85,12 @@ public static class Program
             }
 
             var linha = entrada.ReadLine();
-            if (linha is null || linha.Trim() == ":sair")
+            var encerrou = linha is null || linha.Trim() == ":sair";
+            if (aguardaSenão && (encerrou || !PodeContinuarComSenão(linha!)))
+                Envie(trecho.ToString(), aceiteContinuação: false);
+            if (encerrou)
             {
-                MostreDiagnósticos(erros, diagnósticosPendentes, linhasDoHistórico);
+                MostreDiagnósticos(erros, diagnósticosPendentes);
                 return houveErro || diagnósticosPendentes.Count != 0 ? 1 : 0;
             }
 
@@ -96,29 +98,52 @@ public static class Program
                 trecho.Append('\n');
             trecho.Append(linha);
             var comando = trecho.ToString();
-            var fonte = histórico.ToString() + comando;
-            var retorno = Pasquale.Vai.DaALetra(fonte);
+            aguardaSenão = PodeTerSenão(comando);
+            if (!aguardaSenão)
+                Envie(comando, aceiteContinuação: true);
+        }
+
+        void Envie(string comando, bool aceiteContinuação)
+        {
+            var retorno = sessão.DaALetra(comando);
             if (retorno.Diagnósticos.Count == 0)
             {
-                EscrevaSaída(saída, retorno.Saída.Skip(saídasDoHistórico));
-                saídasDoHistórico = retorno.Saída.Count;
-                histórico.Append(comando).Append('\n');
-                linhasDoHistórico += new Fonte(comando).PosiçãoEm(comando.Length).Linha;
+                EscrevaSaída(saída, retorno.Saída);
             }
-            else if (FaltaMaisUmaLinha(fonte, retorno.Diagnósticos))
+            else if (aceiteContinuação && FaltaMaisUmaLinha(comando, retorno.Diagnósticos))
             {
                 diagnósticosPendentes = retorno.Diagnósticos;
-                continue;
+                return;
             }
             else
             {
-                MostreDiagnósticos(erros, retorno.Diagnósticos, linhasDoHistórico);
+                MostreDiagnósticos(erros, retorno.Diagnósticos);
                 houveErro = true;
             }
 
             diagnósticosPendentes = [];
             trecho.Clear();
         }
+    }
+
+    private static bool PodeContinuarComSenão(string linha)
+    {
+        if (string.IsNullOrWhiteSpace(linha))
+            return false;
+
+        var léxico = Lexador.Ler(new Fonte(linha));
+        return léxico.Tokens[0].Tipo == TipoToken.Senão ||
+            léxico.Tokens[0].Tipo == TipoToken.Fim && léxico.Diagnósticos.Count == 0;
+    }
+
+    private static bool PodeTerSenão(string comando)
+    {
+        if (!comando.Contains('}'))
+            return false;
+
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(comando)));
+        return sintaxe.Diagnósticos.Count == 0 &&
+            sintaxe.Programa.Instruções.LastOrDefault() is Se { Senão: null };
     }
 
     private static bool FaltaMaisUmaLinha(string fonte, IReadOnlyList<Diagnóstico> diagnósticos)
@@ -140,13 +165,12 @@ public static class Program
             saída.WriteLine(linha);
     }
 
-    private static void MostreDiagnósticos(TextWriter erros, IReadOnlyList<Diagnóstico> diagnósticos,
-        int linhasDoHistórico = 0)
+    private static void MostreDiagnósticos(TextWriter erros, IReadOnlyList<Diagnóstico> diagnósticos)
     {
         foreach (var diagnóstico in diagnósticos)
         {
             var posição = diagnóstico.Trecho.Início;
-            erros.WriteLine($"{diagnóstico.Código} {posição.Linha - linhasDoHistórico}:{posição.Coluna}: {diagnóstico.Mensagem}");
+            erros.WriteLine($"{diagnóstico.Código} {posição.Linha}:{posição.Coluna}: {diagnóstico.Mensagem}");
         }
     }
 }

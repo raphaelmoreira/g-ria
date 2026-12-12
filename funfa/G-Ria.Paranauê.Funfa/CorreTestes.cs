@@ -70,6 +70,37 @@ public class CorreTestes
     }
 
     [Fact]
+    public void ProseieNãoReligaLocalDeFunçãoQuandoSurgeGlobalComMesmoNome()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            função diga() { nome = "local"; devolve nome; }
+            Blá(diga());
+            Pingado nome = 42;
+            Blá(diga());
+            se (nome == 42) { Blá("global"); }
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal($"local{Environment.NewLine}local{Environment.NewLine}global{Environment.NewLine}", saída);
+        Assert.Empty(erros);
+    }
+
+    [Fact]
+    public void ProseieRenovaLimiteDeInstruçõesSemReexecutarComandos()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            Pingado conta = 0;
+            enquanto (conta < 30000) { conta = conta + 1; }
+            enquanto (conta < 60000) { conta = conta + 1; }
+            se (conta == 60000) { Blá("chegou"); }
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal("chegou" + Environment.NewLine, saída);
+        Assert.Empty(erros);
+    }
+
+    [Fact]
     public void ProseieAceitaInstruçõesEmMaisDeUmaLinha()
     {
         var (código, saída, erros) = Execute(["proseie"], """
@@ -99,6 +130,62 @@ public class CorreTestes
 
         Assert.Equal(0, código);
         Assert.Equal($"dentro{Environment.NewLine}fora{Environment.NewLine}", saída);
+        Assert.Empty(erros);
+    }
+
+    [Fact]
+    public void ProseieExecutaSeSemSenãoAoReceberLinhaEmBranco()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            se (verdadeiro) { Blá("então"); }
+
+            Blá("fora");
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal($"então{Environment.NewLine}fora{Environment.NewLine}", saída);
+        Assert.Empty(erros);
+    }
+
+    [Theory]
+    [InlineData("verdadeiro", 1)]
+    [InlineData("falso", 10)]
+    public void ProseieMantémSenãoDaPróximaLinhaNoMesmoComando(string condição, int esperado)
+    {
+        var (código, saída, erros) = Execute(["proseie"], $$"""
+            Pingado conta = 0;
+            se ({{condição}}) {
+                conta = conta + 1;
+            }
+            senão {
+                conta = conta + 10;
+            }
+            se (conta == {{esperado}}) { Blá("certo"); }
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal("certo" + Environment.NewLine, saída);
+        Assert.Empty(erros);
+    }
+
+    [Fact]
+    public void ProseieAceitaComentárioEntreSeESenão()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            Mimimi texto = "antes";
+            se (verdadeiro) {
+                Blá("então");
+            }
+            // Ainda tem senão.
+              // Outra linha de comentário.
+            senão {
+                texto = "senão";
+            }
+            Blá(texto);
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal($"então{Environment.NewLine}antes{Environment.NewLine}", saída);
         Assert.Empty(erros);
     }
 
