@@ -1,8 +1,11 @@
 namespace G_ria.Xodó.Basicão;
 
-internal sealed record ProgramaResolvido(int QuantidadeDeVariáveis, IReadOnlyList<InstruçãoResolvida> Instruções);
+internal sealed record ProgramaResolvido(int QuantidadeDeVariáveis, IReadOnlyList<InstruçãoResolvida> Instruções,
+    IReadOnlyList<FunçãoResolvida> Funções);
+internal sealed record FunçãoResolvida(int QuantidadeDeLocais, IReadOnlyList<InstruçãoResolvida> Corpo);
+internal readonly record struct Endereço(int Posição, bool Global);
 internal abstract record InstruçãoResolvida(Trecho Trecho);
-internal sealed record Guarda(int Destino, TipoAssim Tipo, ExpressãoResolvida Valor, Trecho Trecho)
+internal sealed record Guarda(Endereço Destino, TipoAssim Tipo, ExpressãoResolvida Valor, Trecho Trecho)
     : InstruçãoResolvida(Trecho);
 internal sealed record Escreve(ExpressãoResolvida Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record Decide(ExpressãoResolvida Condição, IReadOnlyList<InstruçãoResolvida> Então,
@@ -10,11 +13,14 @@ internal sealed record Decide(ExpressãoResolvida Condição, IReadOnlyList<Inst
 internal sealed record Repete(Guarda? Início, ExpressãoResolvida Condição, Guarda? Passo,
     IReadOnlyList<InstruçãoResolvida> Corpo, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record Interrompe(Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record Retorna(ExpressãoResolvida? Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record Chama(ExpressãoResolvida Chamada, Trecho Trecho) : InstruçãoResolvida(Trecho);
 
 internal sealed record ExpressãoResolvida(IReadOnlyList<Operação> Operações, Trecho Trecho);
 internal abstract record Operação(Trecho Trecho);
 internal sealed record Constante(object Valor, Trecho Trecho) : Operação(Trecho);
-internal sealed record Carrega(int Posição, Trecho Trecho) : Operação(Trecho);
+internal sealed record Carrega(Endereço Endereço, string Nome, Trecho Trecho) : Operação(Trecho);
+internal sealed record Invoca(int Função, int Aridade, string Nome, bool DescartaResultado, Trecho Trecho) : Operação(Trecho);
 internal sealed record Calcula(TipoToken Tipo, Trecho Trecho) : Operação(Trecho);
 internal sealed record CalculaUnária(TipoToken Tipo, Trecho Trecho) : Operação(Trecho);
 internal sealed record SaltaSe(bool Valor, int Destino, Trecho Trecho) : Operação(Trecho);
@@ -22,17 +28,50 @@ internal sealed record ConfereBão(Trecho Trecho) : Operação(Trecho);
 
 internal sealed class Validador
 {
-    private readonly record struct Variável(int Posição, TipoAssim Tipo);
+    private readonly record struct Variável(Endereço Endereço, TipoAssim Tipo);
+    private readonly record struct Assinatura(int Índice, int Aridade);
 
     private readonly List<Dictionary<string, Variável>> _escopos = [new(StringComparer.Ordinal)];
     private readonly List<Diagnóstico> _diagnósticos = [];
+    private readonly Dictionary<string, Assinatura> _funções = new(StringComparer.Ordinal);
     private int _quantidadeDeVariáveis;
+    private int _quantidadeDeLocais;
+    private bool _emFunção;
     private int _laços;
 
     public (ProgramaResolvido Programa, IReadOnlyList<Diagnóstico> Diagnósticos) Resolver(Programa programa)
     {
+        var declarações = new List<Função>();
+        foreach (var função in programa.Instruções.OfType<Função>())
+        {
+            var nome = função.Nome;
+            if (ÉNativa(nome) || !_funções.TryAdd(nome.Valor!, new(declarações.Count, função.Parâmetros.Count)))
+                _diagnósticos.Add(new("GR208", $"Opa, a função ‘{nome.Grafia}’ já tem dona.", nome.Trecho));
+            else
+                declarações.Add(função);
+        }
+
         var instruções = ResolverInstruções(programa.Instruções);
-        return (new(_quantidadeDeVariáveis, instruções), _diagnósticos.AsReadOnly());
+        var funções = declarações.Select(ResolverFunção).ToArray();
+        return (new(_quantidadeDeVariáveis, instruções, funções), _diagnósticos.AsReadOnly());
+    }
+
+    private FunçãoResolvida ResolverFunção(Função função)
+    {
+        _emFunção = true;
+        _quantidadeDeLocais = função.Parâmetros.Count;
+        var parâmetros = new Dictionary<string, Variável>(StringComparer.Ordinal);
+        for (var i = 0; i < função.Parâmetros.Count; i++)
+        {
+            var parâmetro = função.Parâmetros[i];
+            if (!parâmetros.TryAdd(parâmetro.Valor!, new(new(i, Global: false), TipoAssim.Nem)))
+                _diagnósticos.Add(new("GR209", $"Uai, o parâmetro ‘{parâmetro.Grafia}’ veio em dobro.", parâmetro.Trecho));
+        }
+        _escopos.Add(parâmetros);
+        var corpo = ResolverInstruções(função.Corpo.Instruções);
+        _escopos.RemoveAt(_escopos.Count - 1);
+        _emFunção = false;
+        return new(_quantidadeDeLocais, corpo);
     }
 
     private List<InstruçãoResolvida> ResolverInstruções(IReadOnlyList<Instrução> instruções)
@@ -49,7 +88,9 @@ internal sealed class Validador
                     resolvidas.Add(ResolverAtribuição(atribuição));
                     break;
                 case ChamadaComoInstrução { Chamada: var chamada }:
-                    if (Conhece(chamada) && ConfereArgumentos(chamada))
+                    if (!ÉNativa(chamada.Nome))
+                        resolvidas.Add(new Chama(ResolverExpressão(chamada, descartarResultado: true), instrução.Trecho));
+                    else if (ConfereArgumentos(chamada, 1, nativa: true))
                         resolvidas.Add(new Escreve(ResolverExpressão(chamada.Argumentos[0]), chamada.Trecho));
                     break;
                 case Se se:
@@ -68,6 +109,13 @@ internal sealed class Validador
                         _diagnósticos.Add(new("GR206", "Opa, ‘pare’ só vale dentro de um laço.", pare.Trecho));
                     else
                         resolvidas.Add(new Interrompe(pare.Trecho));
+                    break;
+                case Devolve devolve:
+                    if (!_emFunção)
+                        _diagnósticos.Add(new("GR207", "Opa, ‘devolve’ só vale dentro de uma função.", devolve.Trecho));
+                    else
+                        resolvidas.Add(new Retorna(devolve.Valor is null ? null : ResolverExpressão(devolve.Valor),
+                            devolve.Trecho));
                     break;
             }
         }
@@ -129,13 +177,14 @@ internal sealed class Validador
         }
         else
         {
-            destino = new(_quantidadeDeVariáveis++, tipo);
+            var endereço = _emFunção ? new Endereço(_quantidadeDeLocais++, false) : new(_quantidadeDeVariáveis++, true);
+            destino = new(endereço, tipo);
             escopo[nome.Valor!] = destino;
         }
-        return new(destino.Posição, destino.Tipo, valor, trecho);
+        return new(destino.Endereço, destino.Tipo, valor, trecho);
     }
 
-    private ExpressãoResolvida ResolverExpressão(Expressão expressão)
+    private ExpressãoResolvida ResolverExpressão(Expressão expressão, bool descartarResultado = false)
     {
         var operações = new List<Operação>();
         var pendências = new Stack<(Expressão Nó, int Etapa, int Salto)>();
@@ -156,7 +205,7 @@ internal sealed class Validador
                     break;
                 case LeituraNome leitura:
                     if (Procurar(leitura.Nome.Valor!) is { } variável)
-                        operações.Add(new Carrega(variável.Posição, leitura.Trecho));
+                        operações.Add(new Carrega(variável.Endereço, leitura.Nome.Grafia, leitura.Trecho));
                     else
                         _diagnósticos.Add(new("GR201", $"Uai, a variável ‘{leitura.Nome.Grafia}’ ainda não foi definida.",
                             leitura.Trecho));
@@ -201,10 +250,28 @@ internal sealed class Validador
                 case OperaçãoBinária binária:
                     operações.Add(new Calcula(binária.Operador.Tipo, binária.Operador.Trecho));
                     break;
+                case Chamada chamada when etapa == 0:
+                    if (ÉNativa(chamada.Nome))
+                    {
+                        if (ConfereArgumentos(chamada, 1, nativa: true))
+                            _diagnósticos.Add(new("GR204", $"Ô, ‘{chamada.Nome.Grafia}’ só escreve; não devolve texto.",
+                                chamada.Trecho));
+                    }
+                    else if (!_funções.TryGetValue(chamada.Nome.Valor!, out var função))
+                    {
+                        _diagnósticos.Add(new("GR202", $"Eita, não conheço a função ‘{chamada.Nome.Grafia}’.",
+                            chamada.Nome.Trecho));
+                    }
+                    else if (ConfereArgumentos(chamada, função.Aridade))
+                    {
+                        pendências.Push((nó, 1, função.Índice));
+                        for (var i = chamada.Argumentos.Count - 1; i >= 0; i--)
+                            pendências.Push((chamada.Argumentos[i], 0, 0));
+                    }
+                    break;
                 case Chamada chamada:
-                    if (Conhece(chamada) && ConfereArgumentos(chamada))
-                        _diagnósticos.Add(new("GR204", $"Ô, ‘{chamada.Nome.Grafia}’ só escreve; não devolve texto.",
-                            chamada.Trecho));
+                    operações.Add(new Invoca(salto, chamada.Argumentos.Count, chamada.Nome.Grafia,
+                        descartarResultado && ReferenceEquals(chamada, expressão), chamada.Trecho));
                     break;
             }
 
@@ -218,19 +285,15 @@ internal sealed class Validador
         return new(operações, expressão.Trecho);
     }
 
-    private bool Conhece(Chamada chamada)
-    {
-        if (chamada.Nome.Valor is "Blá" or "escreva")
-            return true;
-        _diagnósticos.Add(new("GR202", $"Eita, não conheço a função ‘{chamada.Nome.Grafia}’.", chamada.Nome.Trecho));
-        return false;
-    }
+    private static bool ÉNativa(Token nome) => nome.Valor is "Blá" or "escreva";
 
-    private bool ConfereArgumentos(Chamada chamada)
+    private bool ConfereArgumentos(Chamada chamada, int aridade, bool nativa = false)
     {
-        if (chamada.Argumentos.Count == 1)
+        if (chamada.Argumentos.Count == aridade)
             return true;
-        _diagnósticos.Add(new("GR203", $"Calma aí, ‘{chamada.Nome.Grafia}’ pede um argumento de texto.", chamada.Trecho));
+        var mensagem = nativa ? $"Calma aí, ‘{chamada.Nome.Grafia}’ pede um argumento de texto."
+            : $"Calma aí, ‘{chamada.Nome.Grafia}’ pede {aridade} argumento(s), mas vieram {chamada.Argumentos.Count}.";
+        _diagnósticos.Add(new("GR203", mensagem, chamada.Trecho));
         return false;
     }
 }
