@@ -143,4 +143,20 @@ public class InteligênciaTestes
         Assert.Empty(Motor.Rode(programa, Caminho.Interpretador).Diagnósticos);
         Assert.Empty(Motor.Rode(programa, Caminho.Bytecode).Diagnósticos);
     }
+
+    [Theory]
+    [InlineData("funca|\ndobro(n) { devolve n * 2; }", "função")]
+    [InlineData("função resposta() { devo|\n42; }", "devolve")]
+    [InlineData("função resposta() { devo|\n(42); }", "devolve")]
+    [InlineData("função resposta(n) { devo|\nn + 1; }", "devolve")]
+    public void PreservaContinuacoesMultilinhaValidas(string código, string nome)
+    {
+        var consulta = NoCursor(código);
+        var item = Assert.Single(consulta.Sugestões);
+        Assert.Equal(nome, item.Inserção);
+        var fonte = código.Replace("|", "");
+        fonte = fonte[..consulta.Início] + item.Inserção + fonte[consulta.Fim..];
+        Assert.Empty(Motor.Rode(fonte, Caminho.Interpretador).Diagnósticos);
+        Assert.Empty(Motor.Rode(fonte, Caminho.Bytecode).Diagnósticos);
+    }
 }

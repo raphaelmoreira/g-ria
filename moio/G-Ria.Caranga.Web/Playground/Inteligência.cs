@@ -43,8 +43,7 @@ public static class Inteligência
     {
         posição = Math.Clamp(posição, 0, fonte.Length);
         if (fonte.Length > Motor.LimiteDeFonte) return new(posição, posição, "", [], null);
-        var origem = new Fonte(fonte);
-        var tokens = Lexador.Ler(origem).Tokens;
+        var tokens = Lexador.Ler(new(fonte)).Tokens;
         var catálogo = Catálogo.ToList();
         var funções = new Dictionary<string, string[]>(StringComparer.Ordinal) { ["Blá"] = ["texto"] };
         var profundidade = 0;
@@ -103,18 +102,19 @@ public static class Inteligência
         var prefixo = fonte[início..posição];
         var filtro = SemAcentos(prefixo);
         var resto = fonte[fim..];
-        var próximo = tokens.First(t => t.Trecho.Início.Deslocamento >= fim);
-        var mesmaLinha = próximo.Trecho.Início.Linha == origem.PosiçãoEm(fim).Linha;
+        var próximos = tokens.SkipWhile(t => t.Trecho.Início.Deslocamento < fim).ToArray();
         return new(início, fim, prefixo, catálogo
             .Where(c => SemAcentos(c.Nome).StartsWith(filtro, StringComparison.OrdinalIgnoreCase))
-            .Select(c => PreservarContinuação(c, resto, próximo.Tipo, mesmaLinha)).ToArray(), ajuda);
+            .Select(c => PreservarContinuação(c, resto, próximos)).ToArray(), ajuda);
     }
 
-    private static Sugestão PreservarContinuação(Sugestão item, string resto, TipoToken próximo, bool mesmaLinha)
+    private static Sugestão PreservarContinuação(Sugestão item, string resto, IReadOnlyList<Token> próximos)
     {
         // Preserve só uma continuação compatível, nunca qualquer texto à direita:
         // `pare }` ainda precisa de ;, enquanto `Mimimi` antes de nome precisa de espaço.
-        var expressão = próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or
+        var próximo = próximos[0].Tipo;
+        var atribuição = próximo == TipoToken.Nome && próximos.Count > 1 && próximos[1].Tipo == TipoToken.Igual;
+        var expressão = !atribuição && próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or
             TipoToken.Verdadeiro or TipoToken.Falso or TipoToken.Menos or TipoToken.Não or TipoToken.AbreParêntese;
         var preservar = item.Categoria is "Função nativa" or "Sua função"
             ? próximo == TipoToken.AbreParêntese
@@ -122,10 +122,11 @@ public static class Inteligência
             {
                 "sepá" or "enquanto" or "percorre" => próximo == TipoToken.AbreParêntese,
                 "dalinha" => próximo == TipoToken.AbreChave,
-                "Mimimi" or "Pingado" or "Bão" or "função" => mesmaLinha && próximo == TipoToken.Nome,
-                "devolve" => mesmaLinha && expressão || próximo == TipoToken.PontoEVírgula,
+                "Mimimi" or "Pingado" or "Bão" => próximo == TipoToken.Nome,
+                "função" => ÉCabeçalho(próximos),
+                "devolve" => expressão || próximo == TipoToken.PontoEVírgula,
                 "pare" => próximo == TipoToken.PontoEVírgula,
-                "e" or "ou" or "não" => mesmaLinha && expressão,
+                "e" or "ou" or "não" => expressão,
                 _ => false
             };
         if (!preservar) return item;
@@ -133,6 +134,19 @@ public static class Inteligência
             item.Nome == "devolve" && expressão;
         var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
         return item with { Inserção = inserção, Cursor = inserção.Length };
+    }
+
+    private static bool ÉCabeçalho(IReadOnlyList<Token> tokens)
+    {
+        if (tokens.Count < 4 || tokens[0].Tipo != TipoToken.Nome || tokens[1].Tipo != TipoToken.AbreParêntese) return false;
+        var i = 2;
+        while (i < tokens.Count && tokens[i].Tipo == TipoToken.Nome)
+        {
+            i++;
+            if (i >= tokens.Count || tokens[i].Tipo != TipoToken.Vírgula) break;
+            i++;
+        }
+        return i + 1 < tokens.Count && tokens[i].Tipo == TipoToken.FechaParêntese && tokens[i + 1].Tipo == TipoToken.AbreChave;
     }
 
     private static string SemAcentos(string texto) => string.Concat(texto.Normalize(NormalizationForm.FormD)
