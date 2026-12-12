@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using G_Ria.Corre;
+using G_ria.Xodó.Basicão;
 using Xunit;
 
 namespace G_Ria.Paranauê.Funfa;
@@ -49,7 +50,150 @@ public class CorreTestes
 
         Assert.NotEqual(0, código);
         Assert.Empty(saída);
-        Assert.Contains("rode arquivo.gria ou proseie", erros);
+        Assert.Contains("compile arquivo.gria [destino.griac], rode arquivo.gria, rode arquivo.griac ou proseie", erros);
+    }
+
+    [Theory]
+    [InlineData("ola-do-artigo.gria", false)]
+    [InlineData("mimimi-do-artigo.gria", true)]
+    [InlineData("raphael-do-artigo.gria", false)]
+    [InlineData("ola-do-manual.gria", false)]
+    [InlineData("if_while_bool.gria", false)]
+    [InlineData("test.gria", false)]
+    public async Task ArtefatoRodaEmOutroProcessoSemAFonte(string nome, bool destinoExplícito)
+    {
+        using var pasta = new PastaTemporária();
+        var arquivo = Path.Combine(pasta.Caminho, nome);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, nome), arquivo);
+        var fonte = Fonte.DeUtf8(File.ReadAllBytes(arquivo));
+        var esperado = Pasquale.Vai.DaALetra(fonte.Texto);
+        Assert.Empty(esperado.Diagnósticos);
+
+        var artefato = destinoExplícito
+            ? Path.Combine(pasta.Caminho, "outra prosa.GRIAC")
+            : Path.ChangeExtension(arquivo, ".griac");
+        var compilação = await ExecuteEmProcesso(destinoExplícito ? ["compile", arquivo, artefato] : ["compile", arquivo]);
+        Assert.Equal((0, "", ""), compilação);
+        Assert.True(File.Exists(artefato));
+
+        File.Delete(arquivo);
+        Assert.False(File.Exists(arquivo));
+        var execução = await ExecuteEmProcesso("rode", artefato);
+
+        Assert.Equal(0, execução.Código);
+        Assert.Empty(execução.Erros);
+        Assert.Equal(string.Concat(esperado.Saída.Select(linha => linha + Environment.NewLine)), execução.Saída);
+    }
+
+    [Theory]
+    [InlineData("47524941010000000000000000000100000000", "o .griac acabou antes da hora")]
+    [InlineData("475249410200", "não conheço a versão 2 do .griac")]
+    [InlineData("47524941010000000000000000000200000007000000000000000000", "pilha vazia")]
+    public async Task RodeRecusaArtefatoInválido(string bytes, string diagnóstico)
+    {
+        using var pasta = new PastaTemporária();
+        var artefato = Path.Combine(pasta.Caminho, "prosa.griac");
+        File.WriteAllBytes(artefato, Convert.FromHexString(bytes));
+
+        var (código, saída, erros) = await ExecuteEmProcesso("rode", artefato);
+
+        Assert.NotEqual(0, código);
+        Assert.Empty(saída);
+        Assert.Contains(diagnóstico, erros);
+    }
+
+    [Theory]
+    [InlineData("426CC3A128224F692229", "GR101")]
+    [InlineData("FF", "não tá em UTF-8")]
+    public async Task CompileRecusaFonteInválidaSemCriarArtefato(string bytes, string diagnóstico)
+    {
+        using var pasta = new PastaTemporária();
+        var arquivo = Path.Combine(pasta.Caminho, "prosa.gria");
+        File.WriteAllBytes(arquivo, Convert.FromHexString(bytes));
+
+        var (código, saída, erros) = await ExecuteEmProcesso("compile", arquivo);
+
+        Assert.NotEqual(0, código);
+        Assert.Empty(saída);
+        Assert.Contains(diagnóstico, erros);
+        Assert.False(File.Exists(Path.ChangeExtension(arquivo, ".griac")));
+    }
+
+    [Fact]
+    public void CompileRecusaDestinoSemExtensãoGriac()
+    {
+        var arquivo = Path.Combine(AppContext.BaseDirectory, "ola-do-artigo.gria");
+        using var pasta = new PastaTemporária();
+        var destino = Path.Combine(pasta.Caminho, "prosa.txt");
+
+        var (código, saída, erros) = Execute(["compile", arquivo, destino]);
+
+        Assert.NotEqual(0, código);
+        Assert.Empty(saída);
+        Assert.Contains("precisa terminar com ‘.griac’", erros);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(pasta.Caminho));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CompileRecusaSobrescreverAEntrada(bool destinoExplícito)
+    {
+        using var pasta = new PastaTemporária();
+        var arquivo = Path.Combine(pasta.Caminho, "prosa.griac");
+        const string fonte = "Blá(\"ô\");";
+        File.WriteAllText(arquivo, fonte);
+        var destino = Path.Combine(pasta.Caminho, ".", "prosa.griac");
+
+        var (código, saída, erros) = Execute(destinoExplícito ? ["compile", arquivo, destino] : ["compile", arquivo]);
+
+        Assert.NotEqual(0, código);
+        Assert.Empty(saída);
+        Assert.Contains("não vou sobrescrever o arquivo de entrada", erros);
+        Assert.Equal(fonte, File.ReadAllText(arquivo));
+    }
+
+    [Fact]
+    public void CompileSubstituiArtefatoQueJáExiste()
+    {
+        var arquivo = Path.Combine(AppContext.BaseDirectory, "ola-do-artigo.gria");
+        using var pasta = new PastaTemporária();
+        var artefato = Path.Combine(pasta.Caminho, "prosa.griac");
+        File.WriteAllBytes(artefato, new byte[1024]);
+
+        Assert.Equal((0, "", ""), Execute(["compile", arquivo, artefato]));
+        Assert.Equal((0, "Olá, mundo!" + Environment.NewLine, ""), Execute(["rode", artefato]));
+        Assert.Equal(artefato, Assert.Single(Directory.EnumerateFileSystemEntries(pasta.Caminho)));
+    }
+
+    [Fact]
+    public void CompileRemoveTemporárioQuandoNãoConseguePublicarArtefato()
+    {
+        var arquivo = Path.Combine(AppContext.BaseDirectory, "ola-do-artigo.gria");
+        using var pasta = new PastaTemporária();
+        var destino = Directory.CreateDirectory(Path.Combine(pasta.Caminho, "prosa.griac")).FullName;
+
+        var (código, saída, erros) = Execute(["compile", arquivo, destino]);
+
+        Assert.NotEqual(0, código);
+        Assert.Empty(saída);
+        Assert.Contains("não consegui gravar", erros);
+        Assert.Equal(destino, Assert.Single(Directory.EnumerateFileSystemEntries(pasta.Caminho)));
+        Assert.True(Directory.Exists(destino));
+    }
+
+    [Fact]
+    public async Task CompileAvisaQuandoNãoConsegueGravarOArtefato()
+    {
+        var arquivo = Path.Combine(AppContext.BaseDirectory, "ola-do-artigo.gria");
+        using var pasta = new PastaTemporária();
+        var artefato = Path.Combine(pasta.Caminho, "pasta-inexistente", "prosa.griac");
+
+        var (código, saída, erros) = await ExecuteEmProcesso("compile", arquivo, artefato);
+
+        Assert.NotEqual(0, código);
+        Assert.Empty(saída);
+        Assert.Contains($"não consegui gravar ‘{artefato}’", erros);
     }
 
     [Fact]
@@ -240,6 +384,34 @@ public class CorreTestes
         Assert.NotEqual(0, processo.ExitCode);
         Assert.Equal("Olár, mundiça! 🪗" + Environment.NewLine, await saída);
         Assert.Contains("‘coração’ ainda não foi definida.", await erros);
+    }
+
+    private static async Task<(int Código, string Saída, string Erros)> ExecuteEmProcesso(params string[] args)
+    {
+        var executável = OperatingSystem.IsWindows() ? "G-Ria.Corre.exe" : "G-Ria.Corre";
+        var início = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, executável))
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8
+        };
+        foreach (var arg in args)
+            início.ArgumentList.Add(arg);
+
+        using var processo = Process.Start(início)!;
+        var saída = processo.StandardOutput.ReadToEndAsync();
+        var erros = processo.StandardError.ReadToEndAsync();
+        await processo.WaitForExitAsync();
+        return (processo.ExitCode, await saída, await erros);
+    }
+
+    private sealed class PastaTemporária : IDisposable
+    {
+        public string Caminho { get; } = Directory.CreateTempSubdirectory("corre-").FullName;
+
+        public void Dispose() => Directory.Delete(Caminho, recursive: true);
     }
 
     private static (int Código, string Saída, string Erros) Execute(string[] args, string texto = "")
