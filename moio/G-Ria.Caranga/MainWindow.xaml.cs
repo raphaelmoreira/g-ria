@@ -118,6 +118,7 @@ namespace G_Ria.Caranga
             var conteúdo = Utf8.GetBytes(texto);
             var provisório = Path.Combine(Path.GetDirectoryName(caminho)!, $".{Guid.NewGuid():N}.tmp");
             var criado = false;
+            var substituindo = false;
             try
             {
                 using (var arquivo = new FileStream(provisório, FileMode.CreateNew, FileAccess.Write))
@@ -125,7 +126,8 @@ namespace G_Ria.Caranga
                     criado = true;
                     arquivo.Write(conteúdo);
                 }
-                if (File.Exists(caminho))
+                substituindo = File.Exists(caminho);
+                if (substituindo)
                     File.Replace(provisório, caminho, null);
                 else
                     File.Move(provisório, caminho);
@@ -133,7 +135,7 @@ namespace G_Ria.Caranga
             }
             finally
             {
-                if (criado)
+                if (criado && (!substituindo || File.Exists(caminho)))
                 {
                     try
                     {
