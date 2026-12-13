@@ -1,20 +1,23 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace G_Ria.Caranga.Web.Playground;
 
+internal sealed record TextoDeAjuda(string Texto, TrechoEmNegrito[] Negritos);
+
 // O compilador C# extrai os comentários do núcleo; o build incorpora esse XML na aplicação.
 // Não há catálogo paralelo nem consulta HTTP que possa ficar desatualizada no Pages.
 internal static class Documentação
 {
-    public static (Sugestão[] Itens, string DescriçãoDeFunção) Carregar()
+    public static (Sugestão[] Itens, TextoDeAjuda DescriçãoDeFunção) Carregar()
     {
         using var xml = typeof(Documentação).Assembly.GetManifestResourceStream("G-Ria.Xodó.xml")
             ?? throw new InvalidOperationException("Documentação do núcleo não incorporada pelo build.");
-        return Ler(XDocument.Load(xml));
+        return Ler(XDocument.Load(xml, LoadOptions.PreserveWhitespace));
     }
 
-    internal static (Sugestão[] Itens, string DescriçãoDeFunção) Ler(XDocument xml)
+    internal static (Sugestão[] Itens, TextoDeAjuda DescriçãoDeFunção) Ler(XDocument xml)
     {
         var membros = xml.Descendants("member").ToDictionary(m => (string)m.Attribute("name")!);
         // O compilador replica os comentários de records no construtor primário.
@@ -27,13 +30,12 @@ internal static class Documentação
             {
                 var item = m.Element("completion")!;
                 var molde = item.Element("insercao")!.Value;
-                var descrição = string.Join("\n\n", new[] { "summary", "remarks" }
-                    .Select(tag => Texto(Conteúdo(m, tag, []))).Where(t => t.Length > 0));
+                var descrição = Formatar(Conteúdo(m, "summary", []), Conteúdo(m, "remarks", []));
                 return new Sugestão((string)item.Attribute("nome")!, (string)item.Attribute("categoria")!,
-                    item.Element("assinatura")!.Value, descrição,
-                    Conteúdo(m, "example", [])?.Value.Trim() ?? "", molde.Replace("|", ""), molde.IndexOf('|'));
+                    item.Element("assinatura")!.Value, descrição.Texto,
+                    Conteúdo(m, "example", [])?.Value.Trim() ?? "", molde.Replace("|", ""), molde.IndexOf('|'), descrição.Negritos);
             }).ToArray();
-        return (itens, Texto(verbetes.Elements("completion").Elements("descricaoChamada").Single()));
+        return (itens, Formatar(verbetes.Elements("completion").Elements("descricaoChamada").Single()));
 
         XElement? Conteúdo(XElement membro, string tag, HashSet<string> visitados)
         {
@@ -44,23 +46,59 @@ internal static class Documentação
         }
     }
 
-    private static string Texto(XElement? elemento)
+    private static TextoDeAjuda Formatar(params XElement?[] elementos)
     {
-        if (elemento is null) return "";
-        // Parágrafos são preservados; indentação XML e quebras de linha do C# não aparecem na tela.
-        return string.Join("\n\n", Nós(elemento).Split('\u001e', StringSplitOptions.RemoveEmptyEntries)
-            .Select(p => Regex.Replace(p, @"\s+", " ").Trim()).Where(p => p.Length > 0));
-
-        static string Nós(XElement pai) => string.Concat(pai.Nodes().Select(nó => nó switch
+        var texto = new StringBuilder();
+        var negritos = new List<TrechoEmNegrito>();
+        var separador = "";
+        foreach (var elemento in elementos.OfType<XElement>())
         {
-            XText texto => texto.Value,
-            XElement filho when filho.Name.LocalName == "para" => "\u001e" + Nós(filho) + "\u001e",
-            XElement filho when filho.Name.LocalName is "see" or "seealso" =>
-                filho.Value.Length > 0 ? filho.Value : (string?)filho.Attribute("langword") ??
-                    ((string?)filho.Attribute("cref"))?.Split('.').Last() ?? "",
-            XElement filho when filho.Name.LocalName is "paramref" or "typeparamref" => (string?)filho.Attribute("name") ?? "",
-            XElement filho => Nós(filho),
-            _ => ""
-        }));
+            separador = "\n\n";
+            LerNós(elemento, false);
+        }
+        return new(texto.ToString(), negritos.ToArray());
+
+        void LerNós(XElement pai, bool negrito)
+        {
+            foreach (var nó in pai.Nodes())
+            {
+                switch (nó)
+                {
+                    case XText literal:
+                        Acrescentar(literal.Value, negrito);
+                        break;
+                    case XElement filho when filho.Name.LocalName == "para":
+                        separador = "\n\n";
+                        LerNós(filho, negrito);
+                        separador = "\n\n";
+                        break;
+                    case XElement filho when filho.Name.LocalName is "paramref" or "typeparamref":
+                        Acrescentar((string?)filho.Attribute("name") ?? "", negrito);
+                        break;
+                    case XElement filho when filho.Name.LocalName is "see" or "seealso" && filho.Value.Length == 0:
+                        Acrescentar((string?)filho.Attribute("langword") ??
+                            ((string?)filho.Attribute("cref"))?.Split('.').Last() ?? "", negrito);
+                        break;
+                    case XElement filho:
+                        LerNós(filho, negrito || filho.Name == "b");
+                        break;
+                }
+            }
+        }
+
+        void Acrescentar(string trecho, bool negrito)
+        {
+            var normalizado = Regex.Replace(trecho, @"\s+", " ");
+            var conteúdo = normalizado.Trim(' ');
+            if (normalizado.StartsWith(' ') && separador.Length == 0) separador = " ";
+            if (conteúdo.Length > 0)
+            {
+                if (texto.Length > 0) texto.Append(separador);
+                if (negrito) negritos.Add(new(texto.Length, conteúdo.Length));
+                texto.Append(conteúdo);
+                separador = "";
+            }
+            if (normalizado.EndsWith(' ') && separador.Length == 0) separador = " ";
+        }
     }
 }

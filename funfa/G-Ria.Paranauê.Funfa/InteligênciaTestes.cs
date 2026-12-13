@@ -19,6 +19,8 @@ public class InteligênciaTestes
         Assert.Equal("Função nativa", blá.Categoria);
         Assert.Contains("Não devolve valor.", blá.Descrição);
         Assert.Contains("quebra de linha", blá.Descrição);
+        Assert.Equal(new[] { "Mimimi", "Blá" },
+            blá.Negritos.Select(n => blá.Descrição.Substring(n.Início, n.Comprimento)));
     }
 
     [Fact]
@@ -36,7 +38,23 @@ public class InteligênciaTestes
         var sugestão = Assert.Single(itens, s => s.Nome == "Blá");
         Assert.Equal("Categoria atualizada no núcleo", sugestão.Categoria);
         Assert.Equal("Resumo atualizado com <texto> e null.\n\nMais detalhes para texto.", sugestão.Descrição);
-        Assert.Equal("Descrição da chamada atualizada no núcleo.", descriçãoDeFunção);
+        Assert.Equal("Descrição da chamada atualizada no núcleo.", descriçãoDeFunção.Texto);
+    }
+
+    [Fact]
+    public void LeNegritoDoXmlSemInterpretarTextoLiteralOuOutrasTagsComoMarcacao()
+    {
+        using var recurso = typeof(Documentação).Assembly.GetManifestResourceStream("G-Ria.Xodó.xml")!;
+        var xml = XDocument.Load(recurso);
+        var membro = xml.Descendants("member").Single(m => (string?)m.Attribute("name") == "T:G_ria.Xodó.Basicão.Blá");
+        membro.Element("summary")!.ReplaceNodes(XElement.Parse(
+            "<para>☕  &lt;b&gt;literal&lt;/b&gt; <c><b class='qualquer'> Blá</b>;</c> <i>outro</i>.</para>",
+            LoadOptions.PreserveWhitespace));
+        membro.Element("remarks")!.ReplaceNodes(XElement.Parse("<para>Depois, <b>Mimimi</b>.</para>"));
+        var sugestão = Assert.Single(Documentação.Ler(xml).Itens, s => s.Nome == "Blá");
+        Assert.Equal("☕ <b>literal</b> Blá; outro.\n\nDepois, Mimimi.", sugestão.Descrição);
+        Assert.Equal(new[] { "Blá", "Mimimi" },
+            sugestão.Negritos.Select(n => sugestão.Descrição.Substring(n.Início, n.Comprimento)));
     }
 
     private static Consulta NoCursor(string código)
@@ -108,6 +126,8 @@ public class InteligênciaTestes
         Assert.Equal("somar(a, b)", soma.Assinatura);
         Assert.Contains("declarada neste rabisco", soma.Descrição);
         Assert.Contains("um argumento por parâmetro", soma.Descrição);
+        var negrito = Assert.Single(soma.Negritos);
+        Assert.Equal("função", soma.Descrição.Substring(negrito.Início, negrito.Comprimento));
         Assert.Equal("somar()", soma.Inserção);
         Assert.Equal(6, soma.Cursor);
         Assert.DoesNotContain(Inteligência.Consultar("// função falsa(a) { }\n\"função outra(b)\";", 0).Sugestões,

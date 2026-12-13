@@ -4,8 +4,9 @@ using G_ria.Xodó.Basicão;
 
 namespace G_Ria.Caranga.Web.Playground;
 
+public sealed record TrechoEmNegrito(int Início, int Comprimento);
 public sealed record Sugestão(string Nome, string Categoria, string Assinatura, string Descrição,
-    string Exemplo, string Inserção, int Cursor);
+    string Exemplo, string Inserção, int Cursor, TrechoEmNegrito[] Negritos);
 public sealed record AjudaDeChamada(string Nome, string[] Parâmetros, int Ativo);
 public sealed record Consulta(int Início, int Fim, string Prefixo, IReadOnlyList<Sugestão> Sugestões,
     AjudaDeChamada? Chamada);
@@ -13,13 +14,13 @@ public sealed record Consulta(int Início, int Fim, string Prefixo, IReadOnlyLis
 // Usa o mesmo léxico do motor; não executa código e tolera um programa ainda incompleto.
 public static class Inteligência
 {
-    private static Sugestão Item(string nome, string categoria, string assinatura, string descrição, string exemplo, string molde)
+    private static Sugestão Item(string nome, string categoria, string assinatura, TextoDeAjuda descrição, string exemplo, string molde)
     {
         var cursor = molde.IndexOf('|');
-        return new(nome, categoria, assinatura, descrição, exemplo, molde.Replace("|", ""), cursor);
+        return new(nome, categoria, assinatura, descrição.Texto, exemplo, molde.Replace("|", ""), cursor, descrição.Negritos);
     }
 
-    private static readonly (Sugestão[] Itens, string DescriçãoDeFunção) Catálogo = Documentação.Carregar();
+    private static readonly (Sugestão[] Itens, TextoDeAjuda DescriçãoDeFunção) Catálogo = Documentação.Carregar();
 
     public static Consulta Consultar(string fonte, int posição)
     {
