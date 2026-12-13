@@ -109,6 +109,7 @@ public class InteligênciaTestes
     [InlineData("deuR| (erro) { }", "deuRuim")]
     [InlineData("deuR| { }", "deuRuim")]
     [InlineData("celo| \"ops\";", "celoko")]
+    [InlineData("celo| ;", "celoko")]
     [InlineData("funca| somar(a, b) { }", "função")]
     [InlineData("devo| 42;", "devolve")]
     [InlineData("pa|;", "pare")]
@@ -138,6 +139,18 @@ public class InteligênciaTestes
         fonte = fonte[..consulta.Início] + item.Inserção + fonte[consulta.Fim..];
         Assert.Empty(Motor.Rode(fonte, Caminho.Interpretador).Diagnósticos);
         Assert.Empty(Motor.Rode(fonte, Caminho.Bytecode).Diagnósticos);
+    }
+
+    [Fact]
+    public void CelokoAntesDePontoEVirgulaNaoDuplicaPontoEVirgula()
+    {
+        var consulta = NoCursor("celo|;");
+        var item = Assert.Single(consulta.Sugestões);
+        Assert.Equal("celoko ", item.Inserção);
+        Assert.Equal(7, item.Cursor);
+        var programa = "celo;"[..consulta.Início] + item.Inserção + "\"ops\"" + "celo;"[consulta.Fim..];
+        Assert.Equal("celoko \"ops\";", programa);
+        Assert.Equal("GR309", Assert.Single(Motor.Rode(programa, Caminho.Interpretador).Diagnósticos).Código);
     }
 
     [Fact]

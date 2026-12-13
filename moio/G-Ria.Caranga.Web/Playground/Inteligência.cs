@@ -131,7 +131,7 @@ public static class Inteligência
                 "Mimimi" or "Pingado" or "Bão" => atribuição,
                 "função" => ÉCabeçalho(próximos),
                 "devolve" => expressão || próximo == TipoToken.PontoEVírgula,
-                "celoko" => expressão,
+                "celoko" => expressão || próximo == TipoToken.PontoEVírgula,
                 "pare" => próximo == TipoToken.PontoEVírgula,
                 "e" or "ou" or "não" => expressão,
                 _ => false
