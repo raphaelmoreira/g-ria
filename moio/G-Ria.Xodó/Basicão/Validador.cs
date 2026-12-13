@@ -7,6 +7,12 @@ internal readonly record struct Endereço(int Posição, bool Global);
 internal abstract record InstruçãoResolvida(Trecho Trecho);
 internal sealed record Guarda(Endereço Destino, TipoAssim Tipo, ExpressãoResolvida Valor, Trecho Trecho)
     : InstruçãoResolvida(Trecho);
+/// <summary>Escreve um Mimimi na Matraca. Não devolve valor.</summary>
+/// <remarks>Recebe um único texto e acrescenta uma quebra de linha na saída.</remarks>
+/// <completion nome="Blá" categoria="Função nativa" ordem="0">
+/// <assinatura>Blá(texto)</assinatura><insercao>Blá("|")</insercao>
+/// </completion>
+/// <example><code>Blá("Ô, mundo!");</code></example>
 internal sealed record Escreve(ExpressãoResolvida Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record Decide(ExpressãoResolvida Condição, IReadOnlyList<InstruçãoResolvida> Então,
     IReadOnlyList<InstruçãoResolvida> Senão, Trecho Trecho) : InstruçãoResolvida(Trecho);

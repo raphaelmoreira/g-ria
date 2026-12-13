@@ -19,28 +19,7 @@ public static class Inteligência
         return new(nome, categoria, assinatura, descrição, exemplo, molde.Replace("|", ""), cursor);
     }
 
-    private static readonly Sugestão[] Catálogo =
-    [
-        Item("Blá", "Função nativa", "Blá(texto)", "Escreve um Mimimi na Matraca. Não devolve valor.", "Blá(\"Ô, mundo!\");", "Blá(\"|\")"),
-        Item("Mimimi", "Tipo", "Mimimi nome = texto;", "Declara texto. Junte dois textos com +.", "Mimimi nome = \"Zé\";", "Mimimi |"),
-        Item("Pingado", "Tipo", "Pingado nome = inteiro;", "Declara um inteiro de 64 bits.", "Pingado visitas = 5;", "Pingado |"),
-        Item("Bão", "Tipo", "Bão nome = condição;", "Declara verdadeiro ou falso.", "Bão temCafé = verdadeiro;", "Bão |"),
-        Item("sepá", "Decisão", "sepá (condição) { ... }", "Executa o bloco quando a condição é verdadeira.", "sepá (idade >= 18) { Blá(\"Pode entrar!\"); }", "sepá (|) {\n    \n}"),
-        Item("dalinha", "Decisão", "dalinha { ... }", "É o outro caminho de um sepá, quando a condição é falsa.", "sepá (temCafé) { Blá(\"Bora!\"); } dalinha { Blá(\"Espera...\"); }", "dalinha {\n    |\n}"),
-        Item("enquanto", "Laço", "enquanto (condição) { ... }", "Repete enquanto a condição for verdadeira.", "enquanto (n < 5) { n = n + 1; }", "enquanto (|) {\n    \n}"),
-        Item("percorre", "Laço", "percorre (início; condição; passo) { ... }", "Repete com início, condição e passo. O contador fica no laço.", "percorre (i = 0; i < 5; i = i + 1) { Blá(\"Oi!\"); }", "percorre (i = 0; i < |; i = i + 1) {\n    \n}"),
-        Item("pare", "Controle", "pare;", "Sai do laço mais próximo.", "enquanto (verdadeiro) { pare; }", "pare;|"),
-        Item("função", "Declaração", "função nome(parâmetros) { ... }", "Declara uma função fora dos blocos; pode chamar antes de declarar.", "função dobro(n) { devolve n * 2; }", "função |() {\n    \n}"),
-        Item("devolve", "Controle", "devolve valor;", "Sai da função. Sem valor, só encerra a chamada.", "devolve n * 2;", "devolve |;"),
-        Item("caiDentro", "Exceção", "caiDentro { ... } deuRuim (erro) { ... }", "Tenta rodar o bloco; se der erro, cai no deuRuim.", "caiDentro { celoko \"Faltou café!\"; } deuRuim (erro) { Blá(erro); }", "caiDentro {\n    |\n} deuRuim (erro) {\n    \n}"),
-        Item("deuRuim", "Exceção", "deuRuim (erro) { ... }", "Captura um celoko ou erro de execução vindo do caiDentro.", "caiDentro { celoko \"Acabou o bolo!\"; } deuRuim (erro) { Blá(erro); }", "deuRuim (erro) {\n    |\n}"),
-        Item("celoko", "Exceção", "celoko mensagem;", "Lança uma exceção de texto (Mimimi), capturada por deuRuim.", "celoko \"Faltou café!\";", "celoko \"|\";"),
-        Item("verdadeiro", "Valor", "verdadeiro", "Valor Bão afirmativo.", "Bão pronto = verdadeiro;", "verdadeiro|"),
-        Item("falso", "Valor", "falso", "Valor Bão negativo.", "Bão pronto = falso;", "falso|"),
-        Item("e", "Operador", "condição e condição", "As duas condições precisam ser verdadeiras.", "temCafé e temBolo", "e |"),
-        Item("ou", "Operador", "condição ou condição", "Basta uma condição verdadeira.", "temCafé ou temChá", "ou |"),
-        Item("não", "Operador", "não condição", "Inverte uma condição Bão.", "não temCafé", "não |")
-    ];
+    private static readonly Sugestão[] Catálogo = Documentação.Carregar();
 
     public static Consulta Consultar(string fonte, int posição)
     {
