@@ -183,6 +183,7 @@ public static class Griac
                     OpCódigo.Chame or OpCódigo.ChameEDescarte => operando >= 0 && operando < funções.Count,
                     OpCódigo.Devolva or OpCódigo.Volte => emFunção && operando == 0,
                     OpCódigo.Pule or OpCódigo.PuleSeFalso or OpCódigo.CurtoSeFalso or OpCódigo.CurtoSeVerdadeiro
+                        or OpCódigo.ArmeTratador
                         => operando >= inícioDoTrecho && operando < fimDoTrecho,
                     _ => operando == 0
                 };

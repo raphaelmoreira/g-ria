@@ -30,6 +30,10 @@ public sealed record Função(Token Nome, IReadOnlyList<Token> Parâmetros, Bloc
 
 public sealed record Devolve(Expressão? Valor, Trecho Trecho) : Instrução(Trecho);
 
+public sealed record CaiDentro(Bloco Corpo, Token? Erro, Bloco DeuRuim, Trecho Trecho) : Instrução(Trecho);
+
+public sealed record Celoko(Expressão Mensagem, Trecho Trecho) : Instrução(Trecho);
+
 public abstract record Expressão(Trecho Trecho) : Nó(Trecho);
 
 public sealed record LiteralTexto(string Valor, Trecho Trecho) : Expressão(Trecho);

@@ -41,7 +41,10 @@ public enum TipoToken
     AbreChave,
     FechaChave,
     Função,
-    Devolve
+    Devolve,
+    CaiDentro,
+    DeuRuim,
+    Celoko
 }
 
 public sealed record Token(TipoToken Tipo, string Grafia, Trecho Trecho, string? Valor = null);
@@ -113,6 +116,9 @@ public static class Lexador
                         "pare" => TipoToken.Pare,
                         "função" => TipoToken.Função,
                         "devolve" => TipoToken.Devolve,
+                        "caiDentro" => TipoToken.CaiDentro,
+                        "deuRuim" => TipoToken.DeuRuim,
+                        "celoko" => TipoToken.Celoko,
                         "e" => TipoToken.E,
                         "ou" => TipoToken.Ou,
                         "não" => TipoToken.Não,

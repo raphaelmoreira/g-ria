@@ -15,6 +15,9 @@ internal sealed record Repete(Guarda? Início, ExpressãoResolvida Condição, G
 internal sealed record Interrompe(Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record Retorna(ExpressãoResolvida? Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record Chama(ExpressãoResolvida Chamada, Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record Tenta(IReadOnlyList<InstruçãoResolvida> Corpo, Endereço? Erro,
+    IReadOnlyList<InstruçãoResolvida> Tratamento, Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record Lança(ExpressãoResolvida Mensagem, Trecho Trecho) : InstruçãoResolvida(Trecho);
 
 internal sealed record ExpressãoResolvida(IReadOnlyList<Operação> Operações, Trecho Trecho);
 internal abstract record Operação(Trecho Trecho);
@@ -126,6 +129,12 @@ internal sealed class Validador(Validador? anterior = null)
                         resolvidas.Add(new Retorna(devolve.Valor is null ? null : ResolverExpressão(devolve.Valor),
                             devolve.Trecho));
                     break;
+                case CaiDentro caiDentro:
+                    resolvidas.Add(ResolverCaiDentro(caiDentro));
+                    break;
+                case Celoko celoko:
+                    resolvidas.Add(new Lança(ResolverExpressão(celoko.Mensagem), celoko.Trecho));
+                    break;
             }
         }
         return resolvidas;
@@ -145,6 +154,22 @@ internal sealed class Validador(Validador? anterior = null)
         var corpo = ResolverBloco(bloco);
         _laços--;
         return corpo;
+    }
+
+    private Tenta ResolverCaiDentro(CaiDentro caiDentro)
+    {
+        var corpo = ResolverBloco(caiDentro.Corpo);
+        _escopos.Add(new(StringComparer.Ordinal));
+        Endereço? erro = null;
+        if (caiDentro.Erro is { } nome)
+        {
+            var endereço = _emFunção ? new Endereço(_quantidadeDeLocais++, false) : new(_quantidadeDeVariáveis++, true);
+            _escopos[^1][nome.Valor!] = new(endereço, TipoAssim.Mimimi);
+            erro = endereço;
+        }
+        var tratamento = ResolverInstruções(caiDentro.DeuRuim.Instruções);
+        _escopos.RemoveAt(_escopos.Count - 1);
+        return new(corpo, erro, tratamento, caiDentro.Trecho);
     }
 
     private Repete ResolverPercorre(Percorre percorre)

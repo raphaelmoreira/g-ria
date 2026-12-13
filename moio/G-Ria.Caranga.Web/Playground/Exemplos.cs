@@ -39,6 +39,19 @@ public static class Exemplos
                 Blá("Fatorial de 5 deu 120. Certinho, sô!");
             }
             """),
+        new("Se der ruim, celoko!", "Tratamento de exceções", "excecao.gria", """
+            função passarCafé(temPó) {
+                sepá (não temPó) {
+                    celoko "Acabou o pó de café, sô!";
+                }
+                devolve "Café passado na hora!";
+            }
+            caiDentro {
+                Blá(passarCafé(falso));
+            } deuRuim (erro) {
+                Blá("Deu ruim: " + erro);
+            }
+            """),
         new("Um tropeço de propósito", "Encontre e corrija o erro", "tropeco.gria", """
             // Rode e clique no diagnóstico pra achar o tropeço.
             Mimimi nome = "Zé";

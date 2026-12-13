@@ -1,8 +1,8 @@
 # Paranauê: do rabisco ao `.griac`
 
 O Paranauê compila texto, expressões, variáveis, `sepá`/`dalinha`, `enquanto`,
-`percorre`, `pare`, a saída `Blá` e as funções do usuário
-(`função` e `devolve`). Ele pega o programa já resolvido pelo Xodó: se houver
+`percorre`, `pare`, a saída `Blá`, as funções do usuário (`função` e `devolve`)
+e o tratamento de exceções (`caiDentro`, `deuRuim` e `celoko`). Ele pega o programa já resolvido pelo Xodó: se houver
 diagnóstico de fonte, não entrega artefato.
 
 A biblioteca oferece `Compilador.Compile(fonte)`; só com um `Artefato` no
@@ -76,6 +76,9 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 25–29 | `CarregueLocal`, `GuardeLocal`, `GuardeMimimiLocal`, `GuardePingadoLocal`, `GuardeBãoLocal` | Como as ordens 2–6, mas no quadro da chamada atual. |
 | 30–31 | `Chame`, `ChameEDescarte` | O operando indexa a tabela de funções. Retiram os argumentos da pilha, preenchem os parâmetros e entram num quadro novo. A segunda ordem não empilha o retorno. |
 | 32–33 | `Devolva`, `Volte` | Encerram o quadro e retomam o chamador. `Devolva` consome o valor de retorno; `Volte` sai sem valor. |
+| 34–35 | `ArmeTratador`, `DesarmeTratador` | Armam um tratador de exceções apontando pro índice do operando e o removem ao sair normalmente do bloco `caiDentro`. |
+| 36 | `Celoko` | Consome um Mimimi e lança exceção (`GR309`), capturável por `deuRuim`. |
+| 37 | `Descarte` | Consome e descarta o valor do topo da pilha. |
 
 Ordens sem índice, slot ou destino usam operando zero. Não há conversão
 implícita de tipos. A pilha começa vazia e cada expressão compilada deixa

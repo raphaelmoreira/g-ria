@@ -23,7 +23,8 @@ public static class Compilador
         private readonly Dictionary<string, int> _índicesDosNomes = new(StringComparer.Ordinal);
         private readonly List<object> _constantes = [];
         private readonly Dictionary<object, int> _índices = [];
-        private readonly Stack<List<int>> _saídasDosLaços = new();
+        private readonly Stack<(List<int> Saídas, int Tratadores)> _saídasDosLaços = new();
+        private int _tratadores;
 
         public Bytecode Emitir(ProgramaResolvido programa)
         {
@@ -62,7 +63,10 @@ public static class Compilador
                         EmitirLaço(repete);
                         break;
                     case Interrompe:
-                        _saídasDosLaços.Peek().Add(Emitir(OpCódigo.Pule));
+                        var (saídas, baseDeTratadores) = _saídasDosLaços.Peek();
+                        for (var i = baseDeTratadores; i < _tratadores; i++)
+                            Emitir(OpCódigo.DesarmeTratador);
+                        saídas.Add(Emitir(OpCódigo.Pule));
                         break;
                     case Chama chama:
                         EmitirExpressão(chama.Chamada);
@@ -73,6 +77,13 @@ public static class Compilador
                         break;
                     case Retorna:
                         Emitir(OpCódigo.Volte);
+                        break;
+                    case Tenta tenta:
+                        EmitirTentativa(tenta);
+                        break;
+                    case Lança lança:
+                        EmitirExpressão(lança.Mensagem);
+                        Emitir(OpCódigo.Celoko, trecho: lança.Trecho);
                         break;
                     default:
                         throw new InvalidOperationException($"Instrução resolvida inesperada: {instrução.GetType().Name}.");
@@ -123,14 +134,31 @@ public static class Compilador
             var teste = _código.Count;
             EmitirExpressão(repete.Condição);
             var seFalso = Emitir(OpCódigo.PuleSeFalso, trecho: repete.Condição.Trecho);
-            _saídasDosLaços.Push([]);
+            _saídasDosLaços.Push(([], _tratadores));
             Emitir(repete.Corpo);
             if (repete.Passo is { } passo)
                 EmitirGuarda(passo);
             Emitir(OpCódigo.Pule, teste);
             FixarDestino(seFalso);
-            foreach (var saída in _saídasDosLaços.Pop())
+            foreach (var saída in _saídasDosLaços.Pop().Saídas)
                 FixarDestino(saída);
+        }
+
+        private void EmitirTentativa(Tenta tenta)
+        {
+            var tratador = Emitir(OpCódigo.ArmeTratador, trecho: tenta.Trecho);
+            _tratadores++;
+            Emitir(tenta.Corpo);
+            _tratadores--;
+            Emitir(OpCódigo.DesarmeTratador);
+            var fim = Emitir(OpCódigo.Pule);
+            FixarDestino(tratador);
+            if (tenta.Erro is { } erro)
+                Emitir(erro.Global ? OpCódigo.GuardeMimimi : OpCódigo.GuardeMimimiLocal, erro.Posição);
+            else
+                Emitir(OpCódigo.Descarte);
+            Emitir(tenta.Tratamento);
+            FixarDestino(fim);
         }
 
         private void EmitirExpressão(ExpressãoResolvida expressão)
