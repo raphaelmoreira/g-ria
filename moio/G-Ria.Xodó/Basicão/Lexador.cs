@@ -9,7 +9,7 @@ public enum TipoToken
     Fim,
     Nome,
     /// <inheritdoc cref="Vareiável.Mimimi" />
-    /// <remarks>Declara texto. Junte dois textos com +. A prosa literal vai entre aspas duplas, numa linha só, que a Mãe-mória num é livro de ata.</remarks>
+    /// <remarks>Declara texto. Junte dois textos com +. É a famigerada concatenação: faca na mantêga, né não? Se for texto literal, bota entre aspas duplas, numa linha só. O resto da tagarelice fica pra próxima edição.</remarks>
     /// <completion nome="Mimimi" categoria="Tipo" ordem="1">
     /// <assinatura>Mimimi nome = texto;</assinatura><insercao>Mimimi |</insercao>
     /// </completion>
@@ -22,75 +22,75 @@ public enum TipoToken
     AbreParêntese,
     FechaParêntese,
     Vírgula,
-    /// <summary>O contador oficial da venda: guarda inteiros de 64 bits com sinal. Aceita até fiado negativo, mas quebrado de número num entra na caderneta.</summary>
+    /// <summary>O malabarista numérico da G-RIA: guarda inteiro de 64 bits com sinal. Saldo negativo pode, chapa; fração não cabe nem dobrada.</summary>
     /// <completion nome="Pingado" categoria="Tipo" ordem="2">
     /// <assinatura>Pingado nome = inteiro;</assinatura><insercao>Pingado |</insercao>
     /// </completion>
     /// <example><code>Pingado visitas = 5;</code></example>
     Pingado,
-    /// <summary>O veredito da porteira: declara um valor que só pode ser verdadeiro ou falso. Esse negócio de «mais ou menos, sô» fica pra outra arenga.</summary>
+    /// <summary>O tipo do «vai ou racha»: declara um valor que só pode ser <b>verdadeiro</b> ou <b>falso</b>. «Sim, mas veja bem» é lero-lero, não é um terceiro valor.</summary>
     /// <completion nome="Bão" categoria="Tipo" ordem="3">
     /// <assinatura>Bão nome = condição;</assinatura><insercao>Bão |</insercao>
     /// </completion>
     /// <example><code>Bão temCafé = verdadeiro;</code></example>
     Bão,
     Inteiro,
-    /// <summary>O «é bão mesmo, sô» da G-RIA: valor afirmativo do tipo Bão. Numa condição, dá licença pro bloco rodar.</summary>
+    /// <summary>«Sim, rapá, é isso mermo»: é o valor afirmativo do tipo <b>Bão</b>. Se for ele o resultado da condição do <b>sepá</b>, o bloco roda, zoião estalado e tudo.</summary>
     /// <completion nome="verdadeiro" categoria="Valor" ordem="14">
     /// <assinatura>verdadeiro</assinatura><insercao>verdadeiro|</insercao>
     /// </completion>
     /// <example><code>Bão pronto = verdadeiro;</code></example>
     Verdadeiro,
-    /// <summary>O «nem que a vaca tussa» da G-RIA: valor negativo do tipo Bão. Num sepá, manda a prosa pro dalinha, se tiver.</summary>
+    /// <summary>O valor negativo do tipo <b>Bão</b>. Se a condição do <b>sepá</b> der <b>falso</b>, aquele bloco não roda. Serve de quê, maluco? Quem roda é o <b>dalinha</b>, se houver.</summary>
     /// <completion nome="falso" categoria="Valor" ordem="15">
     /// <assinatura>falso</assinatura><insercao>falso|</insercao>
     /// </completion>
     /// <example><code>Bão pronto = falso;</code></example>
     Falso,
-    /// <summary>O fiscal da porteira. Só executa o bloco se a condição der verdadeiro; se der falso, manda pro dalinha, caso tenha um.</summary>
+    /// <summary>O «vai» do «vai ou racha»: só roda o bloco se a condição der <b>verdadeiro</b>. Deu <b>falso</b>? Pff, até parece. O <b>dalinha</b> assume, se tiver um.</summary>
     /// <completion nome="sepá" categoria="Decisão" ordem="4">
     /// <assinatura>sepá (condição) { ... }</assinatura><insercao>sepá (|) {&#10;    &#10;}</insercao>
     /// </completion>
     /// <example><code>sepá (idade &gt;= 18) { Blá("Pode entrar!"); }</code></example>
     Sepá,
-    /// <summary>O desvio pela estrada de chão: vem depois do bloco do sepá e só roda quando a condição dele dá falso.</summary>
+    /// <summary>O «racha» do «vai ou racha»: vem logo depois do bloco do <b>sepá</b> e só roda se a condição dele der <b>falso</b>. É o caminho das predas quando o asfalto acaba.</summary>
     /// <completion nome="dalinha" categoria="Decisão" ordem="5">
     /// <assinatura>dalinha { ... }</assinatura><insercao>dalinha {&#10;    |&#10;}</insercao>
     /// </completion>
     /// <example><code>sepá (temCafé) { Blá("Bora!"); } dalinha { Blá("Espera..."); }</code></example>
     Dalinha,
-    /// <summary>Que nem burro na roda do engenho: antes de cada volta, testa a condição. Roda o bloco se der verdadeiro; se der falso logo de cara, num dá nem meia volta.</summary>
+    /// <summary>O monge da montanha manda rodopiar, mas com método: testa a condição antes de cada volta e só roda o bloco se der <b>verdadeiro</b>. Deu <b>falso</b> logo de cara? Nem sai do caixote de tomate.</summary>
     /// <completion nome="enquanto" categoria="Laço" ordem="6">
     /// <assinatura>enquanto (condição) { ... }</assinatura><insercao>enquanto (|) {&#10;    &#10;}</insercao>
     /// </completion>
     /// <example><code>enquanto (n &lt; 5) { n = n + 1; }</code></example>
     Enquanto,
-    /// <summary>Uma romaria em três atos: faz a atribuição inicial uma vez, testa a condição antes de cada volta e dá o passo depois do bloco.</summary>
-    /// <remarks>Se a condição der falso, acaba a romaria. Nome novo no cabeçalho fica no laço.</remarks>
+    /// <summary>Divide a marmita em três partes desiguais: faz a atribuição inicial uma vez, testa a condição antes de cada volta e só dá o passo depois do bloco.</summary>
+    /// <remarks>Deu <b>falso</b> no teste? Acabou o rodopio. Nome novo no cabeçalho fica no laço, que o escopo num é a casa da mãe Joana.</remarks>
     /// <completion nome="percorre" categoria="Laço" ordem="7">
     /// <assinatura>percorre (início; condição; passo) { ... }</assinatura><insercao>percorre (i = 0; i &lt; |; i = i + 1) {&#10;    &#10;}</insercao>
     /// </completion>
     /// <example><code>percorre (i = 0; i &lt; 5; i = i + 1) { Blá("Oi!"); }</code></example>
     Percorre,
-    /// <summary>Puxa o freio da carroça: sai na hora do laço mais próximo. Se for um percorre, nem dá o passo dessa volta.</summary>
+    /// <summary>Puxa o freio de mão do laço mais de dentro: sai dele na hora. Num <b>percorre</b>, nem executa o passo dessa volta. É de dar tranco no espírito.</summary>
     /// <completion nome="pare" categoria="Controle" ordem="8">
     /// <assinatura>pare;</assinatura><insercao>pare;|</insercao>
     /// </completion>
     /// <example><code>enquanto (verdadeiro) { pare; }</code></example>
     Pare,
-    /// <summary>Café e bolo: só dá verdadeiro se os dois lados derem verdadeiro. Se o primeiro der falso, nem espia o segundo; já desandou o lanche.</summary>
+    /// <summary>O <b>e</b> é arroz com fejãozin: só dá <b>verdadeiro</b> se os dois lados derem <b>verdadeiro</b>. Deu <b>falso</b> à esquerda? A G-RIA nem avalia o lado direito. Tá sentindo a sinergia, véi?</summary>
     /// <completion nome="e" categoria="Operador" ordem="16">
     /// <assinatura>condição e condição</assinatura><insercao>e |</insercao>
     /// </completion>
     /// <example><code>temCafé e temBolo</code></example>
     E,
-    /// <summary>Café ou chá: basta um lado dar verdadeiro, e os dois também servem. Se o primeiro já deu verdadeiro, nem pergunta pelo segundo.</summary>
+    /// <summary>Com <b>ou</b>, serve pão de queijo, serve proteína de soja, servem os dois: um lado <b>verdadeiro</b> já resolve. Deu <b>verdadeiro</b> à esquerda? Nem avalia o que sobrou na marmita, ali do lado direito.</summary>
     /// <completion nome="ou" categoria="Operador" ordem="17">
     /// <assinatura>condição ou condição</assinatura><insercao>ou |</insercao>
     /// </completion>
     /// <example><code>temCafé ou temChá</code></example>
     Ou,
-    /// <summary>Vira a casaca dum Bão: faz de verdadeiro, falso; e de falso, verdadeiro. Num deixa um veredito em pé.</summary>
+    /// <summary>O <b>não</b> é a botinada lógica da G-RIA: pega um <b>Bão</b> e troca <b>verdadeiro</b> por <b>falso</b>, ou <b>falso</b> por <b>verdadeiro</b>. Tudo pelo avesso, pra manter a sanidade suave na nave.</summary>
     /// <completion nome="não" categoria="Operador" ordem="18">
     /// <assinatura>não condição</assinatura><insercao>não |</insercao>
     /// </completion>
@@ -107,33 +107,33 @@ public enum TipoToken
     MaiorOuIgual,
     AbreChave,
     FechaChave,
-    /// <summary>Registra uma empreitada com nome, parâmetros e bloco. Declare fora dos blocos; pode chamar antes da declaração, que a G-RIA num exige firma reconhecida.</summary>
+    /// <summary>Dá nome aos bois: declara uma função com nome, parâmetros e corpo, fora de qualquer bloco. Pode chamar antes de declarar, que nessa fita até o protocolo é relapso.</summary>
     /// <completion nome="função" categoria="Declaração" ordem="9">
     /// <assinatura>função nome(parâmetros) { ... }</assinatura><insercao>função |() {&#10;    &#10;}</insercao>
-    /// <descricaoChamada>Essa empreitada é de sua lavra, declarada neste rabisco. Na chamada, passe um argumento por parâmetro, na ordem, que a carroça num anda na frente dos bois.</descricaoChamada>
+    /// <descricaoChamada>Essa joça foi declarada neste rabisco com <b>função</b>. Passe um argumento por parâmetro, na ordem: o sábio do platô que me desculpe, mas aqui a ordem dos fatores muda o rolê.</descricaoChamada>
     /// </completion>
     /// <example><code>função dobro(n) { devolve n * 2; }</code></example>
     Função,
-    /// <summary>Dá por encerrada a empreitada e sai da função na hora. Com valor, entrega o embrulho a quem chamou; com <c>devolve;</c>, sai de mãos abanando.</summary>
+    /// <summary>Chega de lero-lero: encerra a função na hora. Com valor, manda o dito-cujo de volta pra quem chamou. Com <c><b>devolve</b>;</c>, não manda nadica de nada. É o que cabe no orçamento.</summary>
     /// <completion nome="devolve" categoria="Controle" ordem="10">
     /// <assinatura>devolve valor;</assinatura><insercao>devolve |;</insercao>
     /// </completion>
     /// <example><code>devolve n * 2;</code></example>
     Devolve,
-    /// <summary>Se achegue sem cerimônia: tenta rodar o bloco. Se pintar um celoko ou um erro de execução capturável, a prosa continua no deuRuim.</summary>
-    /// <remarks>Um cancelamento ou limite de proteção não entra nessa arenga: para a execução sem passar pelo deuRuim.</remarks>
+    /// <summary>Tenta rodar o bloco, igual quem desce o barranco de Caranga em dia de chuva. Se pintar um <b>celoko</b> ou erro de execução capturável, o <b>deuRuim</b> assume o volante.</summary>
+    /// <remarks>Cancelamento e limite de proteção param a execução sem passar pelo <b>deuRuim</b>. Nem o motor V8 faz milagre, manolo.</remarks>
     /// <completion nome="caiDentro" categoria="Exceção" ordem="11">
     /// <assinatura>caiDentro { ... } deuRuim (erro) { ... }</assinatura><insercao>caiDentro {&#10;    |&#10;} deuRuim (erro) {&#10;    &#10;}</insercao>
     /// </completion>
     /// <example><code>caiDentro { celoko "Faltou café!"; } deuRuim (erro) { Blá(erro); }</code></example>
     CaiDentro,
-    /// <summary>É o pronto-socorro do caiDentro: socorre um celoko ou erro de execução capturável. A parte entre parênteses é opcional; se der nome ao erro, recebe a mensagem como Mimimi só nesse bloco.</summary>
+    /// <summary>O martelinho de ouro do <b>caiDentro</b>: pega <b>celoko</b> e erro de execução capturável. Se quiser o recado, bota um nome entre parênteses: ele recebe a mensagem como <b>Mimimi</b> e só existe nesse bloco.</summary>
     /// <completion nome="deuRuim" categoria="Exceção" ordem="12">
     /// <assinatura>deuRuim (erro) { ... }</assinatura><insercao>deuRuim (erro) {&#10;    |&#10;}</insercao>
     /// </completion>
     /// <example><code>caiDentro { celoko "Acabou o bolo!"; } deuRuim (erro) { Blá(erro); }</code></example>
     DeuRuim,
-    /// <summary>Grita «celoko!» com uma mensagem Mimimi e lança uma exceção. Se nenhum deuRuim pegar o grito, acaba-se o expediente.</summary>
+    /// <summary>Lança uma exceção com um <b>Mimimi</b> de recado. Se nenhum <b>deuRuim</b> catar esse cavaco, a execução para. É o pote da desgraça no final do arco-iro.</summary>
     /// <completion nome="celoko" categoria="Exceção" ordem="13">
     /// <assinatura>celoko mensagem;</assinatura><insercao>celoko "|";</insercao>
     /// </completion>

@@ -29,8 +29,17 @@ window.caranga = {
             selecionado = índice;
             [...lista.children].forEach((nó, i) => nó.setAttribute('aria-selected', String(i === índice)));
             const item = consulta.sugestões[índice];
+            const descrição = elemento('p', '');
+            let início = 0;
+            for (const negrito of item.negritos) {
+                const fim = negrito.início + negrito.comprimento;
+                descrição.append(item.descrição.slice(início, negrito.início),
+                    elemento('b', '', item.descrição.slice(negrito.início, fim)));
+                início = fim;
+            }
+            descrição.append(item.descrição.slice(início));
             detalhe.replaceChildren(elemento('div', 'completion-category', item.categoria), elemento('strong', '', item.assinatura),
-                elemento('p', '', item.descrição), elemento('code', '', item.exemplo));
+                descrição, elemento('code', '', item.exemplo));
             editor.setAttribute('aria-activedescendant', lista.children[índice].id);
             lista.children[índice].scrollIntoView({ block: 'nearest' });
         }
