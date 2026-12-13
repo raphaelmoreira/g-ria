@@ -105,7 +105,7 @@ public static class Inteligência
             ? próximo == TipoToken.AbreParêntese
             : item.Nome switch
             {
-                "sepá" or "enquanto" or "percorre" => próximo == TipoToken.AbreParêntese,
+                "sepá" or "tocaOBarco" or "percorre" => próximo == TipoToken.AbreParêntese,
                 "dalinha" or "caiDentro" => próximo == TipoToken.AbreChave,
                 "deuRuim" => próximo is TipoToken.AbreParêntese or TipoToken.AbreChave,
                 "Mimimi" or "Pingado" or "Bão" => atribuição,

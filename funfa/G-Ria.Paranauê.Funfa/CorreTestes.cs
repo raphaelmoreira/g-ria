@@ -284,8 +284,8 @@ public class CorreTestes
     {
         var (código, saída, erros) = Execute(["proseie"], """
             Pingado conta = 0;
-            enquanto (conta < 30000) { conta = conta + 1; }
-            enquanto (conta < 60000) { conta = conta + 1; }
+            tocaOBarco (conta < 30000) { conta = conta + 1; }
+            tocaOBarco (conta < 60000) { conta = conta + 1; }
             sepá (conta == 60000) { Blá("chegou"); }
             """);
 

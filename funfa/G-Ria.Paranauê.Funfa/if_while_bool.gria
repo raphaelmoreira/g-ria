@@ -1,7 +1,7 @@
 // Port dos trechos inteiros, booleanos e de fluxo de cscs/scripts/if_while_bool.cscs.
 Pingado i = 0;
 Pingado soma = 0;
-enquanto (i < 13) {
+tocaOBarco (i < 13) {
     soma = soma + (i * 4 - 1);
     i = i + 1;
     sepá (i >= 4) {
@@ -12,7 +12,7 @@ enquanto (i < 13) {
     }
     // O continue do original era a última ação; chegar ao fim do bloco já repete.
 }
-sepá (i == 4 e soma == 20) { Blá("enquanto acabou"); }
+sepá (i == 4 e soma == 20) { Blá("tocaOBarco acabou"); }
 
 Bão n = falso;
 Bão y = verdadeiro;

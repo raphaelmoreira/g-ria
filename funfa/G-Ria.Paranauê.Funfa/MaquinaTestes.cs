@@ -50,7 +50,7 @@ public class MaquinaTestes
     [InlineData("""
         função ache() {
             percorre (i = 0; i < 5; i = i + 1) {
-                enquanto (verdadeiro) { sepá (i == 2) { devolve i; } pare; }
+                tocaOBarco (verdadeiro) { sepá (i == 2) { devolve i; } pare; }
             }
             devolve -1;
         }
@@ -150,7 +150,7 @@ public class MaquinaTestes
 
         ConfiraFalha(Máquina.Rode(bytecode, null, new(2)), "GR304", "Vixe, a execução bateu no limite de instruções.");
         Assert.Equal(10L, Máquina.Rode(bytecode, null, new(3)).Resultado?.Pingado);
-        ConfiraFalha(Máquina.Rode(Compile("enquanto (verdadeiro) {}"), null, new(20)),
+        ConfiraFalha(Máquina.Rode(Compile("tocaOBarco (verdadeiro) {}"), null, new(20)),
             "GR304", "Vixe, a execução bateu no limite de instruções.");
     }
 
@@ -280,7 +280,7 @@ public class MaquinaTestes
     [Fact]
     public void DeuRuimNaVmNãoCapturaLimitesDoHost()
     {
-        var laço = CompileELê("caiDentro { enquanto (verdadeiro) { } } deuRuim { Blá(\"pegou\"); }");
+        var laço = CompileELê("caiDentro { tocaOBarco (verdadeiro) { } } deuRuim { Blá(\"pegou\"); }");
         var resultadoLaço = Máquina.Rode(laço, null, new(50));
         Assert.Empty(resultadoLaço.Saída);
         Assert.Equal("GR304", Assert.Single(resultadoLaço.Diagnósticos).Código);

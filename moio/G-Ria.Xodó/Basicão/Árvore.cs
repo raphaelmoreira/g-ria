@@ -19,7 +19,7 @@ public sealed record Bloco(IReadOnlyList<Instrução> Instruções, Trecho Trech
 
 public sealed record Sepá(Expressão Condição, Bloco Então, Bloco? Dalinha, Trecho Trecho) : Instrução(Trecho);
 
-public sealed record Enquanto(Expressão Condição, Bloco Corpo, Trecho Trecho) : Instrução(Trecho);
+public sealed record TocaOBarco(Expressão Condição, Bloco Corpo, Trecho Trecho) : Instrução(Trecho);
 
 public sealed record Percorre(Atribuição Início, Expressão Condição, Atribuição Passo, Bloco Corpo, Trecho Trecho)
     : Instrução(Trecho);

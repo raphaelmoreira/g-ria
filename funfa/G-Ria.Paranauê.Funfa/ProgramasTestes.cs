@@ -20,7 +20,7 @@ public class ProgramasTestes
     }
 
     [Theory]
-    [InlineData("if_while_bool.gria", "dentro do dalinha|dentro do dalinha|dentro do dalinha|dentro do sepá: pare|enquanto acabou|booleanos conferem|cond4")]
+    [InlineData("if_while_bool.gria", "dentro do dalinha|dentro do dalinha|dentro do dalinha|dentro do sepá: pare|tocaOBarco acabou|booleanos conferem|cond4")]
     [InlineData("test.gria", "contas conferem|lulu_la1|atribuições conferem")]
     [InlineData("functions.gria", "Maior de três: deu certinho!|Fatorial de 5: deu certinho!|Catalão de 5: deu certinho!|Fibonacci de 8: deu certinho!")]
     [InlineData("functions-primos.gria", "Primos abaixo de 20: deu certinho!")]

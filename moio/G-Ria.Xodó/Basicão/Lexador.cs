@@ -59,12 +59,12 @@ public enum TipoToken
     /// </completion>
     /// <example><code>sepá (temCafé) { Blá("Bora!"); } dalinha { Blá("Espera..."); }</code></example>
     Dalinha,
-    /// <summary>O monge da montanha manda rodopiar, mas com método: testa a condição antes de cada volta e só roda o bloco se der <b>verdadeiro</b>. Deu <b>falso</b> logo de cara? Nem sai do caixote de tomate.</summary>
-    /// <completion nome="enquanto" categoria="Laço" ordem="6">
-    /// <assinatura>enquanto (condição) { ... }</assinatura><insercao>enquanto (|) {&#10;    &#10;}</insercao>
+    /// <summary>Com <b>tocaOBarco</b>, quem manda na remada é a condição: testa antes de cada volta e só roda o bloco se der <b>verdadeiro</b>. Deu <b>falso</b> logo de cara? O barco nem desamarra, chapa.</summary>
+    /// <completion nome="tocaOBarco" categoria="Laço" ordem="6">
+    /// <assinatura>tocaOBarco (condição) { ... }</assinatura><insercao>tocaOBarco (|) {&#10;    &#10;}</insercao>
     /// </completion>
-    /// <example><code>enquanto (n &lt; 5) { n = n + 1; }</code></example>
-    Enquanto,
+    /// <example><code>tocaOBarco (n &lt; 5) { n = n + 1; }</code></example>
+    TocaOBarco,
     /// <summary>Divide a marmita em três partes desiguais: faz a atribuição inicial uma vez, testa a condição antes de cada volta e só dá o passo depois do bloco.</summary>
     /// <remarks>Deu <b>falso</b> no teste? Acabou o rodopio. Nome novo no cabeçalho fica no laço, que o escopo num é a casa da mãe Joana.</remarks>
     /// <completion nome="percorre" categoria="Laço" ordem="7">
@@ -76,7 +76,7 @@ public enum TipoToken
     /// <completion nome="pare" categoria="Controle" ordem="8">
     /// <assinatura>pare;</assinatura><insercao>pare;|</insercao>
     /// </completion>
-    /// <example><code>enquanto (verdadeiro) { pare; }</code></example>
+    /// <example><code>tocaOBarco (verdadeiro) { pare; }</code></example>
     Pare,
     /// <summary>O <b>e</b> é arroz com fejãozin: só dá <b>verdadeiro</b> se os dois lados derem <b>verdadeiro</b>. Deu <b>falso</b> à esquerda? A G-RIA nem avalia o lado direito. Tá sentindo a sinergia, véi?</summary>
     /// <completion nome="e" categoria="Operador" ordem="16">
@@ -205,7 +205,7 @@ public static class Lexador
                         "falso" => TipoToken.Falso,
                         "sepá" => TipoToken.Sepá,
                         "dalinha" => TipoToken.Dalinha,
-                        "enquanto" => TipoToken.Enquanto,
+                        "tocaOBarco" => TipoToken.TocaOBarco,
                         "percorre" => TipoToken.Percorre,
                         "pare" => TipoToken.Pare,
                         "função" => TipoToken.Função,

@@ -12,10 +12,10 @@ public static class Exemplos
             Blá("Ô, " + nome + "!");
             Blá("A Caranga tá rodando no navegador, sô.");
             """),
-        new("Café com repetição", "Variáveis e enquanto", "cafe.gria", """
+        new("Café com repetição", "Variáveis e tocaOBarco", "cafe.gria", """
             // Um cafezinho pra cada visita.
             Pingado visita = 1;
-            enquanto (visita <= 5) {
+            tocaOBarco (visita <= 5) {
                 Blá("Um cafezinho passado na hora!");
                 visita = visita + 1;
             }

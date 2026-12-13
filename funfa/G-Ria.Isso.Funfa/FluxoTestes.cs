@@ -107,18 +107,18 @@ public class FluxoTestes
     [Fact]
     public void ContaCadaTesteDeCondiçãoMesmoQuandoOCorpoDoLaçoEstáVazio()
     {
-        var retorno = Pasquale.Vai.DaALetra("Blá(\"antes\"); enquanto (verdadeiro) {}", null, new(3));
+        var retorno = Pasquale.Vai.DaALetra("Blá(\"antes\"); tocaOBarco (verdadeiro) {}", null, new(3));
 
         Assert.Null(retorno.Resultado);
         Assert.Equal("antes", Assert.Single(retorno.Saída));
         Assert.Equal("GR304", Assert.Single(retorno.Diagnósticos).Código);
-        Assert.Empty(Pasquale.Vai.DaALetra("enquanto (falso) {}", null, new(1)).Diagnósticos);
+        Assert.Empty(Pasquale.Vai.DaALetra("tocaOBarco (falso) {}", null, new(1)).Diagnósticos);
     }
 
     [Fact]
     public void LimitePadrãoParaCrescimentoExponencialDeTextoAntesDoLimiteDeInstruções()
     {
-        const string rabisco = "Mimimi x = \"a\"; enquanto (verdadeiro) { x = x + x; }";
+        const string rabisco = "Mimimi x = \"a\"; tocaOBarco (verdadeiro) { x = x + x; }";
         var retorno = Pasquale.Vai.DaALetra(rabisco);
 
         Assert.Null(retorno.Resultado);
@@ -154,7 +154,7 @@ public class FluxoTestes
     {
         using var cancelamento = new CancellationTokenSource();
         var saída = new SaídaQueCancela(cancelamento);
-        var retorno = Pasquale.Vai.DaALetra("enquanto (verdadeiro) { Blá(\"uma vez\"); }",
+        var retorno = Pasquale.Vai.DaALetra("tocaOBarco (verdadeiro) { Blá(\"uma vez\"); }",
             saída, new(), cancelamento.Token);
 
         Assert.Equal("uma vez", Assert.Single(retorno.Saída));

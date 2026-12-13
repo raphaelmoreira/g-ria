@@ -89,7 +89,7 @@ public class FunçõesTestes
         var retorno = Pasquale.Vai.DaALetra("""
             função ache() {
                 percorre (i = 0; i < 5; i = i + 1) {
-                    enquanto (verdadeiro) {
+                    tocaOBarco (verdadeiro) {
                         sepá (i == 2) { devolve i; }
                         pare;
                     }
@@ -137,7 +137,7 @@ public class FunçõesTestes
     [Fact]
     public void RecursãoComBlocosAninhadosTambémRespeitaOLimite()
     {
-        var blocos = string.Concat(Enumerable.Repeat("enquanto (verdadeiro) {", 255));
+        var blocos = string.Concat(Enumerable.Repeat("tocaOBarco (verdadeiro) {", 255));
         var fonte = "função semFim() {" + blocos + "\n    semFim();\n" + new string('}', 256) + "\nsemFim();";
 
         var retorno = Pasquale.Vai.DaALetra(fonte);

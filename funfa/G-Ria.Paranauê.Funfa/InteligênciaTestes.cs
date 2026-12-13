@@ -74,6 +74,11 @@ public class InteligênciaTestes
         Assert.Contains(consulta.Sugestões, s => s.Nome == "deuRuim");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "celoko");
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "se" or "senão" or "escreva" or "try" or "catch" or "throw");
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "enquanto");
+        var laço = Assert.Single(consulta.Sugestões, s => s.Nome == "tocaOBarco");
+        Assert.Equal("tocaOBarco (condição) { ... }", laço.Assinatura);
+        Assert.Equal(new[] { "tocaOBarco", "verdadeiro", "falso" },
+            laço.Negritos.Select(n => laço.Descrição.Substring(n.Início, n.Comprimento)));
         foreach (var sugestão in consulta.Sugestões)
         {
             Assert.False(string.IsNullOrWhiteSpace(sugestão.Descrição));
@@ -157,7 +162,7 @@ public class InteligênciaTestes
 
     [Theory]
     [InlineData("sepa| (verdadeiro) { Blá(\"oi\"); }", "sepá")]
-    [InlineData("enq|\n(verdadeiro) { }", "enquanto")]
+    [InlineData("toca|\n(verdadeiro) { }", "tocaOBarco")]
     [InlineData("per| (i = 0; i < 2; i = i + 1) { }", "percorre")]
     [InlineData("dali| { }", "dalinha")]
     [InlineData("caiD| { }", "caiDentro")]
@@ -179,7 +184,8 @@ public class InteligênciaTestes
 
     [Theory]
     [InlineData("função teste() { devo|\nBlá(\"oi\"); }", "devolve", "devolve ;")]
-    [InlineData("enquanto (verdadeiro) { pa| }", "pare", "pare;")]
+    [InlineData("tocaOBarco (verdadeiro) { pa| }", "pare", "pare;")]
+    [InlineData("toca| (falso) {}", "tocaOBarco", "tocaOBarco")]
     [InlineData("|nome = \"Zé\";", "Mimimi", "Mimimi ")]
     [InlineData("|n = 1;", "Pingado", "Pingado ")]
     [InlineData("|pronto = verdadeiro;", "Bão", "Bão ")]
