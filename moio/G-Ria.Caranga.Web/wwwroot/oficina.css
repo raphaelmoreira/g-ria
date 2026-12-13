@@ -14,6 +14,8 @@ main { min-width: 0; }
 .file-tab { min-width: 0; overflow: hidden; white-space: nowrap; }
 .panel-bar .text-button { flex-shrink: 0; }
 .editor-wrap { height: clamp(320px, 46vh, 560px); }
+/* Reserva o espaço da barra horizontal para a régua alcançar o último scrollTop. */
+.line-numbers { padding-bottom: 8px; }
 .output-panel { display: flex; flex-direction: column; }
 .output-panel .panel-bar { flex-shrink: 0; }
 /* Base em pixels: a saída não pode determinar a altura da linha do grid. */

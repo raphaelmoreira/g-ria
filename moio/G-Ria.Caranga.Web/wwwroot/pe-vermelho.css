@@ -110,7 +110,7 @@
 }
 [data-tema="pe-vermelho"] .editor-wrap:focus-within { box-shadow: none; border-color: #000080 #fff #fff #000080; }
 [data-tema="pe-vermelho"] .editor-wrap textarea { color: #000; caret-color: #000; font-family: 'Courier New', monospace; font-weight: 600; }
-[data-tema="pe-vermelho"] .line-numbers { color: #606060; font-family: 'Courier New', monospace; }
+[data-tema="pe-vermelho"] .line-numbers { color: #606060; font-family: 'Courier New', monospace; padding-bottom: 16px; }
 [data-tema="pe-vermelho"] .editor-footer { border-top: 1px solid #808080; margin-top: 3px; padding: 0 7px; }
 [data-tema="pe-vermelho"] .drive-bar { padding-bottom: 0; }
 [data-tema="pe-vermelho"] .run-button { font-weight: 700; border-radius: 0; }
