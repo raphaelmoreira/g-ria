@@ -7,8 +7,8 @@ internal readonly record struct Endereço(int Posição, bool Global);
 internal abstract record InstruçãoResolvida(Trecho Trecho);
 internal sealed record Guarda(Endereço Destino, TipoAssim Tipo, ExpressãoResolvida Valor, Trecho Trecho)
     : InstruçãoResolvida(Trecho);
-/// <summary>Escreve um Mimimi na Matraca. Não devolve valor.</summary>
-/// <remarks>Recebe um único texto e acrescenta uma quebra de linha na saída.</remarks>
+/// <summary>Abre o bico da Matraca e escreve um Mimimi. Não devolve valor.</summary>
+/// <remarks>Recebe um único texto e acrescenta uma quebra de linha na saída, que até matraca precisa de fôlego.</remarks>
 /// <completion nome="Blá" categoria="Função nativa" ordem="0">
 /// <assinatura>Blá(texto)</assinatura><insercao>Blá("|")</insercao>
 /// </completion>

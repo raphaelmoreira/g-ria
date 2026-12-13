@@ -19,14 +19,14 @@ public static class Inteligência
         return new(nome, categoria, assinatura, descrição, exemplo, molde.Replace("|", ""), cursor);
     }
 
-    private static readonly Sugestão[] Catálogo = Documentação.Carregar();
+    private static readonly (Sugestão[] Itens, string DescriçãoDeFunção) Catálogo = Documentação.Carregar();
 
     public static Consulta Consultar(string fonte, int posição)
     {
         posição = Math.Clamp(posição, 0, fonte.Length);
         if (fonte.Length > Motor.LimiteDeFonte) return new(posição, posição, "", [], null);
         var tokens = Lexador.Ler(new(fonte)).Tokens;
-        var catálogo = Catálogo.ToList();
+        var catálogo = Catálogo.Itens.ToList();
         var funções = new Dictionary<string, string[]>(StringComparer.Ordinal) { ["Blá"] = ["texto"] };
         var profundidade = 0;
         for (var i = 0; i + 2 < tokens.Count; i++)
@@ -47,7 +47,7 @@ public static class Inteligência
             var nome = tokens[i + 1].Valor!;
             if (!funções.TryAdd(nome, parâmetros.ToArray())) continue;
             var assinatura = $"{nome}({string.Join(", ", parâmetros)})";
-            catálogo.Add(Item(nome, "Sua função", assinatura, "Declarada neste rabisco. Passe um argumento por parâmetro.", assinatura, nome + "(|)"));
+            catálogo.Add(Item(nome, "Sua função", assinatura, Catálogo.DescriçãoDeFunção, assinatura, nome + "(|)"));
         }
 
         // Aspas e comentários seguem as regras do Lexador, inclusive texto incompleto.
@@ -78,7 +78,7 @@ public static class Inteligência
         if (emTexto || emComentário) return new(posição, posição, "", [], ajuda);
 
         var palavra = tokens.FirstOrDefault(t => t.Trecho.Início.Deslocamento < posição &&
-            t.Trecho.Fim.Deslocamento >= posição && (t.Tipo == TipoToken.Nome || Catálogo.Any(c => c.Nome == t.Valor)));
+            t.Trecho.Fim.Deslocamento >= posição && (t.Tipo == TipoToken.Nome || Catálogo.Itens.Any(c => c.Nome == t.Valor)));
         var início = palavra?.Trecho.Início.Deslocamento ?? posição;
         var fim = palavra?.Trecho.Fim.Deslocamento ?? posição;
         var prefixo = fonte[início..posição];
