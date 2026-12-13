@@ -47,6 +47,10 @@
     border: 2px outset #dfdfdf;
 }
 [data-tema="pe-vermelho"] .top-caption { border-left-color: #808080; }
+[data-tema="pe-vermelho"] .boot {
+    background: var(--surface);
+    border: 2px outset #dfdfdf;
+}
 [data-tema="pe-vermelho"] .workbench { gap: 16px; padding: 20px; }
 [data-tema="pe-vermelho"] .sidebar,
 [data-tema="pe-vermelho"] main {
