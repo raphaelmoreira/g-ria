@@ -16,7 +16,7 @@ instrução  = tipo atribuição ";"
            | atribuição ";"
            | chamada ";"
            | "sepá" "(" expressão ")" bloco [ "dalinha" bloco ]
-           | "enquanto" "(" expressão ")" bloco
+           | "tocaOBarco" "(" expressão ")" bloco
            | "percorre" "(" atribuição ";" expressão ";" atribuição ")" bloco
            | "pare" ";"
            | "devolve" [ expressão ] ";"

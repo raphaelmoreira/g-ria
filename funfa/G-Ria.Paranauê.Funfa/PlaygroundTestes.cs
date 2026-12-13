@@ -35,7 +35,7 @@ public class PlaygroundTestes
     [InlineData(Caminho.Bytecode)]
     public void LimitaLacoSemFimEPermiteOutraPartida(Caminho caminho)
     {
-        Assert.Equal("GR304", Assert.Single(Motor.Rode("enquanto (verdadeiro) { }", caminho).Diagnósticos).Código);
+        Assert.Equal("GR304", Assert.Single(Motor.Rode("tocaOBarco (verdadeiro) { }", caminho).Diagnósticos).Código);
         Assert.Empty(Motor.Rode("Blá(\"De novo!\");", caminho).Diagnósticos);
     }
 
@@ -44,10 +44,20 @@ public class PlaygroundTestes
     [InlineData(Caminho.Bytecode)]
     public void LimitaSaidaTotalMesmoComVariasLinhasCurtas(Caminho caminho)
     {
-        var volta = Motor.Rode("enquanto (verdadeiro) { Blá(\"" + new string('x', 100) + "\"); }", caminho);
+        var volta = Motor.Rode("tocaOBarco (verdadeiro) { Blá(\"" + new string('x', 100) + "\"); }", caminho);
         Assert.Equal("GRW002", Assert.Single(volta.Diagnósticos).Código);
         Assert.NotEmpty(volta.Saída);
         Assert.True(volta.Saída.Sum(l => l.Length + 1) <= Motor.LimiteDeSaída);
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
+    public void EnquantoNaoEApelidoDoLaco(Caminho caminho)
+    {
+        var volta = Motor.Rode("enquanto (falso) {}", caminho);
+        Assert.Equal("GR101", Assert.Single(volta.Diagnósticos).Código);
+        Assert.Equal("GR202", Assert.Single(Motor.Rode("enquanto(falso);", caminho).Diagnósticos).Código);
     }
 
     [Theory]

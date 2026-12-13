@@ -72,7 +72,7 @@ public class CompiladorTestes
     {
         var bytecode = CompilarELer("""
             percorre (i = 0; i < 2; i = i + 1) {
-                enquanto (verdadeiro) { pare; }
+                tocaOBarco (verdadeiro) { pare; }
                 pare;
             }
             Blá("fim");

@@ -18,7 +18,7 @@ internal sealed record SepáResolvido(ExpressãoResolvida Condição, IReadOnlyL
     IReadOnlyList<InstruçãoResolvida> Dalinha, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal abstract record LaçoResolvido(Guarda? Início, ExpressãoResolvida Condição, Guarda? Passo,
     IReadOnlyList<InstruçãoResolvida> Corpo, Trecho Trecho) : InstruçãoResolvida(Trecho);
-internal sealed record EnquantoResolvido(ExpressãoResolvida Condição, IReadOnlyList<InstruçãoResolvida> Corpo,
+internal sealed record TocaOBarcoResolvido(ExpressãoResolvida Condição, IReadOnlyList<InstruçãoResolvida> Corpo,
     Trecho Trecho) : LaçoResolvido(null, Condição, null, Corpo, Trecho);
 internal sealed record PercorreResolvido(Guarda Início, ExpressãoResolvida Condição, Guarda Passo,
     IReadOnlyList<InstruçãoResolvida> Corpo, Trecho Trecho) : LaçoResolvido(Início, Condição, Passo, Corpo, Trecho);
@@ -119,9 +119,9 @@ internal sealed class Validador(Validador? anterior = null)
                     resolvidas.Add(new SepáResolvido(ResolverExpressão(sepá.Condição), ResolverBloco(sepá.Então),
                         sepá.Dalinha is null ? [] : ResolverBloco(sepá.Dalinha), sepá.Trecho));
                     break;
-                case Enquanto enquanto:
-                    var condição = ResolverExpressão(enquanto.Condição);
-                    resolvidas.Add(new EnquantoResolvido(condição, ResolverCorpoDeLaço(enquanto.Corpo), enquanto.Trecho));
+                case TocaOBarco tocaOBarco:
+                    var condição = ResolverExpressão(tocaOBarco.Condição);
+                    resolvidas.Add(new TocaOBarcoResolvido(condição, ResolverCorpoDeLaço(tocaOBarco.Corpo), tocaOBarco.Trecho));
                     break;
                 case Percorre percorre:
                     resolvidas.Add(ResolverPercorre(percorre));
