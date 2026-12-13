@@ -33,7 +33,7 @@ public static class Compilador
             {
                 funções.Add(new(_código.Count, função.Aridade, função.QuantidadeDeLocais));
                 Emitir(função.Corpo);
-                Emitir(OpCódigo.Volte);
+                Emitir(OpCódigo.DevolveSemValor);
             }
 
             var início = _código.Count;
@@ -52,17 +52,17 @@ public static class Compilador
                     case Guarda guarda:
                         EmitirGuarda(guarda);
                         break;
-                    case Escreve escreve:
-                        EmitirExpressão(escreve.Valor);
-                        Emitir(OpCódigo.Blá, trecho: escreve.Valor.Trecho);
+                    case Blá blá:
+                        EmitirExpressão(blá.Valor);
+                        Emitir(OpCódigo.Blá, trecho: blá.Valor.Trecho);
                         break;
-                    case Decide decide:
-                        EmitirDecisão(decide);
+                    case SepáResolvido sepá:
+                        EmitirSepá(sepá);
                         break;
-                    case Repete repete:
-                        EmitirLaço(repete);
+                    case LaçoResolvido laço:
+                        EmitirLaço(laço);
                         break;
-                    case Interrompe:
+                    case PareResolvido:
                         var (saídas, baseDeTratadores) = _saídasDosLaços.Peek();
                         for (var i = baseDeTratadores; i < _tratadores; i++)
                             Emitir(OpCódigo.DesarmeTratador);
@@ -71,19 +71,19 @@ public static class Compilador
                     case Chama chama:
                         EmitirExpressão(chama.Chamada);
                         break;
-                    case Retorna { Valor: { } valor }:
+                    case DevolveResolvido { Valor: { } valor }:
                         EmitirExpressão(valor);
-                        Emitir(OpCódigo.Devolva);
+                        Emitir(OpCódigo.Devolve);
                         break;
-                    case Retorna:
-                        Emitir(OpCódigo.Volte);
+                    case DevolveResolvido:
+                        Emitir(OpCódigo.DevolveSemValor);
                         break;
-                    case Tenta tenta:
-                        EmitirTentativa(tenta);
+                    case CaiDentroResolvido caiDentro:
+                        EmitirCaiDentro(caiDentro);
                         break;
-                    case Lança lança:
-                        EmitirExpressão(lança.Mensagem);
-                        Emitir(OpCódigo.Celoko, trecho: lança.Trecho);
+                    case CelokoResolvido celoko:
+                        EmitirExpressão(celoko.Mensagem);
+                        Emitir(OpCódigo.Celoko, trecho: celoko.Trecho);
                         break;
                     default:
                         throw new InvalidOperationException($"Instrução resolvida inesperada: {instrução.GetType().Name}.");
@@ -109,12 +109,12 @@ public static class Compilador
             Emitir(código, guarda.Destino.Posição, guarda.Valor.Trecho);
         }
 
-        private void EmitirDecisão(Decide decide)
+        private void EmitirSepá(SepáResolvido sepá)
         {
-            EmitirExpressão(decide.Condição);
-            var seFalso = Emitir(OpCódigo.PuleSeFalso, trecho: decide.Condição.Trecho);
-            Emitir(decide.Então);
-            if (decide.Senão.Count == 0)
+            EmitirExpressão(sepá.Condição);
+            var seFalso = Emitir(OpCódigo.PuleSeFalso, trecho: sepá.Condição.Trecho);
+            Emitir(sepá.Então);
+            if (sepá.Dalinha.Count == 0)
             {
                 FixarDestino(seFalso);
                 return;
@@ -122,21 +122,21 @@ public static class Compilador
 
             var fim = Emitir(OpCódigo.Pule);
             FixarDestino(seFalso);
-            Emitir(decide.Senão);
+            Emitir(sepá.Dalinha);
             FixarDestino(fim);
         }
 
-        private void EmitirLaço(Repete repete)
+        private void EmitirLaço(LaçoResolvido laço)
         {
-            if (repete.Início is { } início)
+            if (laço.Início is { } início)
                 EmitirGuarda(início);
 
             var teste = _código.Count;
-            EmitirExpressão(repete.Condição);
-            var seFalso = Emitir(OpCódigo.PuleSeFalso, trecho: repete.Condição.Trecho);
+            EmitirExpressão(laço.Condição);
+            var seFalso = Emitir(OpCódigo.PuleSeFalso, trecho: laço.Condição.Trecho);
             _saídasDosLaços.Push(([], _tratadores));
-            Emitir(repete.Corpo);
-            if (repete.Passo is { } passo)
+            Emitir(laço.Corpo);
+            if (laço.Passo is { } passo)
                 EmitirGuarda(passo);
             Emitir(OpCódigo.Pule, teste);
             FixarDestino(seFalso);
@@ -144,20 +144,20 @@ public static class Compilador
                 FixarDestino(saída);
         }
 
-        private void EmitirTentativa(Tenta tenta)
+        private void EmitirCaiDentro(CaiDentroResolvido caiDentro)
         {
-            var tratador = Emitir(OpCódigo.ArmeTratador, trecho: tenta.Trecho);
+            var tratador = Emitir(OpCódigo.ArmeTratador, trecho: caiDentro.Trecho);
             _tratadores++;
-            Emitir(tenta.Corpo);
+            Emitir(caiDentro.Corpo);
             _tratadores--;
             Emitir(OpCódigo.DesarmeTratador);
             var fim = Emitir(OpCódigo.Pule);
             FixarDestino(tratador);
-            if (tenta.Erro is { } erro)
+            if (caiDentro.Erro is { } erro)
                 Emitir(erro.Global ? OpCódigo.GuardeMimimi : OpCódigo.GuardeMimimiLocal, erro.Posição);
             else
                 Emitir(OpCódigo.Descarte);
-            Emitir(tenta.Tratamento);
+            Emitir(caiDentro.DeuRuim);
             FixarDestino(fim);
         }
 
@@ -196,11 +196,11 @@ public static class Compilador
                         }, trecho: operação.Trecho);
                         break;
                     case CalculaUnária unária:
-                        Emitir(unária.Tipo == TipoToken.Não ? OpCódigo.Negue : OpCódigo.InvertaSinal,
+                        Emitir(unária.Tipo == TipoToken.Não ? OpCódigo.Não : OpCódigo.InvertaSinal,
                             trecho: operação.Trecho);
                         break;
                     case SaltaSe salto:
-                        Emitir(salto.Valor ? OpCódigo.CurtoSeVerdadeiro : OpCódigo.CurtoSeFalso,
+                        Emitir(salto.Valor ? OpCódigo.Ou : OpCódigo.E,
                             começo + salto.Destino, operação.Trecho);
                         break;
                     case ConfereBão:

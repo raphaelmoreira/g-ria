@@ -18,7 +18,7 @@ internal sealed class Interpretador(
 
     private sealed record TextoJunto(object Esquerda, object Direita, int Tamanho);
     private readonly record struct CursorDeBloco(IReadOnlyList<InstruçãoResolvida> Instruções,
-        int Índice = 0, Repete? Laço = null, Tenta? Tentativa = null);
+        int Índice = 0, LaçoResolvido? Laço = null, CaiDentroResolvido? CaiDentro = null);
 
     private readonly Stack<object> _valores = new();
     private object?[]? _locais;
@@ -73,7 +73,7 @@ internal sealed class Interpretador(
 
                 var instrução = bloco.Instruções[bloco.Índice];
                 bloco = bloco with { Índice = bloco.Índice + 1 };
-                if (instrução is not Repete)
+                if (instrução is not LaçoResolvido)
                     Contar(instrução.Trecho);
 
                 switch (instrução)
@@ -81,65 +81,65 @@ internal sealed class Interpretador(
                     case Guarda guarda:
                         Guardar(guarda);
                         break;
-                    case Escreve escreve:
-                        var valor = Avaliar(escreve.Valor);
-                        ExigirTipo(valor, TipoAssim.Mimimi, escreve.Valor.Trecho);
-                        saída.EscreverLinha(Texto(valor, escreve.Valor.Trecho));
+                    case Blá blá:
+                        var valor = Avaliar(blá.Valor);
+                        ExigirTipo(valor, TipoAssim.Mimimi, blá.Valor.Trecho);
+                        saída.EscreverLinha(Texto(valor, blá.Valor.Trecho));
                         if (_locais is null)
                             _resultado = null;
-                        ConferirCancelamento(escreve.Trecho);
+                        ConferirCancelamento(blá.Trecho);
                         break;
                     case Chama chama:
                         ExecutarOperações(chama.Chamada);
                         if (_locais is null)
                             _resultado = null;
                         break;
-                    case Decide decide:
-                        var ramo = Testar(decide.Condição) ? decide.Então : decide.Senão;
+                    case SepáResolvido sepá:
+                        var ramo = Testar(sepá.Condição) ? sepá.Então : sepá.Dalinha;
                         pendentes.Push(bloco);
                         bloco = new(ramo);
                         break;
-                    case Repete repete:
-                        PrepararLaço(repete.Início);
-                        if (TestarLaço(repete))
+                    case LaçoResolvido laço:
+                        PrepararLaço(laço.Início);
+                        if (TestarLaço(laço))
                         {
                             pendentes.Push(bloco);
-                            bloco = new(repete.Corpo, Laço: repete);
+                            bloco = new(laço.Corpo, Laço: laço);
                         }
                         break;
-                    case Interrompe:
+                    case PareResolvido:
                         while (bloco.Laço is null)
                             bloco = pendentes.Pop();
                         bloco = pendentes.Pop();
                         break;
-                    case Retorna retorna:
-                        return retorna.Valor is null ? null : Avaliar(retorna.Valor);
-                    case Tenta tenta:
+                    case DevolveResolvido devolve:
+                        return devolve.Valor is null ? null : Avaliar(devolve.Valor);
+                    case CaiDentroResolvido caiDentro:
                         pendentes.Push(bloco);
-                        bloco = new(tenta.Corpo, Tentativa: tenta);
+                        bloco = new(caiDentro.Corpo, CaiDentro: caiDentro);
                         break;
-                    case Lança lança:
-                        var lançado = Avaliar(lança.Mensagem);
-                        ExigirTipo(lançado, TipoAssim.Mimimi, lança.Trecho);
-                        var mensagem = Texto(lançado, lança.Trecho);
-                        throw new Falha(Exceção(mensagem, lança.Trecho), mensagem);
+                    case CelokoResolvido celoko:
+                        var lançado = Avaliar(celoko.Mensagem);
+                        ExigirTipo(lançado, TipoAssim.Mimimi, celoko.Trecho);
+                        var mensagem = Texto(lançado, celoko.Trecho);
+                        throw new Falha(Exceção(mensagem, celoko.Trecho), mensagem);
                 }
             }
             catch (Falha falha) when (falha.Capturável)
             {
-                while (bloco.Tentativa is null && pendentes.TryPop(out bloco)) { }
-                if (bloco.Tentativa is not { } tenta)
+                while (bloco.CaiDentro is null && pendentes.TryPop(out bloco)) { }
+                if (bloco.CaiDentro is not { } caiDentro)
                     throw;
 
                 while (_valores.Count > baseDaPilha)
                     _valores.Pop();
-                if (tenta.Erro is { } endereço)
+                if (caiDentro.Erro is { } endereço)
                 {
                     Memória(endereço)[endereço.Posição] = falha.MensagemDeCaptura;
                     if (_locais is null)
                         _resultado = falha.MensagemDeCaptura;
                 }
-                bloco = new(tenta.Tratamento);
+                bloco = new(caiDentro.DeuRuim);
             }
         }
     }
@@ -153,7 +153,7 @@ internal sealed class Interpretador(
         }
     }
 
-    private bool TestarLaço(Repete laço)
+    private bool TestarLaço(LaçoResolvido laço)
     {
         Contar(laço.Condição.Trecho);
         return Testar(laço.Condição);

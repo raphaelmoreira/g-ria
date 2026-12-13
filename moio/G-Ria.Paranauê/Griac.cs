@@ -181,8 +181,8 @@ public static class Griac
                         or OpCódigo.GuardePingadoLocal or OpCódigo.GuardeBãoLocal
                         => emFunção && operando >= 0 && operando < funções[índiceDaFunção].QuantidadeDeLocais,
                     OpCódigo.Chame or OpCódigo.ChameEDescarte => operando >= 0 && operando < funções.Count,
-                    OpCódigo.Devolva or OpCódigo.Volte => emFunção && operando == 0,
-                    OpCódigo.Pule or OpCódigo.PuleSeFalso or OpCódigo.CurtoSeFalso or OpCódigo.CurtoSeVerdadeiro
+                    OpCódigo.Devolve or OpCódigo.DevolveSemValor => emFunção && operando == 0,
+                    OpCódigo.Pule or OpCódigo.PuleSeFalso or OpCódigo.E or OpCódigo.Ou
                         or OpCódigo.ArmeTratador
                         => operando >= inícioDoTrecho && operando < fimDoTrecho,
                     _ => operando == 0
@@ -193,7 +193,7 @@ public static class Griac
                     throw new InvalidDataException("Opa, só a última ordem do .griac pode ser Fim.");
                 if (emFunção && i + 1 == fimDoTrecho)
                 {
-                    if (op != OpCódigo.Volte)
+                    if (op != OpCódigo.DevolveSemValor)
                         throw new InvalidDataException("Opa, função do .griac sem Volte no fim.");
                     índiceDaFunção++;
                     inícioDoTrecho = i + 1;

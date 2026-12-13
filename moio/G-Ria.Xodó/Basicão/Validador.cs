@@ -13,17 +13,21 @@ internal sealed record Guarda(Endereço Destino, TipoAssim Tipo, ExpressãoResol
 /// <assinatura>Blá(texto)</assinatura><insercao>Blá("|")</insercao>
 /// </completion>
 /// <example><code>Blá("Ô, mundo!");</code></example>
-internal sealed record Escreve(ExpressãoResolvida Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
-internal sealed record Decide(ExpressãoResolvida Condição, IReadOnlyList<InstruçãoResolvida> Então,
-    IReadOnlyList<InstruçãoResolvida> Senão, Trecho Trecho) : InstruçãoResolvida(Trecho);
-internal sealed record Repete(Guarda? Início, ExpressãoResolvida Condição, Guarda? Passo,
+internal sealed record Blá(ExpressãoResolvida Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record SepáResolvido(ExpressãoResolvida Condição, IReadOnlyList<InstruçãoResolvida> Então,
+    IReadOnlyList<InstruçãoResolvida> Dalinha, Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal abstract record LaçoResolvido(Guarda? Início, ExpressãoResolvida Condição, Guarda? Passo,
     IReadOnlyList<InstruçãoResolvida> Corpo, Trecho Trecho) : InstruçãoResolvida(Trecho);
-internal sealed record Interrompe(Trecho Trecho) : InstruçãoResolvida(Trecho);
-internal sealed record Retorna(ExpressãoResolvida? Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record EnquantoResolvido(ExpressãoResolvida Condição, IReadOnlyList<InstruçãoResolvida> Corpo,
+    Trecho Trecho) : LaçoResolvido(null, Condição, null, Corpo, Trecho);
+internal sealed record PercorreResolvido(Guarda Início, ExpressãoResolvida Condição, Guarda Passo,
+    IReadOnlyList<InstruçãoResolvida> Corpo, Trecho Trecho) : LaçoResolvido(Início, Condição, Passo, Corpo, Trecho);
+internal sealed record PareResolvido(Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record DevolveResolvido(ExpressãoResolvida? Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record Chama(ExpressãoResolvida Chamada, Trecho Trecho) : InstruçãoResolvida(Trecho);
-internal sealed record Tenta(IReadOnlyList<InstruçãoResolvida> Corpo, Endereço? Erro,
-    IReadOnlyList<InstruçãoResolvida> Tratamento, Trecho Trecho) : InstruçãoResolvida(Trecho);
-internal sealed record Lança(ExpressãoResolvida Mensagem, Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record CaiDentroResolvido(IReadOnlyList<InstruçãoResolvida> Corpo, Endereço? Erro,
+    IReadOnlyList<InstruçãoResolvida> DeuRuim, Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record CelokoResolvido(ExpressãoResolvida Mensagem, Trecho Trecho) : InstruçãoResolvida(Trecho);
 
 internal sealed record ExpressãoResolvida(IReadOnlyList<Operação> Operações, Trecho Trecho);
 internal abstract record Operação(Trecho Trecho);
@@ -109,15 +113,15 @@ internal sealed class Validador(Validador? anterior = null)
                     if (!ÉNativa(chamada.Nome))
                         resolvidas.Add(new Chama(ResolverExpressão(chamada, descartarResultado: true), instrução.Trecho));
                     else if (ConfereArgumentos(chamada, 1, nativa: true))
-                        resolvidas.Add(new Escreve(ResolverExpressão(chamada.Argumentos[0]), chamada.Trecho));
+                        resolvidas.Add(new Blá(ResolverExpressão(chamada.Argumentos[0]), chamada.Trecho));
                     break;
                 case Sepá sepá:
-                    resolvidas.Add(new Decide(ResolverExpressão(sepá.Condição), ResolverBloco(sepá.Então),
+                    resolvidas.Add(new SepáResolvido(ResolverExpressão(sepá.Condição), ResolverBloco(sepá.Então),
                         sepá.Dalinha is null ? [] : ResolverBloco(sepá.Dalinha), sepá.Trecho));
                     break;
                 case Enquanto enquanto:
                     var condição = ResolverExpressão(enquanto.Condição);
-                    resolvidas.Add(new Repete(null, condição, null, ResolverCorpoDeLaço(enquanto.Corpo), enquanto.Trecho));
+                    resolvidas.Add(new EnquantoResolvido(condição, ResolverCorpoDeLaço(enquanto.Corpo), enquanto.Trecho));
                     break;
                 case Percorre percorre:
                     resolvidas.Add(ResolverPercorre(percorre));
@@ -126,20 +130,20 @@ internal sealed class Validador(Validador? anterior = null)
                     if (_laços == 0)
                         _diagnósticos.Add(new("GR206", "Opa, ‘pare’ só vale dentro de um laço.", pare.Trecho));
                     else
-                        resolvidas.Add(new Interrompe(pare.Trecho));
+                        resolvidas.Add(new PareResolvido(pare.Trecho));
                     break;
                 case Devolve devolve:
                     if (!_emFunção)
                         _diagnósticos.Add(new("GR207", "Opa, ‘devolve’ só vale dentro de uma função.", devolve.Trecho));
                     else
-                        resolvidas.Add(new Retorna(devolve.Valor is null ? null : ResolverExpressão(devolve.Valor),
+                        resolvidas.Add(new DevolveResolvido(devolve.Valor is null ? null : ResolverExpressão(devolve.Valor),
                             devolve.Trecho));
                     break;
                 case CaiDentro caiDentro:
                     resolvidas.Add(ResolverCaiDentro(caiDentro));
                     break;
                 case Celoko celoko:
-                    resolvidas.Add(new Lança(ResolverExpressão(celoko.Mensagem), celoko.Trecho));
+                    resolvidas.Add(new CelokoResolvido(ResolverExpressão(celoko.Mensagem), celoko.Trecho));
                     break;
             }
         }
@@ -162,7 +166,7 @@ internal sealed class Validador(Validador? anterior = null)
         return corpo;
     }
 
-    private Tenta ResolverCaiDentro(CaiDentro caiDentro)
+    private CaiDentroResolvido ResolverCaiDentro(CaiDentro caiDentro)
     {
         var corpo = ResolverBloco(caiDentro.Corpo);
         _escopos.Add(new(StringComparer.Ordinal));
@@ -173,12 +177,12 @@ internal sealed class Validador(Validador? anterior = null)
             _escopos[^1][nome.Valor!] = new(endereço, TipoAssim.Mimimi);
             erro = endereço;
         }
-        var tratamento = ResolverInstruções(caiDentro.DeuRuim.Instruções);
+        var deuRuim = ResolverInstruções(caiDentro.DeuRuim.Instruções);
         _escopos.RemoveAt(_escopos.Count - 1);
-        return new(corpo, erro, tratamento, caiDentro.Trecho);
+        return new(corpo, erro, deuRuim, caiDentro.Trecho);
     }
 
-    private Repete ResolverPercorre(Percorre percorre)
+    private PercorreResolvido ResolverPercorre(Percorre percorre)
     {
         _escopos.Add(new(StringComparer.Ordinal));
         var início = ResolverAtribuição(percorre.Início);

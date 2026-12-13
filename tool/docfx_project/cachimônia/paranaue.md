@@ -45,7 +45,7 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
    ordem da função, a aridade e o número de slots locais (todos `int32`
    não negativos). Os parâmetros ocupam os primeiros slots, na ordem da
    declaração. As funções começam na ordem zero, em trechos consecutivos
-   terminados por `Volte`; depois vem o programa principal.
+   terminados por `DevolveSemValor`; depois vem o programa principal.
 5. Número de nomes (`int32` não negativo) e tabela de grafias para
    diagnósticos, codificadas como Mimimi sem etiqueta.
 6. Número de instruções (`int32` positivo), seguido do código. Cada instrução
@@ -67,15 +67,15 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 3–6 | `Guarde`, `GuardeMimimi`, `GuardePingado`, `GuardeBão` | Consome o topo e grava no slot do operando. As três variantes tipadas exigem o tipo indicado. |
 | 7 | `Blá` | Consome um Mimimi e escreve uma linha. |
 | 8–11 | `Some`, `Subtraia`, `Multiplique`, `Divida` | Consomem direita, depois esquerda; empilham o resultado. Contas com Pingado têm verificação de estouro; a divisão é inteira e não aceita zero. `Some` também concatena dois Mimimis. |
-| 12–13 | `InvertaSinal`, `Negue` | Substituem o topo pelo oposto de um Pingado (com verificação de estouro) ou pela negação de um Bão. |
+| 12–13 | `InvertaSinal`, `Não` | Substituem o topo pelo oposto de um Pingado (com verificação de estouro) ou pela negação de um Bão. |
 | 14–19 | `Igual`, `Diferente`, `Menor`, `MenorOuIgual`, `Maior`, `MaiorOuIgual` | Consomem direita e esquerda, e empilham um Bão. Igualdade exige tipos iguais, comparando Mimimis ordinalmente; ordenação exige Pingados. |
 | 20 | `Pule` | Vai pro destino. |
 | 21 | `PuleSeFalso` | Consome um Bão; vai pro destino se falso. |
-| 22–23 | `CurtoSeFalso`, `CurtoSeVerdadeiro` | Conferem Bão no topo. Se o salto for tomado, preservam o topo; se não, consomem o topo e seguem pra expressão da direita. |
+| 22–23 | `E`, `Ou` | Conferem Bão no topo. `E` salta se for falso; `Ou` salta se for verdadeiro. Se o salto for tomado, preservam o topo; se não, consomem o topo e seguem pra expressão da direita. |
 | 24 | `ConfiraBão` | Exige Bão no topo, sem consumir. |
 | 25–29 | `CarregueLocal`, `GuardeLocal`, `GuardeMimimiLocal`, `GuardePingadoLocal`, `GuardeBãoLocal` | Como as ordens 2–6, mas no quadro da chamada atual. |
 | 30–31 | `Chame`, `ChameEDescarte` | O operando indexa a tabela de funções. Retiram os argumentos da pilha, preenchem os parâmetros e entram num quadro novo. A segunda ordem não empilha o retorno. |
-| 32–33 | `Devolva`, `Volte` | Encerram o quadro e retomam o chamador. `Devolva` consome o valor de retorno; `Volte` sai sem valor. |
+| 32–33 | `Devolve`, `DevolveSemValor` | Encerram o quadro e retomam o chamador. `Devolve` consome o valor de retorno; `DevolveSemValor` sai sem valor. |
 | 34–35 | `ArmeTratador`, `DesarmeTratador` | Armam um tratador de exceções apontando pro índice do operando e o removem ao sair normalmente do bloco `caiDentro`. |
 | 36 | `Celoko` | Consome um Mimimi e lança exceção (`GR309`), capturável por `deuRuim`. |
 | 37 | `Descarte` | Consome e descarta o valor do topo da pilha. |

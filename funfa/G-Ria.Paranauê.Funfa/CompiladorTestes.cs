@@ -58,10 +58,10 @@ public class CompiladorTestes
         Assert.Equal(new object[] { true, false, 1L, 0L, "sim", "não" }, bytecode.Constantes);
         Assert.Equal(new Ordem[] {
             new(OpCódigo.Empilhe, 0), new(OpCódigo.GuardeBão, 0),
-            new(OpCódigo.Empilhe, 1), new(OpCódigo.CurtoSeFalso, 10),
+            new(OpCódigo.Empilhe, 1), new(OpCódigo.E, 10),
             new(OpCódigo.Empilhe, 2), new(OpCódigo.Empilhe, 3), new(OpCódigo.Divida),
             new(OpCódigo.Empilhe, 3), new(OpCódigo.Igual), new(OpCódigo.ConfiraBão),
-            new(OpCódigo.CurtoSeVerdadeiro, 13), new(OpCódigo.Empilhe, 0), new(OpCódigo.ConfiraBão),
+            new(OpCódigo.Ou, 13), new(OpCódigo.Empilhe, 0), new(OpCódigo.ConfiraBão),
             new(OpCódigo.PuleSeFalso, 17), new(OpCódigo.Empilhe, 4), new(OpCódigo.Blá),
             new(OpCódigo.Pule, 19), new(OpCódigo.Empilhe, 5), new(OpCódigo.Blá), new(OpCódigo.Fim)
         }, bytecode.Código);
@@ -114,8 +114,17 @@ public class CompiladorTestes
     public void FunçãoDoUsuárioViraArtefato(string fonte)
     {
         Assert.Empty(Pasquale.Vai.Analise(fonte).Diagnósticos);
-        Assert.Contains(new Ordem(OpCódigo.Volte), CompilarELer(fonte).Código);
+        Assert.Contains(new Ordem(OpCódigo.DevolveSemValor), CompilarELer(fonte).Código);
     }
+
+    [Theory]
+    [InlineData(OpCódigo.Não, 13)]
+    [InlineData(OpCódigo.E, 22)]
+    [InlineData(OpCódigo.Ou, 23)]
+    [InlineData(OpCódigo.Devolve, 32)]
+    [InlineData(OpCódigo.DevolveSemValor, 33)]
+    public void NúmerosDosComandosNoArtefatoNãoMudam(OpCódigo código, int número) =>
+        Assert.Equal(número, (int)código);
 
     [Fact]
     public void GravaELêOsBytesDaVersãoDois()
