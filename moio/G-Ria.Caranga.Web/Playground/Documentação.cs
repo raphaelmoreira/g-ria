@@ -7,21 +7,22 @@ namespace G_Ria.Caranga.Web.Playground;
 // Não há catálogo paralelo nem consulta HTTP que possa ficar desatualizada no Pages.
 internal static class Documentação
 {
-    public static Sugestão[] Carregar()
+    public static (Sugestão[] Itens, string DescriçãoDeFunção) Carregar()
     {
         using var xml = typeof(Documentação).Assembly.GetManifestResourceStream("G-Ria.Xodó.xml")
             ?? throw new InvalidOperationException("Documentação do núcleo não incorporada pelo build.");
         return Ler(XDocument.Load(xml));
     }
 
-    internal static Sugestão[] Ler(XDocument xml)
+    internal static (Sugestão[] Itens, string DescriçãoDeFunção) Ler(XDocument xml)
     {
         var membros = xml.Descendants("member").ToDictionary(m => (string)m.Attribute("name")!);
         // O compilador replica os comentários de records no construtor primário.
         // O verbete pertence ao tipo, não a essa cópia sintética.
-        return membros.Values.Where(m => m.Element("completion") is not null &&
+        var verbetes = membros.Values.Where(m => m.Element("completion") is not null &&
                 !((string)m.Attribute("name")!).Contains(".#ctor(", StringComparison.Ordinal))
-            .OrderBy(m => (int)m.Element("completion")!.Attribute("ordem")!)
+            .OrderBy(m => (int)m.Element("completion")!.Attribute("ordem")!).ToArray();
+        var itens = verbetes
             .Select(m =>
             {
                 var item = m.Element("completion")!;
@@ -32,6 +33,7 @@ internal static class Documentação
                     item.Element("assinatura")!.Value, descrição,
                     Conteúdo(m, "example", [])?.Value.Trim() ?? "", molde.Replace("|", ""), molde.IndexOf('|'));
             }).ToArray();
+        return (itens, Texto(verbetes.Elements("completion").Elements("descricaoChamada").Single()));
 
         XElement? Conteúdo(XElement membro, string tag, HashSet<string> visitados)
         {

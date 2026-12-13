@@ -30,9 +30,13 @@ public class InteligênciaTestes
         membro.Element("completion")!.SetAttributeValue("categoria", "Categoria atualizada no núcleo");
         membro.Element("summary")!.ReplaceNodes(XElement.Parse("<para>Resumo atualizado com &lt;texto&gt; e <see langword='null'/>.</para>"));
         membro.Element("remarks")!.ReplaceNodes(XElement.Parse("<para>Mais detalhes para <paramref name='texto'/>.</para>"));
-        var sugestão = Assert.Single(Documentação.Ler(xml), s => s.Nome == "Blá");
+        var declaração = xml.Descendants("completion").Single(c => (string?)c.Attribute("nome") == "função");
+        declaração.Element("descricaoChamada")!.ReplaceNodes(XElement.Parse("<para>Descrição da chamada atualizada no núcleo.</para>"));
+        var (itens, descriçãoDeFunção) = Documentação.Ler(xml);
+        var sugestão = Assert.Single(itens, s => s.Nome == "Blá");
         Assert.Equal("Categoria atualizada no núcleo", sugestão.Categoria);
         Assert.Equal("Resumo atualizado com <texto> e null.\n\nMais detalhes para texto.", sugestão.Descrição);
+        Assert.Equal("Descrição da chamada atualizada no núcleo.", descriçãoDeFunção);
     }
 
     private static Consulta NoCursor(string código)
@@ -102,6 +106,8 @@ public class InteligênciaTestes
         var consulta = NoCursor("so|\nfunção somar(a, b) { devolve a + b; }");
         var soma = Assert.Single(consulta.Sugestões);
         Assert.Equal("somar(a, b)", soma.Assinatura);
+        Assert.Contains("declarada neste rabisco", soma.Descrição);
+        Assert.Contains("um argumento por parâmetro", soma.Descrição);
         Assert.Equal("somar()", soma.Inserção);
         Assert.Equal(6, soma.Cursor);
         Assert.DoesNotContain(Inteligência.Consultar("// função falsa(a) { }\n\"função outra(b)\";", 0).Sugestões,
