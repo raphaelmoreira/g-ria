@@ -8,6 +8,12 @@ public enum TipoToken
 {
     Fim,
     Nome,
+    /// <inheritdoc cref="Vareiável.Mimimi" />
+    /// <remarks>Declara texto. Junte dois textos com +.</remarks>
+    /// <completion nome="Mimimi" categoria="Tipo" ordem="1">
+    /// <assinatura>Mimimi nome = texto;</assinatura><insercao>Mimimi |</insercao>
+    /// </completion>
+    /// <example><code>Mimimi nome = "Zé";</code></example>
     Mimimi,
     Texto,
     Igual,
@@ -16,18 +22,78 @@ public enum TipoToken
     AbreParêntese,
     FechaParêntese,
     Vírgula,
+    /// <summary>Declara um inteiro de 64 bits.</summary>
+    /// <completion nome="Pingado" categoria="Tipo" ordem="2">
+    /// <assinatura>Pingado nome = inteiro;</assinatura><insercao>Pingado |</insercao>
+    /// </completion>
+    /// <example><code>Pingado visitas = 5;</code></example>
     Pingado,
+    /// <summary>Declara verdadeiro ou falso.</summary>
+    /// <completion nome="Bão" categoria="Tipo" ordem="3">
+    /// <assinatura>Bão nome = condição;</assinatura><insercao>Bão |</insercao>
+    /// </completion>
+    /// <example><code>Bão temCafé = verdadeiro;</code></example>
     Bão,
     Inteiro,
+    /// <summary>Valor Bão afirmativo.</summary>
+    /// <completion nome="verdadeiro" categoria="Valor" ordem="14">
+    /// <assinatura>verdadeiro</assinatura><insercao>verdadeiro|</insercao>
+    /// </completion>
+    /// <example><code>Bão pronto = verdadeiro;</code></example>
     Verdadeiro,
+    /// <summary>Valor Bão negativo.</summary>
+    /// <completion nome="falso" categoria="Valor" ordem="15">
+    /// <assinatura>falso</assinatura><insercao>falso|</insercao>
+    /// </completion>
+    /// <example><code>Bão pronto = falso;</code></example>
     Falso,
+    /// <summary>Executa o bloco quando a condição é verdadeira.</summary>
+    /// <completion nome="sepá" categoria="Decisão" ordem="4">
+    /// <assinatura>sepá (condição) { ... }</assinatura><insercao>sepá (|) {&#10;    &#10;}</insercao>
+    /// </completion>
+    /// <example><code>sepá (idade &gt;= 18) { Blá("Pode entrar!"); }</code></example>
     Sepá,
+    /// <summary>É o outro caminho de um sepá, quando a condição é falsa.</summary>
+    /// <completion nome="dalinha" categoria="Decisão" ordem="5">
+    /// <assinatura>dalinha { ... }</assinatura><insercao>dalinha {&#10;    |&#10;}</insercao>
+    /// </completion>
+    /// <example><code>sepá (temCafé) { Blá("Bora!"); } dalinha { Blá("Espera..."); }</code></example>
     Dalinha,
+    /// <summary>Repete enquanto a condição for verdadeira.</summary>
+    /// <completion nome="enquanto" categoria="Laço" ordem="6">
+    /// <assinatura>enquanto (condição) { ... }</assinatura><insercao>enquanto (|) {&#10;    &#10;}</insercao>
+    /// </completion>
+    /// <example><code>enquanto (n &lt; 5) { n = n + 1; }</code></example>
     Enquanto,
+    /// <summary>Repete com início, condição e passo. O contador fica no laço.</summary>
+    /// <completion nome="percorre" categoria="Laço" ordem="7">
+    /// <assinatura>percorre (início; condição; passo) { ... }</assinatura><insercao>percorre (i = 0; i &lt; |; i = i + 1) {&#10;    &#10;}</insercao>
+    /// </completion>
+    /// <example><code>percorre (i = 0; i &lt; 5; i = i + 1) { Blá("Oi!"); }</code></example>
     Percorre,
+    /// <summary>Sai do laço mais próximo.</summary>
+    /// <completion nome="pare" categoria="Controle" ordem="8">
+    /// <assinatura>pare;</assinatura><insercao>pare;|</insercao>
+    /// </completion>
+    /// <example><code>enquanto (verdadeiro) { pare; }</code></example>
     Pare,
+    /// <summary>As duas condições precisam ser verdadeiras.</summary>
+    /// <completion nome="e" categoria="Operador" ordem="16">
+    /// <assinatura>condição e condição</assinatura><insercao>e |</insercao>
+    /// </completion>
+    /// <example><code>temCafé e temBolo</code></example>
     E,
+    /// <summary>Basta uma condição verdadeira.</summary>
+    /// <completion nome="ou" categoria="Operador" ordem="17">
+    /// <assinatura>condição ou condição</assinatura><insercao>ou |</insercao>
+    /// </completion>
+    /// <example><code>temCafé ou temChá</code></example>
     Ou,
+    /// <summary>Inverte uma condição Bão.</summary>
+    /// <completion nome="não" categoria="Operador" ordem="18">
+    /// <assinatura>não condição</assinatura><insercao>não |</insercao>
+    /// </completion>
+    /// <example><code>não temCafé</code></example>
     Não,
     Menos,
     Vezes,
@@ -40,10 +106,35 @@ public enum TipoToken
     MaiorOuIgual,
     AbreChave,
     FechaChave,
+    /// <summary>Declara uma função fora dos blocos; pode chamar antes de declarar.</summary>
+    /// <completion nome="função" categoria="Declaração" ordem="9">
+    /// <assinatura>função nome(parâmetros) { ... }</assinatura><insercao>função |() {&#10;    &#10;}</insercao>
+    /// </completion>
+    /// <example><code>função dobro(n) { devolve n * 2; }</code></example>
     Função,
+    /// <summary>Sai da função. Sem valor, só encerra a chamada.</summary>
+    /// <completion nome="devolve" categoria="Controle" ordem="10">
+    /// <assinatura>devolve valor;</assinatura><insercao>devolve |;</insercao>
+    /// </completion>
+    /// <example><code>devolve n * 2;</code></example>
     Devolve,
+    /// <summary>Tenta rodar o bloco; se der erro, cai no deuRuim.</summary>
+    /// <completion nome="caiDentro" categoria="Exceção" ordem="11">
+    /// <assinatura>caiDentro { ... } deuRuim (erro) { ... }</assinatura><insercao>caiDentro {&#10;    |&#10;} deuRuim (erro) {&#10;    &#10;}</insercao>
+    /// </completion>
+    /// <example><code>caiDentro { celoko "Faltou café!"; } deuRuim (erro) { Blá(erro); }</code></example>
     CaiDentro,
+    /// <summary>Captura um celoko ou erro de execução vindo do caiDentro.</summary>
+    /// <completion nome="deuRuim" categoria="Exceção" ordem="12">
+    /// <assinatura>deuRuim (erro) { ... }</assinatura><insercao>deuRuim (erro) {&#10;    |&#10;}</insercao>
+    /// </completion>
+    /// <example><code>caiDentro { celoko "Acabou o bolo!"; } deuRuim (erro) { Blá(erro); }</code></example>
     DeuRuim,
+    /// <summary>Lança uma exceção de texto (Mimimi), capturada por deuRuim.</summary>
+    /// <completion nome="celoko" categoria="Exceção" ordem="13">
+    /// <assinatura>celoko mensagem;</assinatura><insercao>celoko "|";</insercao>
+    /// </completion>
+    /// <example><code>celoko "Faltou café!";</code></example>
     Celoko
 }
 

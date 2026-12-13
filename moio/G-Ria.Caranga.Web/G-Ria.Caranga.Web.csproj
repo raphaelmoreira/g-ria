@@ -11,4 +11,5 @@
     <ProjectReference Include="../G-Ria.Xodó/G-Ria.Xodó.csproj" />
     <ProjectReference Include="../G-Ria.Paranauê/G-Ria.Paranauê.csproj" />
   </ItemGroup>
+  <Import Project="Documentação.targets" />
 </Project>

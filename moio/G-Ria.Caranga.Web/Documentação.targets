@@ -1,0 +1,8 @@
+<Project>
+  <!-- O núcleo é compilado por ProjectReference antes de os recursos serem incorporados.
+       Debug, Release e testes consomem o XML gerado, nunca uma cópia editada à mão. -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../G-Ria.Xodó/bin/$(Configuration)/$(TargetFramework)/G-Ria.Xodó.xml"
+                      LogicalName="G-Ria.Xodó.xml" />
+  </ItemGroup>
+</Project>

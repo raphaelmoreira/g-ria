@@ -29,7 +29,7 @@ window.caranga = {
             selecionado = índice;
             [...lista.children].forEach((nó, i) => nó.setAttribute('aria-selected', String(i === índice)));
             const item = consulta.sugestões[índice];
-            detalhe.replaceChildren(elemento('strong', '', item.assinatura),
+            detalhe.replaceChildren(elemento('div', 'completion-category', item.categoria), elemento('strong', '', item.assinatura),
                 elemento('p', '', item.descrição), elemento('code', '', item.exemplo));
             editor.setAttribute('aria-activedescendant', lista.children[índice].id);
             lista.children[índice].scrollIntoView({ block: 'nearest' });

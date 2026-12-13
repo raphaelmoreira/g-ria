@@ -32,4 +32,5 @@
         <Compile Include="../../moio/G-Ria.Caranga.Web/Playground/*.cs" Link="Playground/%(Filename)%(Extension)" />
     </ItemGroup>
 
+    <Import Project="../../moio/G-Ria.Caranga.Web/Documentação.targets" />
 </Project>

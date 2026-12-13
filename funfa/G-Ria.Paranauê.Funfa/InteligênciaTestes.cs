@@ -1,11 +1,40 @@
 using G_Ria.Caranga.Web.Playground;
 using G_ria.Xodó.Basicão;
 using Xunit;
+using System.Xml.Linq;
 
 namespace G_ria.Paranauê.Funfa;
 
 public class InteligênciaTestes
 {
+    [Fact]
+    public void DocumentacaoCompiladaTrazSummaryHerdadoERemarksSemCatalogoDuplicado()
+    {
+        var sugestões = Inteligência.Consultar("", 0).Sugestões;
+        var mimimi = Assert.Single(sugestões, s => s.Nome == "Mimimi");
+        Assert.Contains("O camarada mais flow da turma.", mimimi.Descrição);
+        Assert.Contains("Mãe-mória", mimimi.Descrição);
+        Assert.Contains("Declara texto. Junte dois textos com +.", mimimi.Descrição);
+        var blá = Assert.Single(sugestões, s => s.Nome == "Blá");
+        Assert.Equal("Função nativa", blá.Categoria);
+        Assert.Contains("Não devolve valor.", blá.Descrição);
+        Assert.Contains("quebra de linha", blá.Descrição);
+    }
+
+    [Fact]
+    public void AlterarDocumentacaoDoNucleoAtualizaCategoriaEDetalhesSemEditarAInterface()
+    {
+        using var recurso = typeof(Documentação).Assembly.GetManifestResourceStream("G-Ria.Xodó.xml")!;
+        var xml = XDocument.Load(recurso);
+        var membro = xml.Descendants("member").Single(m => (string?)m.Attribute("name") == "T:G_ria.Xodó.Basicão.Escreve");
+        membro.Element("completion")!.SetAttributeValue("categoria", "Categoria atualizada no núcleo");
+        membro.Element("summary")!.ReplaceNodes(XElement.Parse("<para>Resumo atualizado com &lt;texto&gt; e <see langword='null'/>.</para>"));
+        membro.Element("remarks")!.ReplaceNodes(XElement.Parse("<para>Mais detalhes para <paramref name='texto'/>.</para>"));
+        var sugestão = Assert.Single(Documentação.Ler(xml), s => s.Nome == "Blá");
+        Assert.Equal("Categoria atualizada no núcleo", sugestão.Categoria);
+        Assert.Equal("Resumo atualizado com <texto> e null.\n\nMais detalhes para texto.", sugestão.Descrição);
+    }
+
     private static Consulta NoCursor(string código)
     {
         var posição = código.IndexOf('|');

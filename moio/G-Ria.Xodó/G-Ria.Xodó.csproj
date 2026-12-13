@@ -5,14 +5,12 @@
         <RootNamespace>G_ria.Xodó</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);1591</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
         <InternalsVisibleTo Include="G-Ria.Paranauê"/>
     </ItemGroup>
-
-    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-      <DocumentationFile>Doc\G-Ria.Xodó.xml</DocumentationFile>
-    </PropertyGroup>
 
 </Project>
