@@ -19,7 +19,7 @@ Os diagnósticos são clicáveis e selecionam o trecho do código. Nenhum rabisc
 
 O **Soprar ideias** sugere funções e comandos enquanto você digita, com assinatura, explicação e exemplo.
 No desktop, código e Matraca ficam lado a lado; no celular, a saída fica abaixo do editor.
-O seletor de visual alterna entre **Modo Sou Bonzão** (o escuro original) e **Pé vermelho** (janelas e botões inspirados no Windows 98). A escolha fica salva só neste navegador, sem mexer no seu código.
+O seletor de visual alterna entre **Sou Foda** (o escuro original) e **Pé Vermeio** (janelas e botões inspirados no Windows 98). A escolha fica salva só neste navegador, sem mexer no seu código.
 Use **Ctrl+Espaço** (ou o botão) para explorar tudo, **↑/↓** para navegar, **Tab/Enter** para inserir e **Esc** para fechar.
 Reconhece `Blá`, as palavras da linguagem e funções declaradas no próprio rabisco, mesmo com código ainda incompleto.
 Ao abrir uma chamada, mostra os parâmetros e destaca o argumento atual. Não oferece sugestões dentro de textos ou comentários.
