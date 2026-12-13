@@ -1,6 +1,6 @@
 # Gramática do primeiro rabisco
 
-O Xodó já roda programas com texto, números, booleanos, decisões, laços e funções. Use `Mimimi` pra declarar texto e `Blá` pra mandar uma linha pra saída.
+O Xodó já roda programas com texto, números, booleanos, decisões, laços, funções e exceções. Use `Mimimi` pra declarar texto e `Blá` pra mandar uma linha pra saída.
 
 ```text
 Mimimi texto = "Olár, mundiça!";
@@ -19,7 +19,9 @@ instrução  = tipo atribuição ";"
            | "enquanto" "(" expressão ")" bloco
            | "percorre" "(" atribuição ";" expressão ";" atribuição ")" bloco
            | "pare" ";"
-           | "devolve" [ expressão ] ";" ;
+           | "devolve" [ expressão ] ";"
+           | "caiDentro" bloco "deuRuim" [ "(" nome ")" ] bloco
+           | "celoko" expressão ";" ;
 tipo       = "Mimimi" | "Pingado" | "Bão" ;
 atribuição = nome "=" expressão ;
 bloco      = "{" { instrução } "}" ;
@@ -46,6 +48,8 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - Declare funções fora dos blocos. Dá pra chamar antes da declaração, inclusive em recursão. Passe um argumento pra cada parâmetro; os argumentos são avaliados da esquerda pra direita antes de entrar na função.
 - Cada chamada tem seus próprios parâmetros e variáveis locais: não enxerga as variáveis locais de quem chamou. Nomes globais continuam visíveis, mas precisam ter recebido um valor pra poder ser lidos.
 - `devolve` sai da função na hora, até de dentro de um laço. `devolve;` e chegar ao fim do corpo não dão valor; se a chamada estiver numa expressão, ela precisa devolver um valor. Uma chamada usada sozinha descarta o valor devolvido.
+- `celoko expressão;` exige um `Mimimi` e lança uma exceção. Sem um `caiDentro` cercando, a execução para com `GR309`.
+- `caiDentro { ... } deuRuim (erro) { ... }` (ou sem `(erro)`) captura `celoko` e erros de execução (como divisão por zero ou tipo errado), inclusive vindos de funções chamadas lá dentro. A variável de `deuRuim` recebe a mensagem como `Mimimi` e só existe nesse bloco. Limites de proteção do host (instruções, tamanho de texto e cancelamento) não são capturados.
 
 ```text
 // A atribuição também pode apresentar a variável.

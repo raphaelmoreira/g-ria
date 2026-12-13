@@ -37,7 +37,11 @@ public enum OpCódigo : byte
     Chame = 30,
     ChameEDescarte = 31,
     Devolva = 32,
-    Volte = 33
+    Volte = 33,
+    ArmeTratador = 34,
+    DesarmeTratador = 35,
+    Celoko = 36,
+    Descarte = 37
 }
 
 public readonly record struct Ordem(OpCódigo Código, int Operando = 0);

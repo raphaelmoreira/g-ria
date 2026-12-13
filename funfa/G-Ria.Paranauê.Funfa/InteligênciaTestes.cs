@@ -16,10 +16,13 @@ public class InteligênciaTestes
     public void CatalogoVazioExplicaTodosOsComandosAtuaisSemAliasesAntigos()
     {
         var consulta = Inteligência.Consultar("", 0);
-        Assert.Equal(16, consulta.Sugestões.Count);
+        Assert.Equal(19, consulta.Sugestões.Count);
         Assert.Contains(consulta.Sugestões, s => s.Nome == "sepá");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "dalinha");
-        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "se" or "senão" or "escreva");
+        Assert.Contains(consulta.Sugestões, s => s.Nome == "caiDentro");
+        Assert.Contains(consulta.Sugestões, s => s.Nome == "deuRuim");
+        Assert.Contains(consulta.Sugestões, s => s.Nome == "celoko");
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "se" or "senão" or "escreva" or "try" or "catch" or "throw");
         foreach (var sugestão in consulta.Sugestões)
         {
             Assert.False(string.IsNullOrWhiteSpace(sugestão.Descrição));
@@ -102,6 +105,10 @@ public class InteligênciaTestes
     [InlineData("enq|\n(verdadeiro) { }", "enquanto")]
     [InlineData("per| (i = 0; i < 2; i = i + 1) { }", "percorre")]
     [InlineData("dali| { }", "dalinha")]
+    [InlineData("caiD| { }", "caiDentro")]
+    [InlineData("deuR| (erro) { }", "deuRuim")]
+    [InlineData("deuR| { }", "deuRuim")]
+    [InlineData("celo| \"ops\";", "celoko")]
     [InlineData("funca| somar(a, b) { }", "função")]
     [InlineData("devo| 42;", "devolve")]
     [InlineData("pa|;", "pare")]

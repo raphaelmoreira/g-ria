@@ -32,6 +32,9 @@ public static class Inteligência
         Item("pare", "Controle", "pare;", "Sai do laço mais próximo.", "enquanto (verdadeiro) { pare; }", "pare;|"),
         Item("função", "Declaração", "função nome(parâmetros) { ... }", "Declara uma função fora dos blocos; pode chamar antes de declarar.", "função dobro(n) { devolve n * 2; }", "função |() {\n    \n}"),
         Item("devolve", "Controle", "devolve valor;", "Sai da função. Sem valor, só encerra a chamada.", "devolve n * 2;", "devolve |;"),
+        Item("caiDentro", "Exceção", "caiDentro { ... } deuRuim (erro) { ... }", "Tenta rodar o bloco; se der erro, cai no deuRuim.", "caiDentro { celoko \"Faltou café!\"; } deuRuim (erro) { Blá(erro); }", "caiDentro {\n    |\n} deuRuim (erro) {\n    \n}"),
+        Item("deuRuim", "Exceção", "deuRuim (erro) { ... }", "Captura um celoko ou erro de execução vindo do caiDentro.", "caiDentro { celoko \"Acabou o bolo!\"; } deuRuim (erro) { Blá(erro); }", "deuRuim (erro) {\n    |\n}"),
+        Item("celoko", "Exceção", "celoko mensagem;", "Lança uma exceção de texto (Mimimi), capturada por deuRuim.", "celoko \"Faltou café!\";", "celoko \"|\";"),
         Item("verdadeiro", "Valor", "verdadeiro", "Valor Bão afirmativo.", "Bão pronto = verdadeiro;", "verdadeiro|"),
         Item("falso", "Valor", "falso", "Valor Bão negativo.", "Bão pronto = falso;", "falso|"),
         Item("e", "Operador", "condição e condição", "As duas condições precisam ser verdadeiras.", "temCafé e temBolo", "e |"),
@@ -123,16 +126,18 @@ public static class Inteligência
             : item.Nome switch
             {
                 "sepá" or "enquanto" or "percorre" => próximo == TipoToken.AbreParêntese,
-                "dalinha" => próximo == TipoToken.AbreChave,
+                "dalinha" or "caiDentro" => próximo == TipoToken.AbreChave,
+                "deuRuim" => próximo is TipoToken.AbreParêntese or TipoToken.AbreChave,
                 "Mimimi" or "Pingado" or "Bão" => atribuição,
                 "função" => ÉCabeçalho(próximos),
                 "devolve" => expressão || próximo == TipoToken.PontoEVírgula,
+                "celoko" => expressão,
                 "pare" => próximo == TipoToken.PontoEVírgula,
                 "e" or "ou" or "não" => expressão,
                 _ => false
             };
         if (!preservar) return item;
-        var separar = item.Nome is "Mimimi" or "Pingado" or "Bão" or "função" or "e" or "ou" or "não" ||
+        var separar = item.Nome is "Mimimi" or "Pingado" or "Bão" or "função" or "e" or "ou" or "não" or "celoko" ||
             item.Nome == "devolve" && expressão;
         var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
         return item with { Inserção = inserção, Cursor = inserção.Length };

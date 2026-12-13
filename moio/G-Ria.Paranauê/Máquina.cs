@@ -21,17 +21,22 @@ public static class Máquina
         return new Execução(bytecode, saída, opções, cancelamento).Rodar();
     }
 
-    private sealed class Falha(string código, string mensagem, Trecho? trecho = null) : Exception(mensagem)
+    private sealed class Falha(string código, string mensagem, Trecho? trecho = null,
+        string? mensagemDeCaptura = null, bool capturável = true) : Exception(mensagem)
     {
-        public Falha(Diagnóstico diagnóstico) : this(diagnóstico.Código, diagnóstico.Mensagem, diagnóstico.Trecho) { }
+        public Falha(Diagnóstico diagnóstico, string? mensagemDeCaptura = null, bool capturável = true)
+            : this(diagnóstico.Código, diagnóstico.Mensagem, diagnóstico.Trecho, mensagemDeCaptura, capturável) { }
 
         public string Código { get; } = código;
         public Trecho? Trecho { get; } = trecho;
+        public string MensagemDeCaptura { get; } = mensagemDeCaptura ?? mensagem;
+        public bool Capturável { get; } = capturável;
     }
 
     private sealed record TextoJunto(object Esquerda, object Direita, int Tamanho);
     private sealed record Quadro(int EndereçoDeVolta, int BaseDaPilha, bool DescartaResultado,
         Dictionary<int, object> Locais);
+    private readonly record struct Tratador(int Destino, int ProfundidadeDeChamadas, int BaseDaPilha);
 
     private sealed class Execução(
         Bytecode bytecode, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento)
@@ -39,6 +44,7 @@ public static class Máquina
         private readonly Stack<object> _pilha = new();
         private readonly Dictionary<int, object> _globais = new();
         private readonly Stack<Quadro> _chamadas = new();
+        private readonly Stack<Tratador> _tratadores = new();
         private readonly List<string> _linhas = [];
         private object? _resultado;
 
@@ -47,117 +53,146 @@ public static class Máquina
             var restantes = opções.LimiteDeInstruções;
             var posição = bytecode.Início;
             var trecho = TrechoDoArtefato;
-            try
+            while (true)
             {
-                while (true)
+                try
                 {
-                    ConferirCancelamento();
-                    if (restantes-- == 0)
-                        throw new Falha("GR304", "Vixe, a execução bateu no limite de instruções.", TrechoDoArtefato);
-
-                    var origem = Origem(posição);
-                    trecho = origem.Trecho;
-                    var (código, operando) = bytecode.Código[posição++];
-                    switch (código)
+                    while (true)
                     {
-                        case OpCódigo.Fim:
-                            return new(_resultado switch
-                            {
-                                string texto => new Vareiável { Mimimi = texto },
-                                long inteiro => new Vareiável { Pingado = inteiro },
-                                bool booleano => new Vareiável { Bão = booleano },
-                                _ => null
-                            }, _linhas.AsReadOnly(), []);
-                        case OpCódigo.Empilhe:
-                            var constante = bytecode.Constantes[operando];
-                            if (constante is string literal)
-                                ConferirTamanhoDoTexto(literal.Length);
-                            _pilha.Push(constante);
-                            break;
-                        case OpCódigo.Carregue:
-                        case OpCódigo.CarregueLocal:
-                            var memória = código == OpCódigo.Carregue ? _globais : _chamadas.Peek().Locais;
-                            if (!memória.TryGetValue(operando, out var armazenado))
-                                throw new Falha("GR201", origem.Nome < 0
-                                    ? $"Uai, a variável no compartimento {operando} ainda não foi definida."
-                                    : $"Uai, a variável ‘{bytecode.Nomes[origem.Nome]}’ ainda não foi definida.");
-                            _pilha.Push(armazenado);
-                            break;
-                        case OpCódigo.Guarde:
-                        case OpCódigo.GuardeMimimi:
-                        case OpCódigo.GuardePingado:
-                        case OpCódigo.GuardeBão:
-                            Guardar(código, operando, _globais);
-                            break;
-                        case OpCódigo.GuardeLocal:
-                        case OpCódigo.GuardeMimimiLocal:
-                        case OpCódigo.GuardePingadoLocal:
-                        case OpCódigo.GuardeBãoLocal:
-                            Guardar(código, operando, _chamadas.Peek().Locais);
-                            break;
-                        case OpCódigo.Chame:
-                        case OpCódigo.ChameEDescarte:
-                            posição = Chamar(operando, posição, código == OpCódigo.ChameEDescarte, origem);
-                            break;
-                        case OpCódigo.Devolva:
-                        case OpCódigo.Volte:
-                            posição = Retornar(código == OpCódigo.Devolva ? Retirar() : null);
-                            break;
-                        case OpCódigo.Blá:
-                            var valor = Retirar();
-                            ExigirTipo(valor, TipoAssim.Mimimi);
-                            var linha = Texto(valor);
-                            _linhas.Add(linha);
-                            saída?.EscreverLinha(linha);
-                            if (_chamadas.Count == 0)
-                                _resultado = null;
-                            ConferirCancelamento();
-                            break;
-                        case OpCódigo.InvertaSinal:
-                            _pilha.Push(InverterSinal(Retirar()));
-                            break;
-                        case OpCódigo.Negue:
-                            _pilha.Push(!Booleano(Retirar()));
-                            break;
-                        case OpCódigo.Some:
-                        case OpCódigo.Subtraia:
-                        case OpCódigo.Multiplique:
-                        case OpCódigo.Divida:
-                        case OpCódigo.Igual:
-                        case OpCódigo.Diferente:
-                        case OpCódigo.Menor:
-                        case OpCódigo.MenorOuIgual:
-                        case OpCódigo.Maior:
-                        case OpCódigo.MaiorOuIgual:
-                            var direita = Retirar();
-                            var esquerda = Retirar();
-                            _pilha.Push(Calcular(código, esquerda, direita));
-                            break;
-                        case OpCódigo.Pule:
-                            posição = operando;
-                            break;
-                        case OpCódigo.PuleSeFalso:
-                            if (!Booleano(Retirar()))
+                        ConferirCancelamento();
+                        if (restantes-- == 0)
+                            throw new Falha("GR304", "Vixe, a execução bateu no limite de instruções.", TrechoDoArtefato,
+                                capturável: false);
+
+                        var origem = Origem(posição);
+                        trecho = origem.Trecho;
+                        var (código, operando) = bytecode.Código[posição++];
+                        switch (código)
+                        {
+                            case OpCódigo.Fim:
+                                return new(_resultado switch
+                                {
+                                    string texto => new Vareiável { Mimimi = texto },
+                                    long inteiro => new Vareiável { Pingado = inteiro },
+                                    bool booleano => new Vareiável { Bão = booleano },
+                                    _ => null
+                                }, _linhas.AsReadOnly(), []);
+                            case OpCódigo.Empilhe:
+                                var constante = bytecode.Constantes[operando];
+                                if (constante is string literal)
+                                    ConferirTamanhoDoTexto(literal.Length);
+                                _pilha.Push(constante);
+                                break;
+                            case OpCódigo.Carregue:
+                            case OpCódigo.CarregueLocal:
+                                var memória = código == OpCódigo.Carregue ? _globais : _chamadas.Peek().Locais;
+                                if (!memória.TryGetValue(operando, out var armazenado))
+                                    throw new Falha("GR201", origem.Nome < 0
+                                        ? $"Uai, a variável no compartimento {operando} ainda não foi definida."
+                                        : $"Uai, a variável ‘{bytecode.Nomes[origem.Nome]}’ ainda não foi definida.");
+                                _pilha.Push(armazenado);
+                                break;
+                            case OpCódigo.Guarde:
+                            case OpCódigo.GuardeMimimi:
+                            case OpCódigo.GuardePingado:
+                            case OpCódigo.GuardeBão:
+                                Guardar(código, operando, _globais);
+                                break;
+                            case OpCódigo.GuardeLocal:
+                            case OpCódigo.GuardeMimimiLocal:
+                            case OpCódigo.GuardePingadoLocal:
+                            case OpCódigo.GuardeBãoLocal:
+                                Guardar(código, operando, _chamadas.Peek().Locais);
+                                break;
+                            case OpCódigo.Chame:
+                            case OpCódigo.ChameEDescarte:
+                                posição = Chamar(operando, posição, código == OpCódigo.ChameEDescarte, origem);
+                                break;
+                            case OpCódigo.Devolva:
+                            case OpCódigo.Volte:
+                                posição = Retornar(código == OpCódigo.Devolva ? Retirar() : null);
+                                break;
+                            case OpCódigo.ArmeTratador:
+                                _tratadores.Push(new(operando, _chamadas.Count, _pilha.Count));
+                                break;
+                            case OpCódigo.DesarmeTratador:
+                                if (_tratadores.Count == 0 || _tratadores.Peek().ProfundidadeDeChamadas != _chamadas.Count)
+                                    throw new InvalidDataException("Opa, o .griac tentou desarmar um tratador que não existe.");
+                                _tratadores.Pop();
+                                break;
+                            case OpCódigo.Celoko:
+                                var lançado = Retirar();
+                                ExigirTipo(lançado, TipoAssim.Mimimi);
+                                var mensagem = Texto(lançado);
+                                throw new Falha(Interpretador.Exceção(mensagem, trecho), mensagem);
+                            case OpCódigo.Descarte:
+                                Retirar();
+                                break;
+                            case OpCódigo.Blá:
+                                var valor = Retirar();
+                                ExigirTipo(valor, TipoAssim.Mimimi);
+                                var linha = Texto(valor);
+                                _linhas.Add(linha);
+                                saída?.EscreverLinha(linha);
+                                if (_chamadas.Count == 0)
+                                    _resultado = null;
+                                ConferirCancelamento();
+                                break;
+                            case OpCódigo.InvertaSinal:
+                                _pilha.Push(InverterSinal(Retirar()));
+                                break;
+                            case OpCódigo.Negue:
+                                _pilha.Push(!Booleano(Retirar()));
+                                break;
+                            case OpCódigo.Some:
+                            case OpCódigo.Subtraia:
+                            case OpCódigo.Multiplique:
+                            case OpCódigo.Divida:
+                            case OpCódigo.Igual:
+                            case OpCódigo.Diferente:
+                            case OpCódigo.Menor:
+                            case OpCódigo.MenorOuIgual:
+                            case OpCódigo.Maior:
+                            case OpCódigo.MaiorOuIgual:
+                                var direita = Retirar();
+                                var esquerda = Retirar();
+                                _pilha.Push(Calcular(código, esquerda, direita));
+                                break;
+                            case OpCódigo.Pule:
                                 posição = operando;
-                            break;
-                        case OpCódigo.CurtoSeFalso:
-                        case OpCódigo.CurtoSeVerdadeiro:
-                            if (Booleano(Espiar()) == (código == OpCódigo.CurtoSeVerdadeiro))
-                                posição = operando;
-                            else
-                                _pilha.Pop();
-                            break;
-                        case OpCódigo.ConfiraBão:
-                            Booleano(Espiar());
-                            break;
-                        default:
-                            throw new InvalidDataException($"Uai, não conheço a ordem {(byte)código} do .griac.");
+                                break;
+                            case OpCódigo.PuleSeFalso:
+                                if (!Booleano(Retirar()))
+                                    posição = operando;
+                                break;
+                            case OpCódigo.CurtoSeFalso:
+                            case OpCódigo.CurtoSeVerdadeiro:
+                                if (Booleano(Espiar()) == (código == OpCódigo.CurtoSeVerdadeiro))
+                                    posição = operando;
+                                else
+                                    _pilha.Pop();
+                                break;
+                            case OpCódigo.ConfiraBão:
+                                Booleano(Espiar());
+                                break;
+                            default:
+                                throw new InvalidDataException($"Uai, não conheço a ordem {(byte)código} do .griac.");
+                        }
                     }
                 }
-            }
-            catch (Falha falha)
-            {
-                return new(null, _linhas.AsReadOnly(), [new(falha.Código, falha.Message, falha.Trecho ?? trecho)]);
+                catch (Falha falha) when (falha.Capturável && _tratadores.TryPop(out var tratador))
+                {
+                    while (_chamadas.Count > tratador.ProfundidadeDeChamadas)
+                        _chamadas.Pop();
+                    while (_pilha.Count > tratador.BaseDaPilha)
+                        _pilha.Pop();
+                    _pilha.Push(falha.MensagemDeCaptura);
+                    posição = tratador.Destino;
+                }
+                catch (Falha falha)
+                {
+                    return new(null, _linhas.AsReadOnly(), [new(falha.Código, falha.Message, falha.Trecho ?? trecho)]);
+                }
             }
         }
 
@@ -187,6 +222,8 @@ public static class Máquina
 
         private int Retornar(object? valor)
         {
+            while (_tratadores.TryPeek(out var tratador) && tratador.ProfundidadeDeChamadas == _chamadas.Count)
+                _tratadores.Pop();
             var quadro = _chamadas.Pop();
             if (_pilha.Count != quadro.BaseDaPilha)
                 throw new InvalidDataException("Opa, sobrou valor na pilha da função do .griac.");
@@ -329,7 +366,7 @@ public static class Máquina
         private void ConferirTamanhoDoTexto(long tamanho)
         {
             if (tamanho > opções.LimiteDeTexto)
-                throw new Falha("GR306", "Vixe, esse Mimimi passou do limite de tamanho.");
+                throw new Falha("GR306", "Vixe, esse Mimimi passou do limite de tamanho.", capturável: false);
         }
 
         private string Texto(object valor)
@@ -359,7 +396,7 @@ public static class Máquina
         private void ConferirCancelamento()
         {
             if (cancelamento.IsCancellationRequested)
-                throw new Falha(Interpretador.Cancelado(TrechoDoArtefato));
+                throw new Falha(Interpretador.Cancelado(TrechoDoArtefato), capturável: false);
         }
     }
 }

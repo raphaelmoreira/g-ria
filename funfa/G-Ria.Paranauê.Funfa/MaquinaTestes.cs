@@ -198,6 +198,99 @@ public class MaquinaTestes
         Assert.Throws<ArgumentOutOfRangeException>(() => Máquina.Rode(bytecode, null, new() { LimiteDeTexto = -1 }));
     }
 
+    [Theory]
+    [InlineData("""
+        caiDentro {
+            Blá("ok");
+        } deuRuim (err) {
+            Blá("não: " + err);
+        }
+        """)]
+    [InlineData("""
+        caiDentro {
+            celoko "Faltou café!";
+        } deuRuim (err) {
+            Blá("peguei: " + err);
+        }
+        """)]
+    [InlineData("""
+        caiDentro {
+            celoko "sem nome";
+        } deuRuim {
+            Blá("tratou");
+        }
+        """)]
+    [InlineData("""
+        função explode() { celoko "boom"; }
+        função seguro() {
+            caiDentro {
+                devolve 10 + explode();
+            } deuRuim (err) {
+                Blá(err);
+                devolve 41;
+            }
+        }
+        caiDentro {
+            Pingado total = 1 + seguro();
+            sepá (total == 42) { Blá("42"); }
+            caiDentro {
+                x = 1 / 0;
+            } deuRuim (err) {
+                celoko "divisão: " + err;
+            }
+        } deuRuim (err) {
+            Blá(err);
+        }
+        """)]
+    [InlineData("""
+        função saiCedo() {
+            caiDentro { devolve 5; } deuRuim { devolve 0; }
+        }
+        Pingado soma = saiCedo();
+        percorre (i = 0; i < 4; i = i + 1) {
+            caiDentro {
+                sepá (i == 2) { pare; }
+                soma = soma + i;
+            } deuRuim {
+                Blá("não");
+            }
+        }
+        res = soma;
+        """)]
+    public void ExceçõesPreservamParidadeNoBytecodeENoGriac(string fonte) => ConfiraParidade(fonte);
+
+    [Theory]
+    [InlineData("celoko \"Faltou café!\";", "GR309")]
+    [InlineData("celoko 123;", "GR303")]
+    [InlineData("função explode() { celoko \"na função\"; }\nexplode();", "GR309")]
+    [InlineData("percorre (i = 0; i < 2; i = i + 1) { caiDentro { pare; } deuRuim { Blá(\"não\"); } }\nceloko \"fora\";", "GR309")]
+    [InlineData("função sai() { caiDentro { devolve 1; } deuRuim { devolve 0; } }\nx = sai();\nceloko \"fora\";", "GR309")]
+    public void ExceçõesNãoCapturadasPreservamDiagnósticoNoBytecode(string trecho, string código)
+    {
+        var fonte = "Blá(\"antes\");\n" + trecho + "\nBlá(\"depois\");";
+        var interpretado = Pasquale.Vai.DaALetra(fonte);
+        var compilado = Máquina.Rode(CompileELê(fonte));
+
+        Assert.Equal(código, Assert.Single(interpretado.Diagnósticos).Código);
+        Assert.Equal(interpretado.Diagnósticos.ToArray(), compilado.Diagnósticos.ToArray());
+        Assert.Equal("antes", Assert.Single(compilado.Saída));
+        Assert.Null(compilado.Resultado);
+    }
+
+    [Fact]
+    public void DeuRuimNaVmNãoCapturaLimitesDoHost()
+    {
+        var laço = CompileELê("caiDentro { enquanto (verdadeiro) { } } deuRuim { Blá(\"pegou\"); }");
+        var resultadoLaço = Máquina.Rode(laço, null, new(50));
+        Assert.Empty(resultadoLaço.Saída);
+        Assert.Equal("GR304", Assert.Single(resultadoLaço.Diagnósticos).Código);
+
+        var texto = CompileELê("caiDentro { Mimimi x = \"123456\"; } deuRuim { Blá(\"pegou\"); }");
+        var resultadoTexto = Máquina.Rode(texto, null, new() { LimiteDeTexto = 3 });
+        Assert.Empty(resultadoTexto.Saída);
+        Assert.Equal("GR306", Assert.Single(resultadoTexto.Diagnósticos).Código);
+    }
+
     private static void ConfiraParidade(string fonte)
     {
         var esperado = Pasquale.Vai.DaALetra(fonte);

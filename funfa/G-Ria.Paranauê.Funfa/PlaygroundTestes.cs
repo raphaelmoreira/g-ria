@@ -15,7 +15,8 @@ public class PlaygroundTestes
             new[] { "Ô, mundo!", "A Caranga tá rodando no navegador, sô." },
             new[] { "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Passa o bolo de fubá!" },
             new[] { "Tá quente, mas café nóis aceita." },
-            new[] { "Fatorial de 5 deu 120. Certinho, sô!" }
+            new[] { "Fatorial de 5 deu 120. Certinho, sô!" },
+            new[] { "Deu ruim: Acabou o pó de café, sô!" }
         };
         for (var i = 0; i < saídas.Length; i++)
         {

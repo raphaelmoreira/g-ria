@@ -8,14 +8,17 @@ internal sealed class Interpretador(
 {
     internal const int LimiteDeChamadas = 32;
 
-    private sealed class Falha(Diagnóstico diagnóstico) : Exception(diagnóstico.Mensagem)
+    private sealed class Falha(Diagnóstico diagnóstico, string? mensagemDeCaptura = null, bool capturável = true)
+        : Exception(diagnóstico.Mensagem)
     {
         public Diagnóstico Diagnóstico { get; } = diagnóstico;
+        public string MensagemDeCaptura { get; } = mensagemDeCaptura ?? diagnóstico.Mensagem;
+        public bool Capturável { get; } = capturável;
     }
 
     private sealed record TextoJunto(object Esquerda, object Direita, int Tamanho);
     private readonly record struct CursorDeBloco(IReadOnlyList<InstruçãoResolvida> Instruções,
-        int Índice = 0, Repete? Laço = null);
+        int Índice = 0, Repete? Laço = null, Tenta? Tentativa = null);
 
     private readonly Stack<object> _valores = new();
     private object?[]? _locais;
@@ -45,68 +48,97 @@ internal sealed class Interpretador(
 
     private object? RodarInstruções(IReadOnlyList<InstruçãoResolvida> instruções)
     {
+        var baseDaPilha = _valores.Count;
         var pendentes = new Stack<CursorDeBloco>();
         var bloco = new CursorDeBloco(instruções);
         while (true)
         {
-            if (bloco.Índice == bloco.Instruções.Count)
+            try
             {
-                if (bloco.Laço is { } laço)
+                if (bloco.Índice == bloco.Instruções.Count)
                 {
-                    PrepararLaço(laço.Passo);
-                    if (TestarLaço(laço))
+                    if (bloco.Laço is { } laço)
                     {
-                        bloco = bloco with { Índice = 0 };
-                        continue;
+                        PrepararLaço(laço.Passo);
+                        if (TestarLaço(laço))
+                        {
+                            bloco = bloco with { Índice = 0 };
+                            continue;
+                        }
                     }
+                    if (!pendentes.TryPop(out bloco))
+                        return null;
+                    continue;
                 }
-                if (!pendentes.TryPop(out bloco))
-                    return null;
-                continue;
-            }
 
-            var instrução = bloco.Instruções[bloco.Índice];
-            bloco = bloco with { Índice = bloco.Índice + 1 };
-            if (instrução is not Repete)
-                Contar(instrução.Trecho);
+                var instrução = bloco.Instruções[bloco.Índice];
+                bloco = bloco with { Índice = bloco.Índice + 1 };
+                if (instrução is not Repete)
+                    Contar(instrução.Trecho);
 
-            switch (instrução)
-            {
-                case Guarda guarda:
-                    Guardar(guarda);
-                    break;
-                case Escreve escreve:
-                    var valor = Avaliar(escreve.Valor);
-                    ExigirTipo(valor, TipoAssim.Mimimi, escreve.Valor.Trecho);
-                    saída.EscreverLinha(Texto(valor, escreve.Valor.Trecho));
-                    if (_locais is null)
-                        _resultado = null;
-                    ConferirCancelamento(escreve.Trecho);
-                    break;
-                case Chama chama:
-                    ExecutarOperações(chama.Chamada);
-                    if (_locais is null)
-                        _resultado = null;
-                    break;
-                case Decide decide:
-                    pendentes.Push(bloco);
-                    bloco = new(Testar(decide.Condição) ? decide.Então : decide.Senão);
-                    break;
-                case Repete repete:
-                    PrepararLaço(repete.Início);
-                    if (TestarLaço(repete))
-                    {
+                switch (instrução)
+                {
+                    case Guarda guarda:
+                        Guardar(guarda);
+                        break;
+                    case Escreve escreve:
+                        var valor = Avaliar(escreve.Valor);
+                        ExigirTipo(valor, TipoAssim.Mimimi, escreve.Valor.Trecho);
+                        saída.EscreverLinha(Texto(valor, escreve.Valor.Trecho));
+                        if (_locais is null)
+                            _resultado = null;
+                        ConferirCancelamento(escreve.Trecho);
+                        break;
+                    case Chama chama:
+                        ExecutarOperações(chama.Chamada);
+                        if (_locais is null)
+                            _resultado = null;
+                        break;
+                    case Decide decide:
                         pendentes.Push(bloco);
-                        bloco = new(repete.Corpo, Laço: repete);
-                    }
-                    break;
-                case Interrompe:
-                    while (bloco.Laço is null)
+                        bloco = new(Testar(decide.Condição) ? decide.Então : decide.Senão);
+                        break;
+                    case Repete repete:
+                        PrepararLaço(repete.Início);
+                        if (TestarLaço(repete))
+                        {
+                            pendentes.Push(bloco);
+                            bloco = new(repete.Corpo, Laço: repete);
+                        }
+                        break;
+                    case Interrompe:
+                        while (bloco.Laço is null)
+                            bloco = pendentes.Pop();
                         bloco = pendentes.Pop();
-                    bloco = pendentes.Pop();
-                    break;
-                case Retorna retorna:
-                    return retorna.Valor is null ? null : Avaliar(retorna.Valor);
+                        break;
+                    case Retorna retorna:
+                        return retorna.Valor is null ? null : Avaliar(retorna.Valor);
+                    case Tenta tenta:
+                        pendentes.Push(bloco);
+                        bloco = new(tenta.Corpo, Tentativa: tenta);
+                        break;
+                    case Lança lança:
+                        var lançado = Avaliar(lança.Mensagem);
+                        ExigirTipo(lançado, TipoAssim.Mimimi, lança.Trecho);
+                        var mensagem = Texto(lançado, lança.Trecho);
+                        throw new Falha(Exceção(mensagem, lança.Trecho), mensagem);
+                }
+            }
+            catch (Falha falha) when (falha.Capturável)
+            {
+                while (bloco.Tentativa is null && pendentes.TryPop(out bloco)) { }
+                if (bloco.Tentativa is not { } tenta)
+                    throw;
+
+                while (_valores.Count > baseDaPilha)
+                    _valores.Pop();
+                if (tenta.Erro is { } endereço)
+                {
+                    Memória(endereço)[endereço.Posição] = falha.MensagemDeCaptura;
+                    if (_locais is null)
+                        _resultado = falha.MensagemDeCaptura;
+                }
+                bloco = new(tenta.Tratamento);
             }
         }
     }
@@ -238,6 +270,9 @@ internal sealed class Interpretador(
     internal static Diagnóstico SemRetorno(string nome, Trecho trecho) => new("GR308",
         $"Uai, ‘{nome}’ não devolveu valor pra usar aqui.", trecho);
 
+    internal static Diagnóstico Exceção(string mensagem, Trecho trecho) => new("GR309",
+        string.IsNullOrEmpty(mensagem) ? "Celoko!" : $"Celoko! {mensagem}", trecho);
+
     private object Calcular(Calcula operação, object esquerda, object direita)
     {
         var trecho = operação.Trecho;
@@ -312,7 +347,7 @@ internal sealed class Interpretador(
     private void ConferirTamanhoDoTexto(long tamanho, Trecho trecho)
     {
         if (tamanho > opções.LimiteDeTexto)
-            throw new Falha(new("GR306", "Vixe, esse Mimimi passou do limite de tamanho.", trecho));
+            throw new Falha(new("GR306", "Vixe, esse Mimimi passou do limite de tamanho.", trecho), capturável: false);
     }
 
     private string Texto(object valor, Trecho trecho)
@@ -343,14 +378,14 @@ internal sealed class Interpretador(
     {
         ConferirCancelamento(trecho);
         if (_restantes == 0)
-            throw new Falha(new("GR304", "Vixe, a execução bateu no limite de instruções.", trecho));
+            throw new Falha(new("GR304", "Vixe, a execução bateu no limite de instruções.", trecho), capturável: false);
         _restantes--;
     }
 
     private void ConferirCancelamento(Trecho trecho)
     {
         if (cancelamento.IsCancellationRequested)
-            throw new Falha(Cancelado(trecho));
+            throw new Falha(Cancelado(trecho), capturável: false);
     }
 
     internal static Diagnóstico Cancelado(Trecho trecho) => new("GR305", "Pronto, a execução foi cancelada.", trecho);

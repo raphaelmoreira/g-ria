@@ -384,6 +384,23 @@ public class CorreTestes
     }
 
     [Fact]
+    public void ProseieAceitaCaiDentroEDeuRuimEmVáriasLinhas()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            caiDentro {
+                celoko "Faltou café!";
+            }
+            deuRuim (erro) {
+                Blá("peguei: " + erro);
+            }
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal("peguei: Faltou café!" + Environment.NewLine, saída);
+        Assert.Empty(erros);
+    }
+
+    [Fact]
     public void ProseieNãoGuardaComandoComErroERetornaFalha()
     {
         var (código, saída, erros) = Execute(["proseie"], """

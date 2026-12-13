@@ -92,6 +92,26 @@ public static class Parser
                     Avançar();
                     var valor = Atual.Tipo == TipoToken.PontoEVírgula ? null : LerExpressão();
                     return new Devolve(valor, new(início, FecharInstrução()));
+                case TipoToken.CaiDentro:
+                    Avançar();
+                    var tentativa = LerBloco();
+                    Exigir(TipoToken.DeuRuim, "GR112", "Opa, faltou ‘deuRuim’ depois do ‘caiDentro’.");
+                    Token? erro = null;
+                    if (Atual.Tipo == TipoToken.AbreParêntese)
+                    {
+                        Avançar();
+                        erro = Exigir(TipoToken.Nome, "GR102", "Cadê o nome da variável do erro?");
+                        FecharParêntese();
+                    }
+                    var tratamento = LerBloco();
+                    return new CaiDentro(tentativa, erro, tratamento, new(início, tratamento.Trecho.Fim));
+                case TipoToken.DeuRuim:
+                    _diagnósticos.Add(new("GR112", "Opa, ‘deuRuim’ só vale depois de um ‘caiDentro’.", Atual.Trecho));
+                    throw new SintaxeInválida();
+                case TipoToken.Celoko:
+                    Avançar();
+                    var mensagem = LerExpressão();
+                    return new Celoko(mensagem, new(início, FecharInstrução()));
             }
 
             var tipo = Atual.Tipo switch
@@ -333,7 +353,8 @@ public static class Parser
 
         private bool ComeçaInstrução() =>
             Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Bão or TipoToken.Sepá or
-                TipoToken.Enquanto or TipoToken.Percorre or TipoToken.Pare or TipoToken.Devolve ||
+                TipoToken.Enquanto or TipoToken.Percorre or TipoToken.Pare or TipoToken.Devolve or
+                TipoToken.CaiDentro or TipoToken.Celoko ||
             _blocosAbertos == 0 && Atual.Tipo == TipoToken.Função ||
             Atual.Tipo == TipoToken.Nome && PróximoTipo is TipoToken.Igual or TipoToken.AbreParêntese;
 
