@@ -16,7 +16,8 @@ main { min-width: 0; }
 .editor-wrap { height: clamp(320px, 46vh, 560px); }
 .output-panel { display: flex; flex-direction: column; }
 .output-panel .panel-bar { flex-shrink: 0; }
-.output-panel .console { flex: 1; height: 0; min-height: 180px; max-height: none; }
+/* Base em pixels: a saída não pode determinar a altura da linha do grid. */
+.output-panel .console { flex: 1 1 0px; height: 0; min-height: 180px; max-height: none; }
 .drive-bar { flex-wrap: wrap; padding-bottom: 0; }
 .run-button { margin-left: auto; }
 .shortcut { display: none; }
