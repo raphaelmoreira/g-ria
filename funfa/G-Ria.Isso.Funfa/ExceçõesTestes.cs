@@ -213,6 +213,38 @@ public class ExceçõesTestes
     }
 
     [Fact]
+    public void FalhaNaCondiçãoDoSepáDentroDoCaiDentroDesarmaOTratador()
+    {
+        var retorno = Pasquale.Vai.DaALetra("""
+            caiDentro {
+                sepá (1 / 0 == 1) {
+                    Blá("então");
+                }
+                Blá("depois do sepá");
+            } deuRuim {
+                Blá("pegou");
+            }
+            """);
+
+        Assert.Empty(retorno.Diagnósticos);
+        Assert.Equal(["pegou"], retorno.Saída);
+
+        var relançado = Pasquale.Vai.DaALetra("""
+            caiDentro {
+                sepá (1 / 0 == 1) {
+                    Blá("então");
+                }
+            } deuRuim {
+                celoko "do catch";
+            }
+            """);
+
+        var erro = Assert.Single(relançado.Diagnósticos);
+        Assert.Equal("GR309", erro.Código);
+        Assert.Equal("Celoko! do catch", erro.Mensagem);
+    }
+
+    [Fact]
     public void DeuRuimNãoCapturaLimitesDoHostNemCancelamento()
     {
         var limiteInstruções = Pasquale.Vai.DaALetra(

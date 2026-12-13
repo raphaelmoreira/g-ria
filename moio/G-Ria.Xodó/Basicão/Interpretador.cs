@@ -95,8 +95,9 @@ internal sealed class Interpretador(
                             _resultado = null;
                         break;
                     case Decide decide:
+                        var ramo = Testar(decide.Condição) ? decide.Então : decide.Senão;
                         pendentes.Push(bloco);
-                        bloco = new(Testar(decide.Condição) ? decide.Então : decide.Senão);
+                        bloco = new(ramo);
                         break;
                     case Repete repete:
                         PrepararLaço(repete.Início);
