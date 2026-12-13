@@ -100,7 +100,7 @@ public static class Inteligência
             próximos.Count > 1 && próximos[1].Tipo == TipoToken.AbreParêntese;
         var expressão = !atribuição && !chamadaNativa && próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or
             TipoToken.Verdadeiro or TipoToken.Falso or TipoToken.Menos or TipoToken.Não or TipoToken.AbreParêntese;
-        var preservar = item.Categoria is "Função nativa" or "Sua função"
+        var preservar = item.Nome == "Blá" || item.Categoria == "Sua função"
             ? próximo == TipoToken.AbreParêntese
             : item.Nome switch
             {

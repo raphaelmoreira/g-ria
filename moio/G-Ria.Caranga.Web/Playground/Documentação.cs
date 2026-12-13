@@ -17,7 +17,10 @@ internal static class Documentação
     internal static Sugestão[] Ler(XDocument xml)
     {
         var membros = xml.Descendants("member").ToDictionary(m => (string)m.Attribute("name")!);
-        return membros.Values.Where(m => m.Element("completion") is not null)
+        // O compilador replica os comentários de records no construtor primário.
+        // O verbete pertence ao tipo, não a essa cópia sintética.
+        return membros.Values.Where(m => m.Element("completion") is not null &&
+                !((string)m.Attribute("name")!).Contains(".#ctor(", StringComparison.Ordinal))
             .OrderBy(m => (int)m.Element("completion")!.Attribute("ordem")!)
             .Select(m =>
             {

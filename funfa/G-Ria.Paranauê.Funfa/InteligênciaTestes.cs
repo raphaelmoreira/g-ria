@@ -26,7 +26,7 @@ public class InteligênciaTestes
     {
         using var recurso = typeof(Documentação).Assembly.GetManifestResourceStream("G-Ria.Xodó.xml")!;
         var xml = XDocument.Load(recurso);
-        var membro = xml.Descendants("member").Single(m => (string?)m.Element("completion")?.Attribute("nome") == "Blá");
+        var membro = xml.Descendants("member").Single(m => (string?)m.Attribute("name") == "T:G_ria.Xodó.Basicão.Escreve");
         membro.Element("completion")!.SetAttributeValue("categoria", "Categoria atualizada no núcleo");
         membro.Element("summary")!.ReplaceNodes(XElement.Parse("<para>Resumo atualizado com &lt;texto&gt; e <see langword='null'/>.</para>"));
         membro.Element("remarks")!.ReplaceNodes(XElement.Parse("<para>Mais detalhes para <paramref name='texto'/>.</para>"));
