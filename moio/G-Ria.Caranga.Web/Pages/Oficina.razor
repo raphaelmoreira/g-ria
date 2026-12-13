@@ -5,6 +5,10 @@
     <header class="topbar">
         <span class="wordmark"><span class="brand-mark">g.</span><span>Caranga <strong>Web</strong></span></span>
         <span class="top-caption">O terreiro do g-RIA</span>
+        <div class="theme-switch" role="group" aria-label="Visual da Caranga">
+            <button type="button" aria-pressed="@(_tema == "bonzao" ? "true" : "false")" @onclick='() => MudarTema("bonzao")'>Modo Sou Bonzão</button>
+            <button type="button" aria-pressed="@(_tema == "pe-vermelho" ? "true" : "false")" @onclick='() => MudarTema("pe-vermelho")'>Pé vermelho</button>
+        </div>
         <a class="repo-link" href="https://github.com/raphaelmoreira/g-ria" target="_blank" rel="noopener noreferrer">Código aberto <span aria-hidden="true">↗</span></a>
     </header>
 
@@ -31,6 +35,8 @@
         <main>
             <section class="welcome" aria-label="Boas-vindas"><div><span class="eyebrow">PUXE UM CAIXOTE E CHEGUE MAIS</span><h1>Bora botar esse trem pra rodar<span>.</span></h1><p>Rabisque em g-RIA, dê partida e veja a prosa acontecer.</p></div><span class="edition">PLAYGROUND<br /><strong>01 / WEB</strong></span></section>
 
+            <div class="playground-grid">
+            <div class="editor-column">
             <section class="editor-panel" aria-label="Editor de código">
                 <div class="panel-bar"><div class="file-tab"><span class="file-icon" aria-hidden="true">{ }</span> @_exemplo.Arquivo @if (_código != _exemplo.Código) { <span class="edited" title="Exemplo alterado">●</span> }</div><button class="text-button" @onclick="Restaurar" disabled="@_rodando">Restaurar exemplo</button></div>
                 <div class="editor-wrap">
@@ -47,6 +53,7 @@
             </section>
 
             <div class="drive-bar"><div class="engine-control"><label for="motor">MOTOR</label><select id="motor" @bind="_caminho" disabled="@_rodando"><option value="@Caminho.Interpretador">Interpretador</option><option value="@Caminho.Bytecode">Compilador + VM</option></select></div><span class="shortcut">Ctrl + Enter pra dar partida</span><button class="run-button" @onclick="Rodar" disabled="@_rodando"><span aria-hidden="true">▶</span> @(_rodando ? "Rodando…" : "Dar partida")</button></div>
+            </div>
 
             <section class="output-panel" aria-label="Resultados da execução">
                 <div class="panel-bar"><h2><span class="terminal-icon" aria-hidden="true">&gt;_</span> Matraca <span class="muted">/ saída</span></h2><div class="output-meta">@if (_tempo is not null) { <span>@_tempo ms</span> }<button class="text-button" @onclick="Limpar" disabled="@_rodando">Limpar</button></div></div>
@@ -63,6 +70,7 @@
                     }
                 </div>
             </section>
+            </div>
             <footer class="bottom-note"><span><span class="status-dot"></span> Seu código não sai do navegador.</span><span>Feito de café, C# e uma boa prosa.</span></footer>
             <p class="limits">Terreiro de experimentos: até 16 mil caracteres, 10 mil instruções por partida e saída limitada. Sem acesso a arquivos ou rede pelo g-RIA.</p>
         </main>
@@ -76,6 +84,7 @@
     private Volta? _volta;
     private bool _rodando;
     private long? _tempo;
+    private string _tema = "bonzao";
     private ElementReference _editor, _linhas;
     private DotNetObjectReference<Oficina>? _referência;
 
@@ -85,6 +94,8 @@
         {
             _referência = DotNetObjectReference.Create(this);
             await JS.InvokeVoidAsync("caranga.preparar", _editor, _linhas, _referência);
+            _tema = await JS.InvokeAsync<string>("carangaTema.atual");
+            StateHasChanged();
         }
         else await JS.InvokeVoidAsync("caranga.sincronizar", _editor);
     }
@@ -93,6 +104,11 @@
     public Consulta Consultar(string fonte, int posição) => Inteligência.Consultar(fonte, posição);
 
     private async Task Explorar() => await JS.InvokeVoidAsync("caranga.sugerir", _editor);
+
+    private async Task MudarTema(string tema)
+    {
+        _tema = await JS.InvokeAsync<string>("carangaTema.aplicar", tema);
+    }
 
     public async ValueTask DisposeAsync()
     {
