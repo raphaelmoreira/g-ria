@@ -23,7 +23,11 @@ main { min-width: 0; }
 .drive-bar { flex-wrap: wrap; padding-bottom: 0; }
 .run-button { margin-left: auto; }
 .shortcut { display: none; }
-.topbar { gap: 24px; }
+.topbar { gap: 24px; min-height: 90px; height: auto; padding-top: 12px; padding-bottom: 12px; }
+.wordmark { flex-direction: column; align-items: flex-start; gap: 6px; flex-shrink: 0; }
+.brand-title { display: inline-flex; align-items: center; gap: 12px; }
+.brand-mark { width: auto; height: auto; padding: 5px 9px; font-size: 22px; letter-spacing: 0; white-space: nowrap; }
+.brand-caption { font-size: 11px; font-weight: 400; letter-spacing: 0; line-height: 1.5; color: var(--muted); }
 .theme-switch { display: inline-flex; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 7px; margin-left: auto; flex-shrink: 0; }
 .theme-switch button { padding: 8px 12px; background: transparent; color: var(--muted); border-radius: 4px; font-size: 11px; white-space: nowrap; }
 .theme-switch button:hover { color: var(--text); }
@@ -36,8 +40,9 @@ main { min-width: 0; }
 }
 @media (max-width: 760px) {
     .topbar { height: auto; min-height: 110px; flex-wrap: wrap; gap: 14px; padding: 14px 18px; }
+    .wordmark { width: 100%; }
     .repo-link { margin-left: auto; }
-    .theme-switch { order: 3; width: 100%; margin-left: 0; }
+    .theme-switch { order: 0; flex: 1; margin-left: 0; }
     .theme-switch button { flex: 1; padding: 9px 8px; }
     .editor-wrap { height: 300px; }
     .playground-grid { gap: 22px; }

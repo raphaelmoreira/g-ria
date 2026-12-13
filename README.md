@@ -1,5 +1,5 @@
 # Mano, seja bem vindo ao g-RIA
-_Reverberação dum Indiscutível Desenvolvimento_
+_Reverberação duma Indiscutível Arenga_
 
 Linguagem de programação singular, de escrita emblemática, semântica prosáica, sintaxe rupestre e ostentação em gírias 
 caboclas é o que você irá encontrar em **g-RIA**. Uma plataforma barroca e descompromissada com a realidade, cuja finalidade 
