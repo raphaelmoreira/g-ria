@@ -108,9 +108,9 @@ public static class Máquina
                             case OpCódigo.ChameEDescarte:
                                 posição = Chamar(operando, posição, código == OpCódigo.ChameEDescarte, origem);
                                 break;
-                            case OpCódigo.Devolva:
-                            case OpCódigo.Volte:
-                                posição = Retornar(código == OpCódigo.Devolva ? Retirar() : null);
+                            case OpCódigo.Devolve:
+                            case OpCódigo.DevolveSemValor:
+                                posição = Retornar(código == OpCódigo.Devolve ? Retirar() : null);
                                 break;
                             case OpCódigo.ArmeTratador:
                                 _tratadores.Push(new(operando, _chamadas.Count, _pilha.Count));
@@ -141,7 +141,7 @@ public static class Máquina
                             case OpCódigo.InvertaSinal:
                                 _pilha.Push(InverterSinal(Retirar()));
                                 break;
-                            case OpCódigo.Negue:
+                            case OpCódigo.Não:
                                 _pilha.Push(!Booleano(Retirar()));
                                 break;
                             case OpCódigo.Some:
@@ -165,9 +165,9 @@ public static class Máquina
                                 if (!Booleano(Retirar()))
                                     posição = operando;
                                 break;
-                            case OpCódigo.CurtoSeFalso:
-                            case OpCódigo.CurtoSeVerdadeiro:
-                                if (Booleano(Espiar()) == (código == OpCódigo.CurtoSeVerdadeiro))
+                            case OpCódigo.E:
+                            case OpCódigo.Ou:
+                                if (Booleano(Espiar()) == (código == OpCódigo.Ou))
                                     posição = operando;
                                 else
                                     _pilha.Pop();
