@@ -20,7 +20,7 @@ Os diagnósticos são clicáveis e selecionam o trecho do código. Nenhum rabisc
 O **Soprar ideias** sugere funções e comandos, como `tocaOBarco`, `contaNoDedo`, `bréca` e `vaza`, com assinatura, explicação e exemplo durante a digitação.
 O painel de detalhes também mostra a categoria. O catálogo vem dos comentários XML do núcleo (`summary`, `remarks`, `example` e metadados `completion`), compilados e incorporados automaticamente ao playground. Edite a documentação junto aos comandos em `Basicão/Lexador.cs` e à instrução `Blá` em `Basicão/Validador.cs`; `Mimimi` herda seu resumo de `Vareiável.Mimimi`. Não existe uma segunda cópia das descrições na interface nem um arquivo XML para atualizar à mão.
 No desktop, código e Matraca ficam lado a lado; no celular, a saída fica abaixo do editor.
-O seletor de visual alterna entre **Sou Foda** (o escuro original) e **Pé Vermeio** (janelas e botões inspirados no Windows 98). A escolha fica salva só neste navegador, sem mexer no seu código.
+O seletor de visual alterna entre **Sou Foda** (o escuro original), **Pé Vermeio** (janelas e botões inspirados no Windows 98) e **Véi paia** (oficina industrial: cobre, canos, saca de café e máquina de escrever). A escolha fica salva só neste navegador, sem mexer no seu código.
 Use **Ctrl+Espaço** (ou o botão) para explorar tudo, **↑/↓** para navegar, **Tab/Enter** para inserir e **Esc** para fechar.
 Reconhece funções nativas como `Blá`, as palavras da linguagem e funções declaradas com `puxadinho` no próprio rabisco, mesmo com código ainda incompleto.
 Para booleanos, use `Sérião` com `éVera` ou `migué`: `Sérião temCor = migué;`.
