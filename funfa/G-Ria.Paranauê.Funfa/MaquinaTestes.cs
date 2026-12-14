@@ -34,13 +34,13 @@ public class MaquinaTestes
     [InlineData("""
         Pingado ordem = 0;
         Pingado resultado = combina(marca(1), marca(2));
-        puxadino marca(n) { ordem = ordem * 10 + n; vaza ordem; }
-        puxadino combina(a, b) { vaza a * 100 + b; }
+        puxadinho marca(n) { ordem = ordem * 10 + n; vaza ordem; }
+        puxadinho combina(a, b) { vaza a * 100 + b; }
         """, 112L)]
     [InlineData("""
         Pingado número = 5;
-        puxadino leia() { vaza número; }
-        puxadino muda(número) {
+        puxadinho leia() { vaza número; }
+        puxadinho muda(número) {
             número = número + 1;
             Pingado temporário = número * 2;
             vaza temporário + leia();
@@ -48,7 +48,7 @@ public class MaquinaTestes
         resultado = muda(número) + muda(número) + número;
         """, 39L)]
     [InlineData("""
-        puxadino ache() {
+        puxadinho ache() {
             contaNoDedo (i = 0; i < 5; i = i + 1) {
                 tocaOBarco (verdadeiro) { sepá (i == 2) { vaza i; } bréca; }
             }
@@ -57,8 +57,8 @@ public class MaquinaTestes
         resultado = ache();
         """, 2L)]
     [InlineData("""
-        puxadino par(n) { sepá (n == 0 ou ímpar(n - 1) == 1) { vaza 1; } vaza 0; }
-        puxadino ímpar(n) { sepá (n != 0 e par(n - 1) == 1) { vaza 1; } vaza 0; }
+        puxadinho par(n) { sepá (n == 0 ou ímpar(n - 1) == 1) { vaza 1; } vaza 0; }
+        puxadinho ímpar(n) { sepá (n != 0 e par(n - 1) == 1) { vaza 1; } vaza 0; }
         resultado = ímpar(31);
         """, 1L)]
     public void PreservaResultadoComQuadrosDeChamada(string fonte, long esperado)
@@ -71,9 +71,9 @@ public class MaquinaTestes
     public void ChamadaComoInstruçãoDescartaValorESaiComOuSemVaza()
     {
         const string fonte = """
-            puxadino eco() { Blá("ô"); }
-            puxadino chega() { vaza; Blá("não"); }
-            puxadino valor() { vaza 5; }
+            puxadinho eco() { Blá("ô"); }
+            puxadinho chega() { vaza; Blá("não"); }
+            puxadinho valor() { vaza 5; }
             último = 1;
             chega();
             eco();
@@ -86,13 +86,13 @@ public class MaquinaTestes
     }
 
     [Theory]
-    [InlineData("puxadino afunda() {\n  afunda();\n}\nafunda();", "GR307")]
-    [InlineData("puxadino afunda(n) { sepá (n == 0) { vaza 0; } vaza afunda(n - 1); }\nx = afunda(32);", "GR307")]
-    [InlineData("puxadino vazia() {}\nx = vazia();", "GR308")]
-    [InlineData("puxadino vazia() { vaza; }\nx = vazia();", "GR308")]
-    [InlineData("puxadino leia() { vaza depois; }\nx = leia();\ndepois = 42;", "GR201")]
-    [InlineData("puxadino conta(n) { vaza 5 / n; }\nx = conta(0);", "GR301")]
-    [InlineData("puxadino eco(n) { Pingado x = n; vaza x; }\nx = eco(falso);", "GR303")]
+    [InlineData("puxadinho afunda() {\n  afunda();\n}\nafunda();", "GR307")]
+    [InlineData("puxadinho afunda(n) { sepá (n == 0) { vaza 0; } vaza afunda(n - 1); }\nx = afunda(32);", "GR307")]
+    [InlineData("puxadinho vazia() {}\nx = vazia();", "GR308")]
+    [InlineData("puxadinho vazia() { vaza; }\nx = vazia();", "GR308")]
+    [InlineData("puxadinho leia() { vaza depois; }\nx = leia();\ndepois = 42;", "GR201")]
+    [InlineData("puxadinho conta(n) { vaza 5 / n; }\nx = conta(0);", "GR301")]
+    [InlineData("puxadinho eco(n) { Pingado x = n; vaza x; }\nx = eco(falso);", "GR303")]
     public void FunçõesPreservamDiagnósticoESaída(string trecho, string código)
     {
         var fonte = "Blá(\"antes\");\n" + trecho + "\nBlá(\"depois\");";
@@ -221,8 +221,8 @@ public class MaquinaTestes
         }
         """)]
     [InlineData("""
-        puxadino explode() { celoko "boom"; }
-        puxadino seguro() {
+        puxadinho explode() { celoko "boom"; }
+        puxadinho seguro() {
             caiDentro {
                 vaza 10 + explode();
             } deuRuim (err) {
@@ -243,7 +243,7 @@ public class MaquinaTestes
         }
         """)]
     [InlineData("""
-        puxadino saiCedo() {
+        puxadinho saiCedo() {
             caiDentro { vaza 5; } deuRuim { vaza 0; }
         }
         Pingado soma = saiCedo();
@@ -262,9 +262,9 @@ public class MaquinaTestes
     [Theory]
     [InlineData("celoko \"Faltou café!\";", "GR309")]
     [InlineData("celoko 123;", "GR303")]
-    [InlineData("puxadino explode() { celoko \"na função\"; }\nexplode();", "GR309")]
+    [InlineData("puxadinho explode() { celoko \"na função\"; }\nexplode();", "GR309")]
     [InlineData("contaNoDedo (i = 0; i < 2; i = i + 1) { caiDentro { bréca; } deuRuim { Blá(\"não\"); } }\nceloko \"fora\";", "GR309")]
-    [InlineData("puxadino sai() { caiDentro { vaza 1; } deuRuim { vaza 0; } }\nx = sai();\nceloko \"fora\";", "GR309")]
+    [InlineData("puxadinho sai() { caiDentro { vaza 1; } deuRuim { vaza 0; } }\nx = sai();\nceloko \"fora\";", "GR309")]
     public void ExceçõesNãoCapturadasPreservamDiagnósticoNoBytecode(string trecho, string código)
     {
         var fonte = "Blá(\"antes\");\n" + trecho + "\nBlá(\"depois\");";

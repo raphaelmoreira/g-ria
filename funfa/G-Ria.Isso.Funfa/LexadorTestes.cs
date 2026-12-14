@@ -149,13 +149,13 @@ public class LexadorTestes
     }
 
     [Fact]
-    public void ReconheceSóAGrafiaExataDePuxadinoComoPalavraReservada()
+    public void ReconheceSóAGrafiaExataDePuxadinhoComoPalavraReservada()
     {
-        var léxico = Lexador.Ler(new Fonte("puxadino função funcao Puxadino"));
+        var léxico = Lexador.Ler(new Fonte("puxadinho puxadino função funcao Puxadinho"));
 
         Assert.Empty(léxico.Diagnósticos);
-        Assert.Equal(new[] { TipoToken.Puxadino, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim },
-            léxico.Tokens.Select(t => t.Tipo));
+        Assert.Equal(new[] { TipoToken.Puxadinho, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome,
+            TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
     }
 
     [Fact]

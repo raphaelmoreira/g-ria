@@ -7,7 +7,7 @@ Com o SDK do .NET 10 instalado, execute os comandos abaixo na raiz do repositór
 Salve este programa em UTF-8 como `prosa.gria` na raiz do repositório:
 
 ```text
-puxadino saúda(nome) {
+puxadinho saúda(nome) {
     vaza "Ô, " + nome + "!";
 }
 Blá(saúda("sô"));

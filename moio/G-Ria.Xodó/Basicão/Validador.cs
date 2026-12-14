@@ -63,8 +63,8 @@ internal sealed class Validador(Validador? anterior = null)
 
     public (ProgramaResolvido Programa, IReadOnlyList<Diagnóstico> Diagnósticos) Resolver(Programa programa)
     {
-        var declarações = new List<Puxadino>();
-        foreach (var declaração in programa.Instruções.OfType<Puxadino>())
+        var declarações = new List<Puxadinho>();
+        foreach (var declaração in programa.Instruções.OfType<Puxadinho>())
         {
             var nome = declaração.Nome;
             if (ÉNativa(nome) || !_funções.TryAdd(nome.Valor!, new(_corpos.Count + declarações.Count, declaração.Parâmetros.Count)))
@@ -74,11 +74,11 @@ internal sealed class Validador(Validador? anterior = null)
         }
 
         var instruções = ResolverInstruções(programa.Instruções);
-        _corpos.AddRange(declarações.Select(ResolverPuxadino));
+        _corpos.AddRange(declarações.Select(ResolverPuxadinho));
         return (new(_quantidadeDeVariáveis, instruções, _corpos), _diagnósticos.AsReadOnly());
     }
 
-    private FunçãoResolvida ResolverPuxadino(Puxadino declaração)
+    private FunçãoResolvida ResolverPuxadinho(Puxadinho declaração)
     {
         _emFunção = true;
         _quantidadeDeLocais = declaração.Parâmetros.Count;

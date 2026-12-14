@@ -34,7 +34,7 @@ public static class Inteligência
         {
             if (tokens[i].Tipo == TipoToken.AbreChave) profundidade++;
             if (tokens[i].Tipo == TipoToken.FechaChave) profundidade--;
-            if (profundidade != 0 || tokens[i].Tipo != TipoToken.Puxadino ||
+            if (profundidade != 0 || tokens[i].Tipo != TipoToken.Puxadinho ||
                 tokens[i + 1].Tipo != TipoToken.Nome || tokens[i + 2].Tipo != TipoToken.AbreParêntese) continue;
             var parâmetros = new List<string>();
             var j = i + 3;
@@ -68,7 +68,7 @@ public static class Inteligência
             if (tokens[i].Tipo == TipoToken.AbreParêntese)
             {
                 var nome = i > 0 && tokens[i - 1].Tipo == TipoToken.Nome ? tokens[i - 1].Valor! : "";
-                var declaração = i >= 2 && tokens[i - 2].Tipo == TipoToken.Puxadino;
+                var declaração = i >= 2 && tokens[i - 2].Tipo == TipoToken.Puxadinho;
                 pilha.Add(!declaração && funções.TryGetValue(nome, out var parâmetros) ? new(nome, parâmetros, 0) : null);
             }
             else if (tokens[i].Tipo == TipoToken.FechaParêntese && pilha.Count > 0) pilha.RemoveAt(pilha.Count - 1);
@@ -109,7 +109,7 @@ public static class Inteligência
                 "dalinha" or "caiDentro" => próximo == TipoToken.AbreChave,
                 "deuRuim" => próximo is TipoToken.AbreParêntese or TipoToken.AbreChave,
                 "Mimimi" or "Pingado" or "Bão" => atribuição,
-                "puxadino" => ÉCabeçalho(próximos),
+                "puxadinho" => ÉCabeçalho(próximos),
                 "vaza" => expressão || próximo == TipoToken.PontoEVírgula,
                 "celoko" => expressão || próximo == TipoToken.PontoEVírgula,
                 "bréca" => próximo == TipoToken.PontoEVírgula,
@@ -117,7 +117,7 @@ public static class Inteligência
                 _ => false
             };
         if (!preservar) return item;
-        var separar = item.Nome is "Mimimi" or "Pingado" or "Bão" or "puxadino" or "e" or "ou" or "não" or "celoko" ||
+        var separar = item.Nome is "Mimimi" or "Pingado" or "Bão" or "puxadinho" or "e" or "ou" or "não" or "celoko" ||
             item.Nome == "vaza" && expressão;
         var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
         return item with { Inserção = inserção, Cursor = inserção.Length };
