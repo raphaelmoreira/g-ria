@@ -36,7 +36,7 @@ internal sealed class Interpretador(
             {
                 string texto => new Vareiável { Mimimi = texto },
                 long inteiro => new Vareiável { Pingado = inteiro },
-                bool booleano => new Vareiável { Bão = booleano },
+                bool booleano => new Vareiável { Sérião = booleano },
                 _ => null
             }, []);
         }
@@ -226,7 +226,7 @@ internal sealed class Interpretador(
                         else
                             _valores.Pop();
                         break;
-                    case ConfereBão:
+                    case ConfereSérião:
                         Booleano(_valores.Peek(), operação.Trecho);
                         break;
                 }
@@ -320,7 +320,7 @@ internal sealed class Interpretador(
     private static TipoAssim TipoDe(object valor) => valor switch
     {
         long => TipoAssim.Pingado,
-        bool => TipoAssim.Bão,
+        bool => TipoAssim.Sérião,
         _ => TipoAssim.Mimimi
     };
 
@@ -339,7 +339,7 @@ internal sealed class Interpretador(
 
     private static bool Booleano(object valor, Trecho trecho)
     {
-        ExigirTipo(valor, TipoAssim.Bão, trecho);
+        ExigirTipo(valor, TipoAssim.Sérião, trecho);
         return (bool)valor;
     }
 

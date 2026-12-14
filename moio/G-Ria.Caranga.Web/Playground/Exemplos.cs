@@ -30,7 +30,7 @@ public static class Exemplos
             """),
         new("É bão ou num é?", "Decisões e booleanos", "decisoes.gria", """
             Pingado temperatura = 32;
-            Bão temCafé = verdadeiro;
+            Sérião temCafé = éVera;
             sepá (temperatura > 30 e temCafé) {
                 Blá("Tá quente, mas café nóis aceita.");
             } dalinha {
@@ -54,7 +54,7 @@ public static class Exemplos
                 vaza "Café passado na hora!";
             }
             caiDentro {
-                Blá(passarCafé(falso));
+                Blá(passarCafé(migué));
             } deuRuim (erro) {
                 Blá("Deu ruim: " + erro);
             }

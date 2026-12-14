@@ -331,7 +331,7 @@ public class CorreTestes
     public void ProseieExecutaSepáSemDalinhaAoReceberLinhaEmBranco()
     {
         var (código, saída, erros) = Execute(["proseie"], """
-            sepá (verdadeiro) { Blá("então"); }
+            sepá (éVera) { Blá("então"); }
 
             Blá("fora");
             """);
@@ -342,8 +342,8 @@ public class CorreTestes
     }
 
     [Theory]
-    [InlineData("verdadeiro", 1)]
-    [InlineData("falso", 10)]
+    [InlineData("éVera", 1)]
+    [InlineData("migué", 10)]
     public void ProseieMantémDalinhaDaPróximaLinhaNoMesmoComando(string condição, int esperado)
     {
         var (código, saída, erros) = Execute(["proseie"], $$"""
@@ -367,7 +367,7 @@ public class CorreTestes
     {
         var (código, saída, erros) = Execute(["proseie"], """
             Mimimi texto = "antes";
-            sepá (verdadeiro) {
+            sepá (éVera) {
                 Blá("então");
             }
             // Ainda tem dalinha.

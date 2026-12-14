@@ -22,7 +22,7 @@ instrução  = tipo atribuição ";"
            | "vaza" [ expressão ] ";"
            | "caiDentro" bloco "deuRuim" [ "(" nome ")" ] bloco
            | "celoko" expressão ";" ;
-tipo       = "Mimimi" | "Pingado" | "Bão" ;
+tipo       = "Mimimi" | "Pingado" | "Sérião" ;
 atribuição = nome "=" expressão ;
 bloco      = "{" { instrução } "}" ;
 expressão  = conjunção { "ou" conjunção } ;
@@ -32,7 +32,7 @@ comparação = soma [ ( "<" | "<=" | ">" | ">=" ) soma ] ;
 soma       = produto { ( "+" | "-" ) produto } ;
 produto    = unário { ( "*" | "/" ) unário } ;
 unário     = ( "-" | "não" ) unário | primário ;
-primário   = texto | inteiro | "verdadeiro" | "falso" | nome | chamada | "(" expressão ")" ;
+primário   = texto | inteiro | "éVera" | "migué" | nome | chamada | "(" expressão ")" ;
 chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 ```
 
@@ -41,7 +41,7 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - Os diagnósticos usam linha e coluna a partir de 1. Os deslocamentos começam em 0, em unidades UTF-16 do texto decodificado, com fim exclusivo.
 - `Pingado` é um inteiro decimal de 64 bits com sinal. A divisão descarta a parte fracionária; dividir por zero ou estourar o intervalo dá erro.
 - O `+` soma dois inteiros ou junta dois textos. Não há conversão automática; `==` e `!=` comparam dois valores do mesmo tipo, e as comparações de ordem são pra inteiros.
-- `Bão` é o tipo de `verdadeiro` e `falso`. Condições e operadores lógicos pedem booleanos. `e` não avalia a direita se a esquerda for falsa; `ou` não avalia a direita se a esquerda for verdadeira.
+- `Sérião` é o tipo de `éVera` e `migué`. Condições e operadores lógicos pedem booleanos. `e` não avalia a direita se a esquerda for falsa; `ou` não avalia a direita se a esquerda for verdadeira.
 - Atribuir a um nome novo cria a variável no escopo atual. Ler antes de definir dá erro. Uma declaração explícita fixa o tipo e, dentro de um bloco, pode esconder um nome de fora. Uma atribuição sem declaração atualiza a variável visível; nomes criados no bloco não saem dele.
 - `contaNoDedo` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `bréca` sai só do laço mais próximo, sem executar o passo.
 - `Blá(texto)` aceita um texto, escreve uma linha e não devolve valor. Por isso ela não pode ser usada como valor de outra expressão.
@@ -62,7 +62,7 @@ Pingado soma = 0;
 contaNoDedo (i = 1; i <= 4; i = i + 1) {
     soma = soma + i;
 }
-sepá (soma == 10 e não falso) {
+sepá (soma == 10 e não migué) {
     Blá("Deu certinho!");
 } dalinha {
     Blá("Uai, essa conta não bateu.");

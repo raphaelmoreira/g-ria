@@ -8,7 +8,7 @@ public class ParserTestes
     [Fact]
     public void RecuperaPontoEVírgulaAntesDoFimDoBlocoSemPerderDalinha()
     {
-        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte("sepá (falso) { bréca } dalinha { Pingado n = 42; }")));
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte("sepá (migué) { bréca } dalinha { Pingado n = 42; }")));
 
         Assert.Equal("GR101", Assert.Single(sintaxe.Diagnósticos).Código);
         var sepá = Assert.IsType<Sepá>(Assert.Single(sintaxe.Programa.Instruções));
@@ -44,7 +44,7 @@ public class ParserTestes
     [Fact]
     public void RecuperaSepáInválidoSemFecharOBlocoExterno()
     {
-        const string rabisco = "sepá (verdadeiro) { sepá () {} Blá(\"dentro\"); } Blá(\"fora\");";
+        const string rabisco = "sepá (éVera) { sepá () {} Blá(\"dentro\"); } Blá(\"fora\");";
         var sintaxe = Parser.Ler(Lexador.Ler(new Fonte(rabisco)));
 
         Assert.Equal("GR104", Assert.Single(sintaxe.Diagnósticos).Código);

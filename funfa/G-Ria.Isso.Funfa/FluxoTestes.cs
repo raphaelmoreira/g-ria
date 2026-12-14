@@ -24,19 +24,19 @@ public class FluxoTestes
 
     [Theory]
     [InlineData("1 + 2 * 3 >= 7 e 4 < 5", true)]
-    [InlineData("verdadeiro ou falso e falso", true)]
-    [InlineData("falso e (1 / 0 == 0)", false)]
-    [InlineData("verdadeiro ou (1 / 0 == 0)", true)]
-    [InlineData("(falso ou verdadeiro) e não (verdadeiro == falso)", true)]
+    [InlineData("éVera ou migué e migué", true)]
+    [InlineData("migué e (1 / 0 == 0)", false)]
+    [InlineData("éVera ou (1 / 0 == 0)", true)]
+    [InlineData("(migué ou éVera) e não (éVera == migué)", true)]
     [InlineData("(\"a\" + \"b\") == \"ab\" e \"a\" != \"A\"", true)]
-    public void CalculaBãoComPrecedênciaECurtoCircuito(string expressão, bool esperado)
+    public void CalculaSériãoComPrecedênciaECurtoCircuito(string expressão, bool esperado)
     {
-        var retorno = Pasquale.Vai.DaALetra($"Bão conta = {expressão};");
+        var retorno = Pasquale.Vai.DaALetra($"Sérião conta = {expressão};");
 
         Assert.Empty(retorno.Diagnósticos);
         var valor = Assert.IsType<Vareiável>(retorno.Resultado);
-        Assert.Equal(TipoAssim.Bão, valor.TipoAssim);
-        Assert.Equal(esperado, valor.Bão);
+        Assert.Equal(TipoAssim.Sérião, valor.TipoAssim);
+        Assert.Equal(esperado, valor.Sérião);
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public class FluxoTestes
         var retorno = Pasquale.Vai.DaALetra("""
             Mimimi texto = "fora";
             Mimimi saída = "";
-            sepá (verdadeiro) {
+            sepá (éVera) {
                 Mimimi texto = texto + " e dentro";
                 saída = texto;
             } dalinha {
@@ -80,15 +80,15 @@ public class FluxoTestes
     }
 
     [Theory]
-    [InlineData("sepá (verdadeiro) { local = 1; } res = local;", "GR201", "local")]
+    [InlineData("sepá (éVera) { local = 1; } res = local;", "GR201", "local")]
     [InlineData("contaNoDedo (i = 0; i < 1; i = i + 1) {} res = i;", "GR201", "i")]
-    [InlineData("sepá (falso) { bréca; }", "GR206", "bréca;")]
-    [InlineData("Pingado x = 1; x = falso;", "GR303", "falso")]
-    [InlineData("Bão x = 1;", "GR303", "1")]
+    [InlineData("sepá (migué) { bréca; }", "GR206", "bréca;")]
+    [InlineData("Pingado x = 1; x = migué;", "GR303", "migué")]
+    [InlineData("Sérião x = 1;", "GR303", "1")]
     [InlineData("Mimimi x = \"Oi\" + 2;", "GR303", "\"Oi\" + 2")]
     [InlineData("sepá (1) {}", "GR303", "1")]
-    [InlineData("res = verdadeiro e 1;", "GR303", "1")]
-    [InlineData("res = falso ou (1 / 0 == 0);", "GR301", "/")]
+    [InlineData("res = éVera e 1;", "GR303", "1")]
+    [InlineData("res = migué ou (1 / 0 == 0);", "GR301", "/")]
     [InlineData("res = 8 / 0;", "GR301", "/")]
     [InlineData("res = 9223372036854775808;", "GR109", "9223372036854775808")]
     [InlineData("res = 9223372036854775807 + 1;", "GR302", "9223372036854775807 + 1")]
@@ -107,18 +107,18 @@ public class FluxoTestes
     [Fact]
     public void ContaCadaTesteDeCondiçãoMesmoQuandoOCorpoDoLaçoEstáVazio()
     {
-        var retorno = Pasquale.Vai.DaALetra("Blá(\"antes\"); tocaOBarco (verdadeiro) {}", null, new(3));
+        var retorno = Pasquale.Vai.DaALetra("Blá(\"antes\"); tocaOBarco (éVera) {}", null, new(3));
 
         Assert.Null(retorno.Resultado);
         Assert.Equal("antes", Assert.Single(retorno.Saída));
         Assert.Equal("GR304", Assert.Single(retorno.Diagnósticos).Código);
-        Assert.Empty(Pasquale.Vai.DaALetra("tocaOBarco (falso) {}", null, new(1)).Diagnósticos);
+        Assert.Empty(Pasquale.Vai.DaALetra("tocaOBarco (migué) {}", null, new(1)).Diagnósticos);
     }
 
     [Fact]
     public void LimitePadrãoParaCrescimentoExponencialDeTextoAntesDoLimiteDeInstruções()
     {
-        const string rabisco = "Mimimi x = \"a\"; tocaOBarco (verdadeiro) { x = x + x; }";
+        const string rabisco = "Mimimi x = \"a\"; tocaOBarco (éVera) { x = x + x; }";
         var retorno = Pasquale.Vai.DaALetra(rabisco);
 
         Assert.Null(retorno.Resultado);
@@ -154,7 +154,7 @@ public class FluxoTestes
     {
         using var cancelamento = new CancellationTokenSource();
         var saída = new SaídaQueCancela(cancelamento);
-        var retorno = Pasquale.Vai.DaALetra("tocaOBarco (verdadeiro) { Blá(\"uma vez\"); }",
+        var retorno = Pasquale.Vai.DaALetra("tocaOBarco (éVera) { Blá(\"uma vez\"); }",
             saída, new(), cancelamento.Token);
 
         Assert.Equal("uma vez", Assert.Single(retorno.Saída));

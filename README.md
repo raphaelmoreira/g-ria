@@ -23,6 +23,7 @@ No desktop, código e Matraca ficam lado a lado; no celular, a saída fica abaix
 O seletor de visual alterna entre **Sou Foda** (o escuro original) e **Pé Vermeio** (janelas e botões inspirados no Windows 98). A escolha fica salva só neste navegador, sem mexer no seu código.
 Use **Ctrl+Espaço** (ou o botão) para explorar tudo, **↑/↓** para navegar, **Tab/Enter** para inserir e **Esc** para fechar.
 Reconhece `Blá`, as palavras da linguagem e funções declaradas com `puxadinho` no próprio rabisco, mesmo com código ainda incompleto.
+Para booleanos, use `Sérião` com `éVera` ou `migué`: `Sérião temCor = migué;`.
 Ao abrir uma chamada, mostra os parâmetros e destaca o argumento atual. Não oferece sugestões dentro de textos ou comentários.
 
 O primeiro acesso baixa o runtime .NET; depois é só prosear. O playground limita fonte, instruções, texto e saída para não engasgar a aba.

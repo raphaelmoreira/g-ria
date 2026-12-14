@@ -25,9 +25,9 @@ public class MaquinaTestes
     [InlineData("")]
     [InlineData("Mimimi x = (\"ó\" + \"lá\") + \"\";")]
     [InlineData("Pingado x = -8 / 2;")]
-    [InlineData("Bão x = não (3 > 5) e (\"o\" + \"i\") == \"oi\";")]
-    [InlineData("x = falso e (1 / 0 == 0);")]
-    [InlineData("x = verdadeiro ou (1 / 0 == 0);")]
+    [InlineData("Sérião x = não (3 > 5) e (\"o\" + \"i\") == \"oi\";")]
+    [InlineData("x = migué e (1 / 0 == 0);")]
+    [InlineData("x = éVera ou (1 / 0 == 0);")]
     public void PreservaResultadoInclusiveAoPularExpressão(string fonte) => ConfiraParidade(fonte);
 
     [Theory]
@@ -50,7 +50,7 @@ public class MaquinaTestes
     [InlineData("""
         puxadinho ache() {
             contaNoDedo (i = 0; i < 5; i = i + 1) {
-                tocaOBarco (verdadeiro) { sepá (i == 2) { vaza i; } bréca; }
+                tocaOBarco (éVera) { sepá (i == 2) { vaza i; } bréca; }
             }
             vaza -1;
         }
@@ -92,7 +92,7 @@ public class MaquinaTestes
     [InlineData("puxadinho vazia() { vaza; }\nx = vazia();", "GR308")]
     [InlineData("puxadinho leia() { vaza depois; }\nx = leia();\ndepois = 42;", "GR201")]
     [InlineData("puxadinho conta(n) { vaza 5 / n; }\nx = conta(0);", "GR301")]
-    [InlineData("puxadinho eco(n) { Pingado x = n; vaza x; }\nx = eco(falso);", "GR303")]
+    [InlineData("puxadinho eco(n) { Pingado x = n; vaza x; }\nx = eco(migué);", "GR303")]
     public void FunçõesPreservamDiagnósticoESaída(string trecho, string código)
     {
         var fonte = "Blá(\"antes\");\n" + trecho + "\nBlá(\"depois\");";
@@ -112,13 +112,13 @@ public class MaquinaTestes
     [InlineData("x = 9223372036854775807 * 2;", "GR302")]
     [InlineData("x = -9223372036854775808 / -1;", "GR302")]
     [InlineData("x = --9223372036854775808;", "GR302")]
-    [InlineData("Pingado x = 1; x = falso;", "GR303")]
-    [InlineData("Bão x = 1;", "GR303")]
+    [InlineData("Pingado x = 1; x = migué;", "GR303")]
+    [InlineData("Sérião x = 1;", "GR303")]
     [InlineData("Mimimi x = \"oi\" + 2;", "GR303")]
     [InlineData("Blá(1);", "GR303")]
     [InlineData("sepá (1) {}", "GR303")]
-    [InlineData("x = verdadeiro e 1;", "GR303")]
-    [InlineData("x = falso ou (1 / 0 == 0);", "GR301")]
+    [InlineData("x = éVera e 1;", "GR303")]
+    [InlineData("x = migué ou (1 / 0 == 0);", "GR301")]
     public void FalhasDeExecuçãoPreservamDiagnósticoESaídaAnterior(string instrução, string código)
     {
         var fonte = "outro = 5; Blá(\"antes\"); " + instrução + " Blá(\"depois\");";
@@ -150,7 +150,7 @@ public class MaquinaTestes
 
         ConfiraFalha(Máquina.Rode(bytecode, null, new(2)), "GR304", "Vixe, a execução bateu no limite de instruções.");
         Assert.Equal(10L, Máquina.Rode(bytecode, null, new(3)).Resultado?.Pingado);
-        ConfiraFalha(Máquina.Rode(Compile("tocaOBarco (verdadeiro) {}"), null, new(20)),
+        ConfiraFalha(Máquina.Rode(Compile("tocaOBarco (éVera) {}"), null, new(20)),
             "GR304", "Vixe, a execução bateu no limite de instruções.");
     }
 
@@ -280,7 +280,7 @@ public class MaquinaTestes
     [Fact]
     public void DeuRuimNaVmNãoCapturaLimitesDoHost()
     {
-        var laço = CompileELê("caiDentro { tocaOBarco (verdadeiro) { } } deuRuim { Blá(\"pegou\"); }");
+        var laço = CompileELê("caiDentro { tocaOBarco (éVera) { } } deuRuim { Blá(\"pegou\"); }");
         var resultadoLaço = Máquina.Rode(laço, null, new(50));
         Assert.Empty(resultadoLaço.Saída);
         Assert.Equal("GR304", Assert.Single(resultadoLaço.Diagnósticos).Código);
@@ -302,7 +302,7 @@ public class MaquinaTestes
         Assert.Equal(esperado.Resultado?.TipoAssim, resultado.Resultado?.TipoAssim);
         Assert.Equal(esperado.Resultado?.Mimimi, resultado.Resultado?.Mimimi);
         Assert.Equal(esperado.Resultado?.Pingado, resultado.Resultado?.Pingado);
-        Assert.Equal(esperado.Resultado?.Bão, resultado.Resultado?.Bão);
+        Assert.Equal(esperado.Resultado?.Sérião, resultado.Resultado?.Sérião);
     }
 
     private static Bytecode CompileELê(string fonte)

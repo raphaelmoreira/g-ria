@@ -248,7 +248,7 @@ public class ExceçõesTestes
     public void DeuRuimNãoCapturaLimitesDoHostNemCancelamento()
     {
         var limiteInstruções = Pasquale.Vai.DaALetra(
-            "caiDentro { tocaOBarco (verdadeiro) { } } deuRuim { Blá(\"pegou\"); }",
+            "caiDentro { tocaOBarco (éVera) { } } deuRuim { Blá(\"pegou\"); }",
             null, new(50));
         Assert.Empty(limiteInstruções.Saída);
         Assert.Equal("GR304", Assert.Single(limiteInstruções.Diagnósticos).Código);

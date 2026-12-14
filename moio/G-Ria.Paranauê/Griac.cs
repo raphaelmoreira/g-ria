@@ -10,7 +10,7 @@ public static class Griac
     public const string Extensão = ".griac";
     private static ReadOnlySpan<byte> Marca => "GRIA"u8;
 
-    private enum Etiqueta : byte { Mimimi = 1, Pingado = 2, Bão = 3 }
+    private enum Etiqueta : byte { Mimimi = 1, Pingado = 2, Sérião = 3 }
 
     public static void GraveAtomicamente(Bytecode bytecode, string destino, Action<string>? aoFalharLimpeza = null)
     {
@@ -65,7 +65,7 @@ public static class Griac
                     saída.Write(inteiro);
                     break;
                 case bool booleano:
-                    saída.Write((byte)Etiqueta.Bão);
+                    saída.Write((byte)Etiqueta.Sérião);
                     saída.Write(booleano);
                     break;
                 default:
@@ -123,11 +123,11 @@ public static class Griac
                 {
                     Etiqueta.Mimimi => LeiaTexto(entrada),
                     Etiqueta.Pingado => entrada.ReadInt64(),
-                    Etiqueta.Bão => entrada.ReadByte() switch
+                    Etiqueta.Sérião => entrada.ReadByte() switch
                     {
                         0 => false,
                         1 => true,
-                        _ => throw new InvalidDataException("Uai, esse Bão do .griac não é 0 nem 1.")
+                        _ => throw new InvalidDataException("Uai, esse Sérião do .griac não é 0 nem 1.")
                     },
                     _ => throw new InvalidDataException("Uai, não conheço esse tipo de constante do .griac.")
                 });
@@ -166,7 +166,7 @@ public static class Griac
             {
                 var op = (OpCódigo)entrada.ReadByte();
                 var operando = entrada.ReadInt32();
-                if (!Enum.IsDefined(op) || (versão == VersãoSemFunções && op > OpCódigo.ConfiraBão))
+                if (!Enum.IsDefined(op) || (versão == VersãoSemFunções && op > OpCódigo.ConfiraSérião))
                     throw new InvalidDataException($"Uai, não conheço a ordem {(byte)op} do .griac.");
                 var emFunção = i < início;
                 var fimDoTrecho = emFunção
@@ -176,9 +176,9 @@ public static class Griac
                 {
                     OpCódigo.Empilhe => operando >= 0 && operando < quantidadeDeConstantes,
                     OpCódigo.Carregue or OpCódigo.Guarde or OpCódigo.GuardeMimimi or OpCódigo.GuardePingado
-                        or OpCódigo.GuardeBão => operando >= 0 && operando < compartimentos,
+                        or OpCódigo.GuardeSérião => operando >= 0 && operando < compartimentos,
                     OpCódigo.CarregueLocal or OpCódigo.GuardeLocal or OpCódigo.GuardeMimimiLocal
-                        or OpCódigo.GuardePingadoLocal or OpCódigo.GuardeBãoLocal
+                        or OpCódigo.GuardePingadoLocal or OpCódigo.GuardeSériãoLocal
                         => emFunção && operando >= 0 && operando < funções[índiceDaFunção].QuantidadeDeLocais,
                     OpCódigo.Chame or OpCódigo.ChameEDescarte => operando >= 0 && operando < funções.Count,
                     OpCódigo.Vaza or OpCódigo.VazaSemValor => emFunção && operando == 0,

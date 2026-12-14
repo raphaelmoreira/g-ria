@@ -99,11 +99,11 @@ public static class Compilador
                 (true, TipoAssim.Nem) => OpCódigo.Guarde,
                 (true, TipoAssim.Mimimi) => OpCódigo.GuardeMimimi,
                 (true, TipoAssim.Pingado) => OpCódigo.GuardePingado,
-                (true, TipoAssim.Bão) => OpCódigo.GuardeBão,
+                (true, TipoAssim.Sérião) => OpCódigo.GuardeSérião,
                 (false, TipoAssim.Nem) => OpCódigo.GuardeLocal,
                 (false, TipoAssim.Mimimi) => OpCódigo.GuardeMimimiLocal,
                 (false, TipoAssim.Pingado) => OpCódigo.GuardePingadoLocal,
-                (false, TipoAssim.Bão) => OpCódigo.GuardeBãoLocal,
+                (false, TipoAssim.Sérião) => OpCódigo.GuardeSériãoLocal,
                 _ => throw new InvalidOperationException($"Tipo resolvido inesperado: {guarda.Tipo}.")
             };
             Emitir(código, guarda.Destino.Posição, guarda.Valor.Trecho);
@@ -203,8 +203,8 @@ public static class Compilador
                         Emitir(salto.Valor ? OpCódigo.Ou : OpCódigo.E,
                             começo + salto.Destino, operação.Trecho);
                         break;
-                    case ConfereBão:
-                        Emitir(OpCódigo.ConfiraBão, trecho: operação.Trecho);
+                    case ConfereSérião:
+                        Emitir(OpCódigo.ConfiraSérião, trecho: operação.Trecho);
                         break;
                     default:
                         throw new InvalidOperationException($"Operação resolvida inesperada: {operação.GetType().Name}.");

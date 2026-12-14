@@ -74,7 +74,7 @@ public static class Máquina
                                 {
                                     string texto => new Vareiável { Mimimi = texto },
                                     long inteiro => new Vareiável { Pingado = inteiro },
-                                    bool booleano => new Vareiável { Bão = booleano },
+                                    bool booleano => new Vareiável { Sérião = booleano },
                                     _ => null
                                 }, _linhas.AsReadOnly(), []);
                             case OpCódigo.Empilhe:
@@ -95,13 +95,13 @@ public static class Máquina
                             case OpCódigo.Guarde:
                             case OpCódigo.GuardeMimimi:
                             case OpCódigo.GuardePingado:
-                            case OpCódigo.GuardeBão:
+                            case OpCódigo.GuardeSérião:
                                 Guardar(código, operando, _globais);
                                 break;
                             case OpCódigo.GuardeLocal:
                             case OpCódigo.GuardeMimimiLocal:
                             case OpCódigo.GuardePingadoLocal:
-                            case OpCódigo.GuardeBãoLocal:
+                            case OpCódigo.GuardeSériãoLocal:
                                 Guardar(código, operando, _chamadas.Peek().Locais);
                                 break;
                             case OpCódigo.Chame:
@@ -172,7 +172,7 @@ public static class Máquina
                                 else
                                     _pilha.Pop();
                                 break;
-                            case OpCódigo.ConfiraBão:
+                            case OpCódigo.ConfiraSérião:
                                 Booleano(Espiar());
                                 break;
                             default:
@@ -259,7 +259,7 @@ public static class Máquina
             {
                 OpCódigo.GuardeMimimi or OpCódigo.GuardeMimimiLocal => TipoAssim.Mimimi,
                 OpCódigo.GuardePingado or OpCódigo.GuardePingadoLocal => TipoAssim.Pingado,
-                OpCódigo.GuardeBão or OpCódigo.GuardeBãoLocal => TipoAssim.Bão,
+                OpCódigo.GuardeSérião or OpCódigo.GuardeSériãoLocal => TipoAssim.Sérião,
                 _ => TipoAssim.Nem
             };
             if (tipo != TipoAssim.Nem)
@@ -338,7 +338,7 @@ public static class Máquina
         private static TipoAssim TipoDe(object valor) => valor switch
         {
             long => TipoAssim.Pingado,
-            bool => TipoAssim.Bão,
+            bool => TipoAssim.Sérião,
             _ => TipoAssim.Mimimi
         };
 
@@ -357,7 +357,7 @@ public static class Máquina
 
         private static bool Booleano(object valor)
         {
-            ExigirTipo(valor, TipoAssim.Bão);
+            ExigirTipo(valor, TipoAssim.Sérião);
             return (bool)valor;
         }
 
