@@ -65,14 +65,14 @@ public enum TipoToken
     /// </completion>
     /// <example><code>tocaOBarco (n &lt; 5) { n = n + 1; }</code></example>
     TocaOBarco,
-    /// <summary>Divide a marmita em três partes desiguais: faz a atribuição inicial uma vez, testa a condição antes de cada volta e só dá o passo depois do bloco.</summary>
+    /// <summary>Com <b>contaNoDedo</b>, dá pra contar as voltas sem perder a conta, sô: faz a atribuição inicial uma vez, testa a condição antes de cada volta e só dá o passo depois do bloco.</summary>
     /// <remarks>Deu <b>falso</b> no teste? Acabou o rodopio. Nome novo no cabeçalho fica no laço, que o escopo num é a casa da mãe Joana.</remarks>
-    /// <completion nome="percorre" categoria="Laço" ordem="7">
-    /// <assinatura>percorre (início; condição; passo) { ... }</assinatura><insercao>percorre (i = 0; i &lt; |; i = i + 1) {&#10;    &#10;}</insercao>
+    /// <completion nome="contaNoDedo" categoria="Laço" ordem="7">
+    /// <assinatura>contaNoDedo (início; condição; passo) { ... }</assinatura><insercao>contaNoDedo (i = 0; i &lt; |; i = i + 1) {&#10;    &#10;}</insercao>
     /// </completion>
-    /// <example><code>percorre (i = 0; i &lt; 5; i = i + 1) { Blá("Oi!"); }</code></example>
-    Percorre,
-    /// <summary>Puxa o freio de mão do laço mais de dentro: sai dele na hora. Num <b>percorre</b>, nem executa o passo dessa volta. É de dar tranco no espírito.</summary>
+    /// <example><code>contaNoDedo (i = 0; i &lt; 5; i = i + 1) { Blá("Oi!"); }</code></example>
+    ContaNoDedo,
+    /// <summary>Puxa o freio de mão do laço mais de dentro: sai dele na hora. Num <b>contaNoDedo</b>, nem executa o passo dessa volta. É de dar tranco no espírito.</summary>
     /// <completion nome="pare" categoria="Controle" ordem="8">
     /// <assinatura>pare;</assinatura><insercao>pare;|</insercao>
     /// </completion>
@@ -206,7 +206,7 @@ public static class Lexador
                         "sepá" => TipoToken.Sepá,
                         "dalinha" => TipoToken.Dalinha,
                         "tocaOBarco" => TipoToken.TocaOBarco,
-                        "percorre" => TipoToken.Percorre,
+                        "contaNoDedo" => TipoToken.ContaNoDedo,
                         "pare" => TipoToken.Pare,
                         "função" => TipoToken.Função,
                         "devolve" => TipoToken.Devolve,

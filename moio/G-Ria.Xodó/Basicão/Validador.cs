@@ -20,7 +20,7 @@ internal abstract record LaçoResolvido(Guarda? Início, ExpressãoResolvida Con
     IReadOnlyList<InstruçãoResolvida> Corpo, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record TocaOBarcoResolvido(ExpressãoResolvida Condição, IReadOnlyList<InstruçãoResolvida> Corpo,
     Trecho Trecho) : LaçoResolvido(null, Condição, null, Corpo, Trecho);
-internal sealed record PercorreResolvido(Guarda Início, ExpressãoResolvida Condição, Guarda Passo,
+internal sealed record ContaNoDedoResolvido(Guarda Início, ExpressãoResolvida Condição, Guarda Passo,
     IReadOnlyList<InstruçãoResolvida> Corpo, Trecho Trecho) : LaçoResolvido(Início, Condição, Passo, Corpo, Trecho);
 internal sealed record PareResolvido(Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record DevolveResolvido(ExpressãoResolvida? Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
@@ -123,8 +123,8 @@ internal sealed class Validador(Validador? anterior = null)
                     var condição = ResolverExpressão(tocaOBarco.Condição);
                     resolvidas.Add(new TocaOBarcoResolvido(condição, ResolverCorpoDeLaço(tocaOBarco.Corpo), tocaOBarco.Trecho));
                     break;
-                case Percorre percorre:
-                    resolvidas.Add(ResolverPercorre(percorre));
+                case ContaNoDedo contaNoDedo:
+                    resolvidas.Add(ResolverContaNoDedo(contaNoDedo));
                     break;
                 case Pare pare:
                     if (_laços == 0)
@@ -182,15 +182,15 @@ internal sealed class Validador(Validador? anterior = null)
         return new(corpo, erro, deuRuim, caiDentro.Trecho);
     }
 
-    private PercorreResolvido ResolverPercorre(Percorre percorre)
+    private ContaNoDedoResolvido ResolverContaNoDedo(ContaNoDedo contaNoDedo)
     {
         _escopos.Add(new(StringComparer.Ordinal));
-        var início = ResolverAtribuição(percorre.Início);
-        var condição = ResolverExpressão(percorre.Condição);
-        var corpo = ResolverCorpoDeLaço(percorre.Corpo);
-        var passo = ResolverAtribuição(percorre.Passo);
+        var início = ResolverAtribuição(contaNoDedo.Início);
+        var condição = ResolverExpressão(contaNoDedo.Condição);
+        var corpo = ResolverCorpoDeLaço(contaNoDedo.Corpo);
+        var passo = ResolverAtribuição(contaNoDedo.Passo);
         _escopos.RemoveAt(_escopos.Count - 1);
-        return new(início, condição, passo, corpo, percorre.Trecho);
+        return new(início, condição, passo, corpo, contaNoDedo.Trecho);
     }
 
     private Variável? Procurar(string nome)

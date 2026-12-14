@@ -71,7 +71,7 @@ public class CompiladorTestes
     public void PareSaiSóDoLaçoMaisInternoEPulaOPasso()
     {
         var bytecode = CompilarELer("""
-            percorre (i = 0; i < 2; i = i + 1) {
+            contaNoDedo (i = 0; i < 2; i = i + 1) {
                 tocaOBarco (verdadeiro) { pare; }
                 pare;
             }

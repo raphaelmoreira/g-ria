@@ -49,7 +49,7 @@ public class MaquinaTestes
         """, 39L)]
     [InlineData("""
         função ache() {
-            percorre (i = 0; i < 5; i = i + 1) {
+            contaNoDedo (i = 0; i < 5; i = i + 1) {
                 tocaOBarco (verdadeiro) { sepá (i == 2) { devolve i; } pare; }
             }
             devolve -1;
@@ -247,7 +247,7 @@ public class MaquinaTestes
             caiDentro { devolve 5; } deuRuim { devolve 0; }
         }
         Pingado soma = saiCedo();
-        percorre (i = 0; i < 4; i = i + 1) {
+        contaNoDedo (i = 0; i < 4; i = i + 1) {
             caiDentro {
                 sepá (i == 2) { pare; }
                 soma = soma + i;
@@ -263,7 +263,7 @@ public class MaquinaTestes
     [InlineData("celoko \"Faltou café!\";", "GR309")]
     [InlineData("celoko 123;", "GR303")]
     [InlineData("função explode() { celoko \"na função\"; }\nexplode();", "GR309")]
-    [InlineData("percorre (i = 0; i < 2; i = i + 1) { caiDentro { pare; } deuRuim { Blá(\"não\"); } }\nceloko \"fora\";", "GR309")]
+    [InlineData("contaNoDedo (i = 0; i < 2; i = i + 1) { caiDentro { pare; } deuRuim { Blá(\"não\"); } }\nceloko \"fora\";", "GR309")]
     [InlineData("função sai() { caiDentro { devolve 1; } deuRuim { devolve 0; } }\nx = sai();\nceloko \"fora\";", "GR309")]
     public void ExceçõesNãoCapturadasPreservamDiagnósticoNoBytecode(string trecho, string código)
     {

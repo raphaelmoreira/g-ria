@@ -14,6 +14,7 @@ public class PlaygroundTestes
         {
             new[] { "Ô, mundo!", "A Caranga tá rodando no navegador, sô." },
             new[] { "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Passa o bolo de fubá!" },
+            new[] { "Saiu uma fornada de pão de queijo!", "Saiu uma fornada de pão de queijo!", "Saiu uma fornada de pão de queijo!", "Agora pode apagar o forno, sô." },
             new[] { "Tá quente, mas café nóis aceita." },
             new[] { "Fatorial de 5 deu 120. Certinho, sô!" },
             new[] { "Deu ruim: Acabou o pó de café, sô!" }
@@ -58,6 +59,16 @@ public class PlaygroundTestes
         var volta = Motor.Rode("enquanto (falso) {}", caminho);
         Assert.Equal("GR101", Assert.Single(volta.Diagnósticos).Código);
         Assert.Equal("GR202", Assert.Single(Motor.Rode("enquanto(falso);", caminho).Diagnósticos).Código);
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
+    public void PercorreNaoEApelidoDoLaco(Caminho caminho)
+    {
+        var volta = Motor.Rode("percorre (i = 0; i < 2; i = i + 1) {}", caminho);
+        Assert.Contains(volta.Diagnósticos, d => d.Código == "GR105");
+        Assert.Equal("GR202", Assert.Single(Motor.Rode("percorre(0);", caminho).Diagnósticos).Código);
     }
 
     [Theory]

@@ -21,6 +21,12 @@ public static class Exemplos
             }
             Blá("Passa o bolo de fubá!");
             """),
+        new("Pão de queijo na conta", "Laço com contaNoDedo", "pao-de-queijo.gria", """
+            contaNoDedo (fornada = 1; fornada <= 3; fornada = fornada + 1) {
+                Blá("Saiu uma fornada de pão de queijo!");
+            }
+            Blá("Agora pode apagar o forno, sô.");
+            """),
         new("É bão ou num é?", "Decisões e booleanos", "decisoes.gria", """
             Pingado temperatura = 32;
             Bão temCafé = verdadeiro;
