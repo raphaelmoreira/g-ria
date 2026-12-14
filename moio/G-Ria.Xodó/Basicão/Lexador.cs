@@ -35,13 +35,13 @@ public enum TipoToken
     /// <example><code>Sérião temCafé = éVera;</code></example>
     Sérião,
     Inteiro,
-    /// <summary>«Sim, rapá, é isso mermo»: é o valor afirmativo do tipo <b>Sérião</b>. Se for ele o resultado da condição do <b>sepá</b>, o bloco roda, zoião estalado e tudo.</summary>
+    /// <summary><b>éVera</b> é o «sim, rapá, é isso mermo» do tipo <b>Sérião</b>. Se o teste do <b>sepá</b> der <b>éVera</b>, o bloco roda, zoião estalado e tudo. Não confunda com <b>migué</b>, que é caô.</summary>
     /// <completion nome="éVera" categoria="Valor" ordem="14">
     /// <assinatura>éVera</assinatura><insercao>éVera|</insercao>
     /// </completion>
     /// <example><code>Sérião pronto = éVera;</code></example>
     ÉVera,
-    /// <summary><b>migué</b> é o valor falso do tipo <b>Sérião</b>. Se o teste do <b>sepá</b> vier com esse caô, o bloco nem sai do caixote. Quem roda é o <b>dalinha</b>, se houver.</summary>
+    /// <summary><b>migué</b> é o valor falso do tipo <b>Sérião</b>, o avesso de <b>éVera</b>. Se o teste do <b>sepá</b> vier com esse caô, o bloco nem sai do caixote. Quem roda é o <b>dalinha</b>, se houver.</summary>
     /// <completion nome="migué" categoria="Valor" ordem="15">
     /// <assinatura>migué</assinatura><insercao>migué|</insercao>
     /// </completion>

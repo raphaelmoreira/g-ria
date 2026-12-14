@@ -78,6 +78,13 @@ public class InteligênciaTestes
         Assert.Equal("Sérião nome = condição;", tipoBooleano.Assinatura);
         Assert.Equal(new[] { "Sérião", "éVera", "migué" },
             tipoBooleano.Negritos.Select(n => tipoBooleano.Descrição.Substring(n.Início, n.Comprimento)));
+        foreach (var nome in new[] { "éVera", "migué" })
+        {
+            var literal = Assert.Single(consulta.Sugestões, s => s.Nome == nome);
+            var negritos = literal.Negritos.Select(n => literal.Descrição.Substring(n.Início, n.Comprimento)).ToArray();
+            Assert.Contains("éVera", negritos);
+            Assert.Contains("migué", negritos);
+        }
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "se" or "senão" or "escreva" or "try" or "catch" or "throw");
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "enquanto");
         var laço = Assert.Single(consulta.Sugestões, s => s.Nome == "tocaOBarco");
