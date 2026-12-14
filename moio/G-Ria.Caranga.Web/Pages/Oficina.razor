@@ -44,7 +44,10 @@
                 <div class="editor-wrap">
                     @{ var quantidadeDeLinhas = _código.Count(c => c == '\n') + 1; }
                     <div class="line-numbers" aria-hidden="true" @ref="_linhas">@for (var i = 1; i <= quantidadeDeLinhas; i++) { <div>@i</div> }</div>
-                    <textarea @ref="_editor" aria-label="Seu código g-RIA" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="ideias-lista" aria-expanded="false" aria-describedby="ideias-dica" value="@_código" @oninput="Editar" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" readonly="@_rodando"></textarea>
+                    <div class="editor-stage">
+                        <pre class="editor-highlight" aria-hidden="true" @ref="_destaque">@foreach (var segmento in Coloração.Colorir(_código)) { if (segmento.Classe is null) { @segmento.Texto } else { <span class="@segmento.Classe">@segmento.Texto</span> } }@("\n")</pre>
+                        <textarea @ref="_editor" aria-label="Seu código g-RIA" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="ideias-lista" aria-expanded="false" aria-describedby="ideias-dica" value="@_código" @oninput="Editar" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" readonly="@_rodando"></textarea>
+                    </div>
                 </div>
                 <div id="ideias" class="intellisense" hidden>
                     <div class="completion-body" hidden><div id="ideias-lista" class="completion-list" role="listbox" aria-label="Funções e comandos g-RIA"></div><div class="completion-detail"></div></div>
@@ -87,7 +90,7 @@
     private bool _rodando;
     private long? _tempo;
     private string _tema = "bonzao";
-    private ElementReference _editor, _linhas;
+    private ElementReference _editor, _linhas, _destaque;
     private DotNetObjectReference<Oficina>? _referência;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -95,7 +98,7 @@
         if (firstRender)
         {
             _referência = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("caranga.preparar", _editor, _linhas, _referência);
+            await JS.InvokeVoidAsync("caranga.preparar", _editor, _linhas, _destaque, _referência);
             _tema = await JS.InvokeAsync<string>("carangaTema.atual");
             StateHasChanged();
         }

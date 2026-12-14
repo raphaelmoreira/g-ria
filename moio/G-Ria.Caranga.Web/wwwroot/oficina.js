@@ -1,6 +1,6 @@
 window.caranga = {
     editores: new WeakMap(),
-    preparar(editor, linhas, dotnet) {
+    preparar(editor, linhas, destaque, dotnet) {
         const painel = document.getElementById('ideias');
         const corpo = painel.querySelector('.completion-body');
         const lista = painel.querySelector('.completion-list');
@@ -10,6 +10,14 @@ window.caranga = {
         const controle = new AbortController();
         const opções = { signal: controle.signal };
         let consulta, selecionado = 0, versão = 0, timer, últimoValor = editor.value, compondo = false;
+
+        function alinharRolagem() {
+            linhas.scrollTop = editor.scrollTop;
+            if (destaque) {
+                destaque.scrollTop = editor.scrollTop;
+                destaque.scrollLeft = editor.scrollLeft;
+            }
+        }
 
         function fechar() {
             clearTimeout(timer);
@@ -120,7 +128,7 @@ window.caranga = {
         editor.addEventListener('blur', fechar, opções);
         editor.addEventListener('compositionstart', () => { compondo = true; fechar(); }, opções);
         editor.addEventListener('compositionend', () => { compondo = false; agendar(); }, opções);
-        editor.addEventListener('scroll', () => { linhas.scrollTop = editor.scrollTop; }, opções);
+        editor.addEventListener('scroll', alinharRolagem, opções);
         editor.addEventListener('keydown', event => {
             if (event.isComposing || compondo) return;
             if ((event.ctrlKey || event.metaKey) && event.code === 'Space') {
@@ -147,10 +155,15 @@ window.caranga = {
                 event.preventDefault(); fechar(); dotnet.invokeMethodAsync('Rodar');
             }
         }, opções);
+        alinharRolagem();
         this.editores.set(editor, {
             fechar,
+            alinharRolagem,
             sugerir() { editor.focus(); consultar(true); },
-            sincronizar() { if (editor.value !== últimoValor || editor.readOnly) { últimoValor = editor.value; fechar(); } },
+            sincronizar() {
+                if (editor.value !== últimoValor || editor.readOnly) { últimoValor = editor.value; fechar(); }
+                alinharRolagem();
+            },
             limpar() { fechar(); controle.abort(); }
         });
     },
@@ -158,10 +171,12 @@ window.caranga = {
     sincronizar(editor) { this.editores.get(editor)?.sincronizar(); },
     limpar(editor) { this.editores.get(editor)?.limpar(); this.editores.delete(editor); },
     pular(editor, inicio, tamanho) {
-        this.editores.get(editor)?.fechar();
+        const estado = this.editores.get(editor);
+        estado?.fechar();
         editor.focus();
         editor.setSelectionRange(inicio, inicio + tamanho);
         const linha = editor.value.slice(0, inicio).split('\n').length - 1;
         editor.scrollTop = Math.max(0, linha * parseFloat(getComputedStyle(editor).lineHeight) - editor.clientHeight / 2);
+        estado?.alinharRolagem();
     }
 };
