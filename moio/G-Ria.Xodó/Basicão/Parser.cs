@@ -79,8 +79,8 @@ public static class Parser
                     var condiçãoTocaOBarco = LerCondição();
                     var corpo = LerBloco();
                     return new TocaOBarco(condiçãoTocaOBarco, corpo, new(início, corpo.Trecho.Fim));
-                case TipoToken.Percorre:
-                    return LerPercorre();
+                case TipoToken.ContaNoDedo:
+                    return LerContaNoDedo();
                 case TipoToken.Pare:
                     Avançar();
                     return new Pare(new(início, FecharInstrução()));
@@ -158,7 +158,7 @@ public static class Parser
             return new(nome, parâmetros.AsReadOnly(), corpo, new(início, corpo.Trecho.Fim));
         }
 
-        private Percorre LerPercorre()
+        private ContaNoDedo LerContaNoDedo()
         {
             var início = Avançar().Trecho.Início;
             AbrirParêntese();
@@ -353,7 +353,7 @@ public static class Parser
 
         private bool ComeçaInstrução() =>
             Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Bão or TipoToken.Sepá or
-                TipoToken.TocaOBarco or TipoToken.Percorre or TipoToken.Pare or TipoToken.Devolve or
+                TipoToken.TocaOBarco or TipoToken.ContaNoDedo or TipoToken.Pare or TipoToken.Devolve or
                 TipoToken.CaiDentro or TipoToken.Celoko ||
             _blocosAbertos == 0 && Atual.Tipo == TipoToken.Função ||
             Atual.Tipo == TipoToken.Nome && PróximoTipo is TipoToken.Igual or TipoToken.AbreParêntese;

@@ -184,7 +184,7 @@ public class ExceçõesTestes
     public void PareEDevolveDentroDoCaiDentroDesarmamTratador()
     {
         var comPare = Pasquale.Vai.DaALetra("""
-            percorre (i = 0; i < 3; i = i + 1) {
+            contaNoDedo (i = 0; i < 3; i = i + 1) {
                 caiDentro {
                     sepá (i == 1) { pare; }
                 } deuRuim {

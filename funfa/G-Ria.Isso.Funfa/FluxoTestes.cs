@@ -65,8 +65,8 @@ public class FluxoTestes
         var retorno = Pasquale.Vai.DaALetra("""
             Pingado total = 0;
             Pingado interno = 0;
-            percorre (i = 0; i < 3; i = i + 1) {
-                percorre (interno = 0; interno < 3; interno = interno + 1) {
+            contaNoDedo (i = 0; i < 3; i = i + 1) {
+                contaNoDedo (interno = 0; interno < 3; interno = interno + 1) {
                     sepá (interno == 1) { pare; }
                     total = total + 1;
                 }
@@ -81,7 +81,7 @@ public class FluxoTestes
 
     [Theory]
     [InlineData("sepá (verdadeiro) { local = 1; } res = local;", "GR201", "local")]
-    [InlineData("percorre (i = 0; i < 1; i = i + 1) {} res = i;", "GR201", "i")]
+    [InlineData("contaNoDedo (i = 0; i < 1; i = i + 1) {} res = i;", "GR201", "i")]
     [InlineData("sepá (falso) { pare; }", "GR206", "pare;")]
     [InlineData("Pingado x = 1; x = falso;", "GR303", "falso")]
     [InlineData("Bão x = 1;", "GR303", "1")]

@@ -21,7 +21,7 @@ public sealed record Sepá(Expressão Condição, Bloco Então, Bloco? Dalinha, 
 
 public sealed record TocaOBarco(Expressão Condição, Bloco Corpo, Trecho Trecho) : Instrução(Trecho);
 
-public sealed record Percorre(Atribuição Início, Expressão Condição, Atribuição Passo, Bloco Corpo, Trecho Trecho)
+public sealed record ContaNoDedo(Atribuição Início, Expressão Condição, Atribuição Passo, Bloco Corpo, Trecho Trecho)
     : Instrução(Trecho);
 
 public sealed record Pare(Trecho Trecho) : Instrução(Trecho);

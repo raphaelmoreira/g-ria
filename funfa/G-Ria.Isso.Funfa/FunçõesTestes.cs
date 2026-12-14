@@ -88,7 +88,7 @@ public class FunçõesTestes
     {
         var retorno = Pasquale.Vai.DaALetra("""
             função ache() {
-                percorre (i = 0; i < 5; i = i + 1) {
+                contaNoDedo (i = 0; i < 5; i = i + 1) {
                     tocaOBarco (verdadeiro) {
                         sepá (i == 2) { devolve i; }
                         pare;

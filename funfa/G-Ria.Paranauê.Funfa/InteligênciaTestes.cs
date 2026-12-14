@@ -79,6 +79,11 @@ public class InteligênciaTestes
         Assert.Equal("tocaOBarco (condição) { ... }", laço.Assinatura);
         Assert.Equal(new[] { "tocaOBarco", "verdadeiro", "falso" },
             laço.Negritos.Select(n => laço.Descrição.Substring(n.Início, n.Comprimento)));
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "percorre");
+        var laçoComPasso = Assert.Single(consulta.Sugestões, s => s.Nome == "contaNoDedo");
+        Assert.Equal("contaNoDedo (início; condição; passo) { ... }", laçoComPasso.Assinatura);
+        Assert.Equal(new[] { "contaNoDedo", "falso" },
+            laçoComPasso.Negritos.Select(n => laçoComPasso.Descrição.Substring(n.Início, n.Comprimento)));
         foreach (var sugestão in consulta.Sugestões)
         {
             Assert.False(string.IsNullOrWhiteSpace(sugestão.Descrição));
@@ -163,7 +168,7 @@ public class InteligênciaTestes
     [Theory]
     [InlineData("sepa| (verdadeiro) { Blá(\"oi\"); }", "sepá")]
     [InlineData("toca|\n(verdadeiro) { }", "tocaOBarco")]
-    [InlineData("per| (i = 0; i < 2; i = i + 1) { }", "percorre")]
+    [InlineData("conta| (i = 0; i < 2; i = i + 1) { }", "contaNoDedo")]
     [InlineData("dali| { }", "dalinha")]
     [InlineData("caiD| { }", "caiDentro")]
     [InlineData("deuR| (erro) { }", "deuRuim")]
@@ -186,6 +191,7 @@ public class InteligênciaTestes
     [InlineData("função teste() { devo|\nBlá(\"oi\"); }", "devolve", "devolve ;")]
     [InlineData("tocaOBarco (verdadeiro) { pa| }", "pare", "pare;")]
     [InlineData("toca| (falso) {}", "tocaOBarco", "tocaOBarco")]
+    [InlineData("conta| (i = 0; i < 2; i = i + 1) {}", "contaNoDedo", "contaNoDedo")]
     [InlineData("|nome = \"Zé\";", "Mimimi", "Mimimi ")]
     [InlineData("|n = 1;", "Pingado", "Pingado ")]
     [InlineData("|pronto = verdadeiro;", "Bão", "Bão ")]

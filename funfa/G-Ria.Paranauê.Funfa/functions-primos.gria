@@ -3,7 +3,7 @@ função éPrimo(n) {
     sepá (n < 2) {
         devolve falso;
     }
-    percorre (divisor = 2; divisor <= n / divisor; divisor = divisor + 1) {
+    contaNoDedo (divisor = 2; divisor <= n / divisor; divisor = divisor + 1) {
         sepá (n / divisor * divisor == n) {
             devolve falso;
         }
@@ -13,7 +13,7 @@ função éPrimo(n) {
 
 função contaPrimos(limite) {
     quantidade = 0;
-    percorre (n = 2; n < limite; n = n + 1) {
+    contaNoDedo (n = 2; n < limite; n = n + 1) {
         sepá (éPrimo(n)) {
             quantidade = quantidade + 1;
         }

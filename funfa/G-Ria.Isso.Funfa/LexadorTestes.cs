@@ -126,4 +126,14 @@ public class LexadorTestes
         Assert.Equal(new[] { TipoToken.TocaOBarco, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim },
             léxico.Tokens.Select(t => t.Tipo));
     }
+
+    [Fact]
+    public void ReconheceSóAGrafiaExataDeContaNoDedoComoPalavraReservada()
+    {
+        var léxico = Lexador.Ler(new Fonte("contaNoDedo percorre ContaNoDedo contanodedo"));
+
+        Assert.Empty(léxico.Diagnósticos);
+        Assert.Equal(new[] { TipoToken.ContaNoDedo, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim },
+            léxico.Tokens.Select(t => t.Tipo));
+    }
 }
