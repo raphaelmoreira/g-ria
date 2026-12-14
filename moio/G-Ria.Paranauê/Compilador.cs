@@ -100,10 +100,12 @@ public static class Compilador
                 (true, TipoAssim.Mimimi) => OpCódigo.GuardeMimimi,
                 (true, TipoAssim.Pingado) => OpCódigo.GuardePingado,
                 (true, TipoAssim.Sérião) => OpCódigo.GuardeSérião,
+                (true, TipoAssim.Penca) => OpCódigo.GuardePenca,
                 (false, TipoAssim.Nem) => OpCódigo.GuardeLocal,
                 (false, TipoAssim.Mimimi) => OpCódigo.GuardeMimimiLocal,
                 (false, TipoAssim.Pingado) => OpCódigo.GuardePingadoLocal,
                 (false, TipoAssim.Sérião) => OpCódigo.GuardeSériãoLocal,
+                (false, TipoAssim.Penca) => OpCódigo.GuardePencaLocal,
                 _ => throw new InvalidOperationException($"Tipo resolvido inesperado: {guarda.Tipo}.")
             };
             Emitir(código, guarda.Destino.Posição, guarda.Valor.Trecho);
@@ -205,6 +207,21 @@ public static class Compilador
                         break;
                     case ConfereSérião:
                         Emitir(OpCódigo.ConfiraSérião, trecho: operação.Trecho);
+                        break;
+                    case MontaPenca monta:
+                        Emitir(OpCódigo.MontePenca, monta.Quantidade, operação.Trecho);
+                        break;
+                    case LêItem:
+                        Emitir(OpCódigo.LeiaItem, trecho: operação.Trecho);
+                        break;
+                    case TrocaItem:
+                        Emitir(OpCódigo.TroqueItem, trecho: operação.Trecho);
+                        break;
+                    case Quantos quantos:
+                        Emitir(OpCódigo.Quantos, quantos.DescartaResultado ? 1 : 0, operação.Trecho);
+                        break;
+                    case BotaMais:
+                        Emitir(OpCódigo.BotaMais, trecho: operação.Trecho);
                         break;
                     default:
                         throw new InvalidOperationException($"Operação resolvida inesperada: {operação.GetType().Name}.");

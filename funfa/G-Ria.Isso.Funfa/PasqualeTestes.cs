@@ -6,6 +6,21 @@ namespace G_Ria.Isso.Funfa;
 public class PasqualeTestes
 {
     [Fact]
+    public void SessãoDescartaMudançasEmPencaESeguraAsReferênciasEntreComandos()
+    {
+        var sessão = Pasquale.Vai.AbraSessão();
+        Assert.Empty(sessão.DaALetra("Penca feira = [\"café\"]; Penca apelido = feira; botaMais(feira, feira);").Diagnósticos);
+        Assert.Equal("GR310", Assert.Single(sessão.DaALetra(
+            "apelido[0] = \"bolo\"; botaMais(apelido, \"pão\"); x = feira[99];").Diagnósticos).Código);
+        var volta = sessão.DaALetra("Blá(feira[1][0]);");
+        Assert.Empty(volta.Diagnósticos);
+        Assert.Equal("café", Assert.Single(volta.Saída));
+        Assert.Equal(2L, sessão.DaALetra("x = quantos(feira);").Resultado?.Pingado);
+        Assert.Empty(sessão.DaALetra("apelido[0] = \"bolo\";").Diagnósticos);
+        Assert.Equal("bolo", Assert.Single(sessão.DaALetra("Blá(feira[0]);").Saída));
+    }
+
+    [Fact]
     public void SeparaResultadoDaSaídaETambémEscreveNoHost()
     {
         var saída = new SaídaDeTeste();

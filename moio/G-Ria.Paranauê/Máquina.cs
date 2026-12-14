@@ -75,6 +75,7 @@ public static class Máquina
                                     string texto => new Vareiável { Mimimi = texto },
                                     long inteiro => new Vareiável { Pingado = inteiro },
                                     bool booleano => new Vareiável { Sérião = booleano },
+                                    Penca lista => new Vareiável { Penca = lista },
                                     _ => null
                                 }, _linhas.AsReadOnly(), []);
                             case OpCódigo.Empilhe:
@@ -96,12 +97,14 @@ public static class Máquina
                             case OpCódigo.GuardeMimimi:
                             case OpCódigo.GuardePingado:
                             case OpCódigo.GuardeSérião:
+                            case OpCódigo.GuardePenca:
                                 Guardar(código, operando, _globais);
                                 break;
                             case OpCódigo.GuardeLocal:
                             case OpCódigo.GuardeMimimiLocal:
                             case OpCódigo.GuardePingadoLocal:
                             case OpCódigo.GuardeSériãoLocal:
+                            case OpCódigo.GuardePencaLocal:
                                 Guardar(código, operando, _chamadas.Peek().Locais);
                                 break;
                             case OpCódigo.Chame:
@@ -127,6 +130,40 @@ public static class Máquina
                                 throw new Falha(Interpretador.Exceção(mensagem, trecho), mensagem);
                             case OpCódigo.Descarte:
                                 Retirar();
+                                break;
+                            case OpCódigo.MontePenca:
+                                if (operando > ValoresNoQuadro)
+                                    throw PilhaVazia();
+                                var itens = new object[operando];
+                                for (var i = itens.Length - 1; i >= 0; i--)
+                                    itens[i] = RetirarItem();
+                                _pilha.Push(new Penca(itens));
+                                break;
+                            case OpCódigo.LeiaItem:
+                                var índiceLido = Retirar();
+                                var lida = Lista(Retirar());
+                                _pilha.Push(lida[Índice(lida, índiceLido)]);
+                                break;
+                            case OpCódigo.TroqueItem:
+                                var novo = RetirarItem();
+                                var índiceTrocado = Retirar();
+                                var alterada = Lista(Retirar());
+                                alterada.Trocar(Índice(alterada, índiceTrocado), novo);
+                                if (_chamadas.Count == 0)
+                                    _resultado = null;
+                                break;
+                            case OpCódigo.Quantos:
+                                var quantidade = Lista(Retirar()).Count;
+                                if (operando == 0)
+                                    _pilha.Push((long)quantidade);
+                                else if (_chamadas.Count == 0)
+                                    _resultado = null;
+                                break;
+                            case OpCódigo.BotaMais:
+                                var extra = RetirarItem();
+                                Lista(Retirar()).Adicionar(extra);
+                                if (_chamadas.Count == 0)
+                                    _resultado = null;
                                 break;
                             case OpCódigo.Blá:
                                 var valor = Retirar();
@@ -260,6 +297,7 @@ public static class Máquina
                 OpCódigo.GuardeMimimi or OpCódigo.GuardeMimimiLocal => TipoAssim.Mimimi,
                 OpCódigo.GuardePingado or OpCódigo.GuardePingadoLocal => TipoAssim.Pingado,
                 OpCódigo.GuardeSérião or OpCódigo.GuardeSériãoLocal => TipoAssim.Sérião,
+                OpCódigo.GuardePenca or OpCódigo.GuardePencaLocal => TipoAssim.Penca,
                 _ => TipoAssim.Nem
             };
             if (tipo != TipoAssim.Nem)
@@ -339,6 +377,7 @@ public static class Máquina
         {
             long => TipoAssim.Pingado,
             bool => TipoAssim.Sérião,
+            Penca => TipoAssim.Penca,
             _ => TipoAssim.Mimimi
         };
 
@@ -353,6 +392,27 @@ public static class Máquina
         {
             ExigirTipo(valor, TipoAssim.Pingado);
             return (long)valor;
+        }
+
+        private static Penca Lista(object valor)
+        {
+            ExigirTipo(valor, TipoAssim.Penca);
+            return (Penca)valor;
+        }
+
+        private static int Índice(Penca lista, object valor)
+        {
+            var índice = Inteiro(valor);
+            if (!lista.TemÍndice(índice))
+                throw new Falha("GR310", Penca.RecadoDeÍndice(índice));
+            return (int)índice;
+        }
+
+        private object RetirarItem()
+        {
+            ConferirCancelamento();
+            var valor = Retirar();
+            return valor is TextoJunto ? Texto(valor) : valor;
         }
 
         private static bool Booleano(object valor)

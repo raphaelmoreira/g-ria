@@ -37,6 +37,7 @@ internal sealed class Interpretador(
                 string texto => new Vareiável { Mimimi = texto },
                 long inteiro => new Vareiável { Pingado = inteiro },
                 bool booleano => new Vareiável { Sérião = booleano },
+                Penca lista => new Vareiável { Penca = lista },
                 _ => null
             }, []);
         }
@@ -208,6 +209,32 @@ internal sealed class Interpretador(
                     case Invoca invoca:
                         Invocar(invoca);
                         break;
+                    case MontaPenca monta:
+                        var itens = new object[monta.Quantidade];
+                        for (var j = itens.Length - 1; j >= 0; j--)
+                            itens[j] = RetirarItem(operação.Trecho);
+                        _valores.Push(new Penca(itens));
+                        break;
+                    case LêItem:
+                        var índiceLido = _valores.Pop();
+                        var lida = Lista(_valores.Pop(), operação.Trecho);
+                        _valores.Push(lida[Índice(lida, índiceLido, operação.Trecho)]);
+                        break;
+                    case TrocaItem:
+                        var novo = RetirarItem(operação.Trecho);
+                        var índiceTrocado = _valores.Pop();
+                        var alterada = Lista(_valores.Pop(), operação.Trecho);
+                        alterada.Trocar(Índice(alterada, índiceTrocado, operação.Trecho), novo);
+                        break;
+                    case Quantos quantos:
+                        var quantidade = Lista(_valores.Pop(), operação.Trecho).Count;
+                        if (!quantos.DescartaResultado)
+                            _valores.Push((long)quantidade);
+                        break;
+                    case BotaMais:
+                        var extra = RetirarItem(operação.Trecho);
+                        Lista(_valores.Pop(), operação.Trecho).Adicionar(extra);
+                        break;
                     case CalculaUnária unária:
                         var operando = _valores.Pop();
                         if (unária.Tipo == TipoToken.Não)
@@ -321,6 +348,7 @@ internal sealed class Interpretador(
     {
         long => TipoAssim.Pingado,
         bool => TipoAssim.Sérião,
+        Penca => TipoAssim.Penca,
         _ => TipoAssim.Mimimi
     };
 
@@ -335,6 +363,27 @@ internal sealed class Interpretador(
     {
         ExigirTipo(valor, TipoAssim.Pingado, trecho);
         return (long)valor;
+    }
+
+    private static Penca Lista(object valor, Trecho trecho)
+    {
+        ExigirTipo(valor, TipoAssim.Penca, trecho);
+        return (Penca)valor;
+    }
+
+    private static int Índice(Penca lista, object valor, Trecho trecho)
+    {
+        var índice = Inteiro(valor, trecho);
+        if (!lista.TemÍndice(índice))
+            throw new Falha(new("GR310", Penca.RecadoDeÍndice(índice), trecho));
+        return (int)índice;
+    }
+
+    private object RetirarItem(Trecho trecho)
+    {
+        ConferirCancelamento(trecho);
+        var valor = _valores.Pop();
+        return valor is TextoJunto ? Texto(valor, trecho) : valor;
     }
 
     private static bool Booleano(object valor, Trecho trecho)

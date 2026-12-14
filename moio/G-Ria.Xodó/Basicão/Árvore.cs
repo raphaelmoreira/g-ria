@@ -13,6 +13,8 @@ public sealed record Declaração(Token Nome, Expressão Valor, Trecho Trecho) :
 
 public sealed record Atribuição(Token Nome, Expressão Valor, Trecho Trecho) : Instrução(Trecho);
 
+public sealed record AtribuiçãoIndexada(LeituraIndexada Destino, Expressão Valor, Trecho Trecho) : Instrução(Trecho);
+
 public sealed record ChamadaComoInstrução(Chamada Chamada, Trecho Trecho) : Instrução(Trecho);
 
 public sealed record Bloco(IReadOnlyList<Instrução> Instruções, Trecho Trecho) : Nó(Trecho);
@@ -41,6 +43,10 @@ public sealed record LiteralTexto(string Valor, Trecho Trecho) : Expressão(Trec
 public sealed record LiteralInteiro(long Valor, Trecho Trecho) : Expressão(Trecho);
 
 public sealed record LiteralBooleano(bool Valor, Trecho Trecho) : Expressão(Trecho);
+
+public sealed record LiteralPenca(IReadOnlyList<Expressão> Itens, Trecho Trecho) : Expressão(Trecho);
+
+public sealed record LeituraIndexada(Expressão Lista, Expressão Índice, Trecho Trecho) : Expressão(Trecho);
 
 public sealed record LeituraNome(Token Nome) : Expressão(Nome.Trecho);
 

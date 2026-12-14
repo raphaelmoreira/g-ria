@@ -9,6 +9,7 @@ public class Vareiável
     private string? _mimimi;
     private long? _pingado;
     private bool? _sérião;
+    private IReadOnlyList<object>? _penca;
     
     /// <summary>
     /// O camarada mais flow da turma. Vai segurando tudo que passam prele. Porém, quando fica pistola,
@@ -23,6 +24,7 @@ public class Vareiável
             _mimimi = value;
             _pingado = null;
             _sérião = null;
+            _penca = null;
             TipoAssim = TipoAssim.Mimimi;
         }
     }
@@ -35,6 +37,7 @@ public class Vareiável
             _mimimi = null;
             _pingado = value;
             _sérião = null;
+            _penca = null;
             TipoAssim = TipoAssim.Pingado;
         }
     }
@@ -47,7 +50,21 @@ public class Vareiável
             _mimimi = null;
             _pingado = null;
             _sérião = value;
+            _penca = null;
             TipoAssim = TipoAssim.Sérião;
+        }
+    }
+
+    public IReadOnlyList<object>? Penca
+    {
+        get => _penca;
+        set
+        {
+            _mimimi = null;
+            _pingado = null;
+            _sérião = null;
+            _penca = value;
+            TipoAssim = TipoAssim.Penca;
         }
     }
     

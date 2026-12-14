@@ -72,7 +72,8 @@ public class Pasquale
 
         var matraca = new Matraca(saída);
         var globais = new object?[programa.QuantidadeDeVariáveis];
-        memóriaAnterior?.CopyTo(globais, 0);
+        if (memóriaAnterior is not null)
+            Penca.CopiarMemória(memóriaAnterior, globais);
         var tiposGlobais = memóriaAnterior is null ? null : validador.TiposGlobais();
         var (resultado, diagnósticos) = new Interpretador(programa, matraca, opções, cancelamento, globais, tiposGlobais)
             .Rodar(análise.Programa.Trecho);

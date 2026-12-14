@@ -41,7 +41,14 @@ public enum OpCódigo : byte
     ArmeTratador = 34,
     DesarmeTratador = 35,
     Celoko = 36,
-    Descarte = 37
+    Descarte = 37,
+    GuardePenca = 38,
+    GuardePencaLocal = 39,
+    MontePenca = 40,
+    LeiaItem = 41,
+    TroqueItem = 42,
+    Quantos = 43,
+    BotaMais = 44
 }
 
 public readonly record struct Ordem(OpCódigo Código, int Operando = 0);

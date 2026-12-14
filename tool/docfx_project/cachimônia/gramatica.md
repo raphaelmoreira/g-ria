@@ -1,6 +1,6 @@
 # Gramática do primeiro rabisco
 
-O Xodó já roda programas com texto, números, booleanos, decisões, laços, funções e exceções. Use `Mimimi` pra declarar texto e `Blá` pra mandar uma linha pra saída.
+O Xodó já roda programas com texto, números, booleanos, listas, decisões, laços, funções e exceções. Use `Mimimi` pra declarar texto e `Blá` pra mandar uma linha pra saída.
 
 ```text
 Mimimi texto = "Olár, mundiça!";
@@ -14,6 +14,7 @@ programa   = { função | instrução } ;
 função     = "puxadinho" nome "(" [ nome { "," nome } ] ")" bloco ;
 instrução  = tipo atribuição ";"
            | atribuição ";"
+           | ( nome | chamada ) índice { índice } "=" expressão ";"
            | chamada ";"
            | "sepá" "(" expressão ")" bloco [ "dalinha" bloco ]
            | "tocaOBarco" "(" expressão ")" bloco
@@ -22,7 +23,7 @@ instrução  = tipo atribuição ";"
            | "vaza" [ expressão ] ";"
            | "caiDentro" bloco "deuRuim" [ "(" nome ")" ] bloco
            | "celoko" expressão ";" ;
-tipo       = "Mimimi" | "Pingado" | "Sérião" ;
+tipo       = "Mimimi" | "Pingado" | "Sérião" | "Penca" ;
 atribuição = nome "=" expressão ;
 bloco      = "{" { instrução } "}" ;
 expressão  = conjunção { "tantoFaz" conjunção } ;
@@ -31,8 +32,10 @@ igualdade  = comparação { ( "==" | "!=" ) comparação } ;
 comparação = soma [ ( "<" | "<=" | ">" | ">=" ) soma ] ;
 soma       = produto { ( "+" | "-" ) produto } ;
 produto    = unário { ( "*" | "/" ) unário } ;
-unário     = ( "-" | "não" ) unário | primário ;
-primário   = texto | inteiro | "éVera" | "migué" | nome | chamada | "(" expressão ")" ;
+unário     = ( "-" | "não" ) unário | primário { índice } ;
+primário   = texto | inteiro | "éVera" | "migué" | nome | chamada | "(" expressão ")" | lista ;
+lista      = "[" [ expressão { "," expressão } ] "]" ;
+índice     = "[" expressão "]" ;
 chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 ```
 
@@ -42,6 +45,8 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - `Pingado` é um inteiro decimal de 64 bits com sinal. A divisão descarta a parte fracionária; dividir por zero ou estourar o intervalo dá erro.
 - O `+` soma dois inteiros ou junta dois textos. Não há conversão automática; `==` e `!=` comparam dois valores do mesmo tipo, e as comparações de ordem são pra inteiros.
 - `Sérião` é o tipo de `éVera` e `migué`. Condições e operadores lógicos pedem booleanos. `grudado` não avalia a direita se a esquerda der `migué`; `tantoFaz` não avalia a direita se a esquerda der `éVera`.
+- `Penca` é uma lista mutável. Pode começar vazia (`[]`) ou juntar valores de tipos diferentes, até outras listas. O índice tem que ser um `Pingado`, de zero até um a menos que o tamanho. Fora dessa faixa, dá `GR310`; atribuir a um índice só troca um item que já existe.
+- `quantos(lista)` devolve o número de itens como `Pingado`; `botaMais(lista, valor)` acrescenta no fim e não devolve valor. Atribuir ou passar uma lista pra função não tira cópia. Dois nomes pra mesma lista veem as mesmas alterações; `==` só dá `éVera` se for a mesma lista, não só os mesmos itens.
 - Atribuir a um nome novo cria a variável no escopo atual. Ler antes de definir dá erro. Uma declaração explícita fixa o tipo e, dentro de um bloco, pode esconder um nome de fora. Uma atribuição sem declaração atualiza a variável visível; nomes criados no bloco não saem dele.
 - `contaNoDedo` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `bréca` sai só do laço mais próximo, sem executar o passo.
 - `Blá(texto)` aceita um texto, escreve uma linha e não devolve valor. Por isso ela não pode ser usada como valor de outra expressão.

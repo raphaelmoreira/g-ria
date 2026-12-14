@@ -6,6 +6,15 @@ namespace G_Ria.Paranauê.Funfa;
 public sealed class ColoraçãoTestes
 {
     [Fact]
+    public void PencaTemCorDeTipoEFunçõesNativasTêmCorDeNativa()
+    {
+        var segmentos = Coloração.Colorir("Penca feira = []; botaMais(feira, quantos(feira));");
+        Assert.Equal("tok-tipo", Assert.Single(segmentos, s => s.Texto == "Penca").Classe);
+        Assert.Equal("tok-nativa", Assert.Single(segmentos, s => s.Texto == "quantos").Classe);
+        Assert.Equal("tok-nativa", Assert.Single(segmentos, s => s.Texto == "botaMais").Classe);
+    }
+
+    [Fact]
     public void PreservaTextoExatoEmTodosOsExemplos()
     {
         foreach (var exemplo in Exemplos.Todos)
