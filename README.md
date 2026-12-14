@@ -17,7 +17,7 @@ Abra o **[Caranga Web](https://raphaelmoreira.github.io/g-ria/)**, escolha um ca
 O g-RIA roda inteiro no navegador: escolha **Interpretador** ou **Compilador + VM** para usar o mesmo núcleo do CLI e da IDE.
 Os diagnósticos são clicáveis e selecionam o trecho do código. Nenhum rabisco é enviado a um servidor.
 
-O **Soprar ideias** sugere funções e comandos, como `tocaOBarco` e `contaNoDedo`, com assinatura, explicação e exemplo durante a digitação.
+O **Soprar ideias** sugere funções e comandos, como `tocaOBarco`, `contaNoDedo` e `bréca`, com assinatura, explicação e exemplo durante a digitação.
 O painel de detalhes também mostra a categoria. O catálogo vem dos comentários XML do núcleo (`summary`, `remarks`, `example` e metadados `completion`), compilados e incorporados automaticamente ao playground. Edite a documentação junto aos comandos em `Basicão/Lexador.cs` e à instrução `Blá` em `Basicão/Validador.cs`; `Mimimi` herda seu resumo de `Vareiável.Mimimi`. Não existe uma segunda cópia das descrições na interface nem um arquivo XML para atualizar à mão.
 No desktop, código e Matraca ficam lado a lado; no celular, a saída fica abaixo do editor.
 O seletor de visual alterna entre **Sou Foda** (o escuro original) e **Pé Vermeio** (janelas e botões inspirados no Windows 98). A escolha fica salva só neste navegador, sem mexer no seu código.

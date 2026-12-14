@@ -81,9 +81,9 @@ public static class Parser
                     return new TocaOBarco(condiçãoTocaOBarco, corpo, new(início, corpo.Trecho.Fim));
                 case TipoToken.ContaNoDedo:
                     return LerContaNoDedo();
-                case TipoToken.Pare:
+                case TipoToken.Bréca:
                     Avançar();
-                    return new Pare(new(início, FecharInstrução()));
+                    return new Bréca(new(início, FecharInstrução()));
                 case TipoToken.Função:
                     if (_blocosAbertos > 0)
                         _diagnósticos.Add(new("GR111", "Opa, ‘função’ só pode ser declarada fora de blocos.", Atual.Trecho));
@@ -353,7 +353,7 @@ public static class Parser
 
         private bool ComeçaInstrução() =>
             Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Bão or TipoToken.Sepá or
-                TipoToken.TocaOBarco or TipoToken.ContaNoDedo or TipoToken.Pare or TipoToken.Devolve or
+                TipoToken.TocaOBarco or TipoToken.ContaNoDedo or TipoToken.Bréca or TipoToken.Devolve or
                 TipoToken.CaiDentro or TipoToken.Celoko ||
             _blocosAbertos == 0 && Atual.Tipo == TipoToken.Função ||
             Atual.Tipo == TipoToken.Nome && PróximoTipo is TipoToken.Igual or TipoToken.AbreParêntese;

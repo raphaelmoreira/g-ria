@@ -24,7 +24,7 @@ public sealed record TocaOBarco(Expressão Condição, Bloco Corpo, Trecho Trech
 public sealed record ContaNoDedo(Atribuição Início, Expressão Condição, Atribuição Passo, Bloco Corpo, Trecho Trecho)
     : Instrução(Trecho);
 
-public sealed record Pare(Trecho Trecho) : Instrução(Trecho);
+public sealed record Bréca(Trecho Trecho) : Instrução(Trecho);
 
 public sealed record Função(Token Nome, IReadOnlyList<Token> Parâmetros, Bloco Corpo, Trecho Trecho) : Instrução(Trecho);
 

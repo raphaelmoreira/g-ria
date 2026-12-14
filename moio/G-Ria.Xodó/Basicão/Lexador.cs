@@ -72,12 +72,12 @@ public enum TipoToken
     /// </completion>
     /// <example><code>contaNoDedo (i = 0; i &lt; 5; i = i + 1) { Blá("Oi!"); }</code></example>
     ContaNoDedo,
-    /// <summary>Puxa o freio de mão do laço mais de dentro: sai dele na hora. Num <b>contaNoDedo</b>, nem executa o passo dessa volta. É de dar tranco no espírito.</summary>
-    /// <completion nome="pare" categoria="Controle" ordem="8">
-    /// <assinatura>pare;</assinatura><insercao>pare;|</insercao>
+    /// <summary>Com <b>bréca</b>, puxa o freio de mão do laço mais de dentro: sai dele na hora. Num <b>contaNoDedo</b>, nem executa o passo dessa volta. É de dar tranco no espírito.</summary>
+    /// <completion nome="bréca" categoria="Controle" ordem="8">
+    /// <assinatura>bréca;</assinatura><insercao>bréca;|</insercao>
     /// </completion>
-    /// <example><code>tocaOBarco (verdadeiro) { pare; }</code></example>
-    Pare,
+    /// <example><code>tocaOBarco (verdadeiro) { bréca; }</code></example>
+    Bréca,
     /// <summary>O <b>e</b> é arroz com fejãozin: só dá <b>verdadeiro</b> se os dois lados derem <b>verdadeiro</b>. Deu <b>falso</b> à esquerda? A G-RIA nem avalia o lado direito. Tá sentindo a sinergia, véi?</summary>
     /// <completion nome="e" categoria="Operador" ordem="16">
     /// <assinatura>condição e condição</assinatura><insercao>e |</insercao>
@@ -207,7 +207,7 @@ public static class Lexador
                         "dalinha" => TipoToken.Dalinha,
                         "tocaOBarco" => TipoToken.TocaOBarco,
                         "contaNoDedo" => TipoToken.ContaNoDedo,
-                        "pare" => TipoToken.Pare,
+                        "bréca" => TipoToken.Bréca,
                         "função" => TipoToken.Função,
                         "devolve" => TipoToken.Devolve,
                         "caiDentro" => TipoToken.CaiDentro,

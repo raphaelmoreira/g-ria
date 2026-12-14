@@ -107,7 +107,7 @@ internal sealed class Interpretador(
                             bloco = new(laço.Corpo, Laço: laço);
                         }
                         break;
-                    case PareResolvido:
+                    case BrécaResolvido:
                         while (bloco.Laço is null)
                             bloco = pendentes.Pop();
                         bloco = pendentes.Pop();

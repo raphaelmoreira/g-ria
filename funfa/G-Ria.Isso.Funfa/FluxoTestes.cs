@@ -60,14 +60,14 @@ public class FluxoTestes
     }
 
     [Fact]
-    public void PareAninhadoSaiDoLaçoMaisPróximoSemExecutarPasso()
+    public void BrécaAninhadoSaiDoLaçoMaisPróximoSemExecutarPasso()
     {
         var retorno = Pasquale.Vai.DaALetra("""
             Pingado total = 0;
             Pingado interno = 0;
             contaNoDedo (i = 0; i < 3; i = i + 1) {
                 contaNoDedo (interno = 0; interno < 3; interno = interno + 1) {
-                    sepá (interno == 1) { pare; }
+                    sepá (interno == 1) { bréca; }
                     total = total + 1;
                 }
                 total = total + interno;
@@ -82,7 +82,7 @@ public class FluxoTestes
     [Theory]
     [InlineData("sepá (verdadeiro) { local = 1; } res = local;", "GR201", "local")]
     [InlineData("contaNoDedo (i = 0; i < 1; i = i + 1) {} res = i;", "GR201", "i")]
-    [InlineData("sepá (falso) { pare; }", "GR206", "pare;")]
+    [InlineData("sepá (falso) { bréca; }", "GR206", "bréca;")]
     [InlineData("Pingado x = 1; x = falso;", "GR303", "falso")]
     [InlineData("Bão x = 1;", "GR303", "1")]
     [InlineData("Mimimi x = \"Oi\" + 2;", "GR303", "\"Oi\" + 2")]

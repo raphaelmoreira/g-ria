@@ -5,8 +5,8 @@ tocaOBarco (i < 13) {
     soma = soma + (i * 4 - 1);
     i = i + 1;
     sepá (i >= 4) {
-        Blá("dentro do sepá: pare");
-        pare;
+        Blá("dentro do sepá: bréca");
+        bréca;
     } dalinha {
         Blá("dentro do dalinha");
     }

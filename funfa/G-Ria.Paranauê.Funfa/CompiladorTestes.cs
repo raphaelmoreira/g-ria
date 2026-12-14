@@ -68,12 +68,12 @@ public class CompiladorTestes
     }
 
     [Fact]
-    public void PareSaiSóDoLaçoMaisInternoEPulaOPasso()
+    public void BrécaSaiSóDoLaçoMaisInternoEPulaOPasso()
     {
         var bytecode = CompilarELer("""
             contaNoDedo (i = 0; i < 2; i = i + 1) {
-                tocaOBarco (verdadeiro) { pare; }
-                pare;
+                tocaOBarco (verdadeiro) { bréca; }
+                bréca;
             }
             Blá("fim");
             """);

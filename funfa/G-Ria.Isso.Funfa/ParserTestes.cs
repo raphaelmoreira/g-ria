@@ -8,11 +8,11 @@ public class ParserTestes
     [Fact]
     public void RecuperaPontoEVírgulaAntesDoFimDoBlocoSemPerderDalinha()
     {
-        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte("sepá (falso) { pare } dalinha { Pingado n = 42; }")));
+        var sintaxe = Parser.Ler(Lexador.Ler(new Fonte("sepá (falso) { bréca } dalinha { Pingado n = 42; }")));
 
         Assert.Equal("GR101", Assert.Single(sintaxe.Diagnósticos).Código);
         var sepá = Assert.IsType<Sepá>(Assert.Single(sintaxe.Programa.Instruções));
-        Assert.IsType<Pare>(Assert.Single(sepá.Então.Instruções));
+        Assert.IsType<Bréca>(Assert.Single(sepá.Então.Instruções));
         var declaração = Assert.IsType<Declaração>(Assert.Single(sepá.Dalinha!.Instruções));
         Assert.Equal(TipoAssim.Pingado, declaração.Tipo);
         Assert.Equal(42L, Assert.IsType<LiteralInteiro>(declaração.Valor).Valor);
