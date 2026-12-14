@@ -181,12 +181,12 @@ public class ExceçõesTestes
     }
 
     [Fact]
-    public void PareEDevolveDentroDoCaiDentroDesarmamTratador()
+    public void BrécaEDevolveDentroDoCaiDentroDesarmamTratador()
     {
-        var comPare = Pasquale.Vai.DaALetra("""
+        var comBréca = Pasquale.Vai.DaALetra("""
             contaNoDedo (i = 0; i < 3; i = i + 1) {
                 caiDentro {
-                    sepá (i == 1) { pare; }
+                    sepá (i == 1) { bréca; }
                 } deuRuim {
                     Blá("não deveria pegar");
                 }
@@ -194,8 +194,8 @@ public class ExceçõesTestes
             celoko "fora do laço";
             """);
 
-        Assert.Empty(comPare.Saída);
-        Assert.Equal("GR309", Assert.Single(comPare.Diagnósticos).Código);
+        Assert.Empty(comBréca.Saída);
+        Assert.Equal("GR309", Assert.Single(comBréca.Diagnósticos).Código);
 
         var comDevolve = Pasquale.Vai.DaALetra("""
             função saiCedo() {

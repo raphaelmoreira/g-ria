@@ -84,14 +84,14 @@ public class FunçõesTestes
     }
 
     [Fact]
-    public void DevolveSaiDosLaçosEPareSaiSóDoLaçoInterno()
+    public void DevolveSaiDosLaçosEBrécaSaiSóDoLaçoInterno()
     {
         var retorno = Pasquale.Vai.DaALetra("""
             função ache() {
                 contaNoDedo (i = 0; i < 5; i = i + 1) {
                     tocaOBarco (verdadeiro) {
                         sepá (i == 2) { devolve i; }
-                        pare;
+                        bréca;
                     }
                 }
                 devolve -1;

@@ -62,7 +62,7 @@ public static class Compilador
                     case LaçoResolvido laço:
                         EmitirLaço(laço);
                         break;
-                    case PareResolvido:
+                    case BrécaResolvido:
                         var (saídas, baseDeTratadores) = _saídasDosLaços.Peek();
                         for (var i = baseDeTratadores; i < _tratadores; i++)
                             Emitir(OpCódigo.DesarmeTratador);

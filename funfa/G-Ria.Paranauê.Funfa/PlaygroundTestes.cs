@@ -72,6 +72,17 @@ public class PlaygroundTestes
     }
 
     [Theory]
+    [InlineData(Caminho.Interpretador, "pare")]
+    [InlineData(Caminho.Bytecode, "pare")]
+    [InlineData(Caminho.Interpretador, "breca")]
+    [InlineData(Caminho.Bytecode, "breca")]
+    public void BrécaNãoTemApelido(Caminho caminho, string grafia)
+    {
+        var volta = Motor.Rode($"tocaOBarco (verdadeiro) {{ {grafia}; }}", caminho);
+        Assert.Equal("GR103", Assert.Single(volta.Diagnósticos).Código);
+    }
+
+    [Theory]
     [InlineData(Caminho.Interpretador)]
     [InlineData(Caminho.Bytecode)]
     public void RejeitaFonteGiganteEReiniciaVariaveis(Caminho caminho)

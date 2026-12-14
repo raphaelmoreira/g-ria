@@ -94,7 +94,7 @@ public static class Inteligência
     private static Sugestão PreservarContinuação(Sugestão item, string resto, IReadOnlyList<Token> próximos)
     {
         // Preserve só uma continuação compatível, nunca qualquer texto à direita:
-        // `pare }` ainda precisa de ;, enquanto `Mimimi` antes de nome precisa de espaço.
+        // `bréca }` ainda precisa de ;, enquanto `Mimimi` antes de nome precisa de espaço.
         var próximo = próximos[0].Tipo;
         var atribuição = próximo == TipoToken.Nome && próximos.Count > 1 && próximos[1].Tipo == TipoToken.Igual;
         var chamadaNativa = próximo == TipoToken.Nome && próximos[0].Valor == "Blá" &&
@@ -112,7 +112,7 @@ public static class Inteligência
                 "função" => ÉCabeçalho(próximos),
                 "devolve" => expressão || próximo == TipoToken.PontoEVírgula,
                 "celoko" => expressão || próximo == TipoToken.PontoEVírgula,
-                "pare" => próximo == TipoToken.PontoEVírgula,
+                "bréca" => próximo == TipoToken.PontoEVírgula,
                 "e" or "ou" or "não" => expressão,
                 _ => false
             };

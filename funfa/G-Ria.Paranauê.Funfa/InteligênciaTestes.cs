@@ -84,6 +84,10 @@ public class InteligênciaTestes
         Assert.Equal("contaNoDedo (início; condição; passo) { ... }", laçoComPasso.Assinatura);
         Assert.Equal(new[] { "contaNoDedo", "falso" },
             laçoComPasso.Negritos.Select(n => laçoComPasso.Descrição.Substring(n.Início, n.Comprimento)));
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "pare" or "breca");
+        var saídaDoLaço = Assert.Single(consulta.Sugestões, s => s.Nome == "bréca");
+        Assert.Equal(new[] { "bréca", "contaNoDedo" },
+            saídaDoLaço.Negritos.Select(n => saídaDoLaço.Descrição.Substring(n.Início, n.Comprimento)));
         foreach (var sugestão in consulta.Sugestões)
         {
             Assert.False(string.IsNullOrWhiteSpace(sugestão.Descrição));
@@ -177,7 +181,7 @@ public class InteligênciaTestes
     [InlineData("celo| ;", "celoko")]
     [InlineData("funca| somar(a, b) { }", "função")]
     [InlineData("devo| 42;", "devolve")]
-    [InlineData("pa|;", "pare")]
+    [InlineData("bre|;", "bréca")]
     [InlineData("Mi| nome = \"oi\";", "Mimimi")]
     [InlineData("Bl| (\"oi\");", "Blá")]
     public void PreservaSintaxeExistenteAoCompletar(string código, string nome)
@@ -189,7 +193,7 @@ public class InteligênciaTestes
 
     [Theory]
     [InlineData("função teste() { devo|\nBlá(\"oi\"); }", "devolve", "devolve ;")]
-    [InlineData("tocaOBarco (verdadeiro) { pa| }", "pare", "pare;")]
+    [InlineData("tocaOBarco (verdadeiro) { bré| }", "bréca", "bréca;")]
     [InlineData("toca| (falso) {}", "tocaOBarco", "tocaOBarco")]
     [InlineData("conta| (i = 0; i < 2; i = i + 1) {}", "contaNoDedo", "contaNoDedo")]
     [InlineData("|nome = \"Zé\";", "Mimimi", "Mimimi ")]

@@ -22,7 +22,7 @@ internal sealed record TocaOBarcoResolvido(ExpressãoResolvida Condição, IRead
     Trecho Trecho) : LaçoResolvido(null, Condição, null, Corpo, Trecho);
 internal sealed record ContaNoDedoResolvido(Guarda Início, ExpressãoResolvida Condição, Guarda Passo,
     IReadOnlyList<InstruçãoResolvida> Corpo, Trecho Trecho) : LaçoResolvido(Início, Condição, Passo, Corpo, Trecho);
-internal sealed record PareResolvido(Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record BrécaResolvido(Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record DevolveResolvido(ExpressãoResolvida? Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record Chama(ExpressãoResolvida Chamada, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record CaiDentroResolvido(IReadOnlyList<InstruçãoResolvida> Corpo, Endereço? Erro,
@@ -126,11 +126,11 @@ internal sealed class Validador(Validador? anterior = null)
                 case ContaNoDedo contaNoDedo:
                     resolvidas.Add(ResolverContaNoDedo(contaNoDedo));
                     break;
-                case Pare pare:
+                case Bréca bréca:
                     if (_laços == 0)
-                        _diagnósticos.Add(new("GR206", "Opa, ‘pare’ só vale dentro de um laço.", pare.Trecho));
+                        _diagnósticos.Add(new("GR206", "Opa, ‘bréca’ só vale dentro de um laço.", bréca.Trecho));
                     else
-                        resolvidas.Add(new PareResolvido(pare.Trecho));
+                        resolvidas.Add(new BrécaResolvido(bréca.Trecho));
                     break;
                 case Devolve devolve:
                     if (!_emFunção)

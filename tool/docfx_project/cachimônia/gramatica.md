@@ -18,7 +18,7 @@ instrução  = tipo atribuição ";"
            | "sepá" "(" expressão ")" bloco [ "dalinha" bloco ]
            | "tocaOBarco" "(" expressão ")" bloco
            | "contaNoDedo" "(" atribuição ";" expressão ";" atribuição ")" bloco
-           | "pare" ";"
+           | "bréca" ";"
            | "devolve" [ expressão ] ";"
            | "caiDentro" bloco "deuRuim" [ "(" nome ")" ] bloco
            | "celoko" expressão ";" ;
@@ -43,7 +43,7 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - O `+` soma dois inteiros ou junta dois textos. Não há conversão automática; `==` e `!=` comparam dois valores do mesmo tipo, e as comparações de ordem são pra inteiros.
 - `Bão` é o tipo de `verdadeiro` e `falso`. Condições e operadores lógicos pedem booleanos. `e` não avalia a direita se a esquerda for falsa; `ou` não avalia a direita se a esquerda for verdadeira.
 - Atribuir a um nome novo cria a variável no escopo atual. Ler antes de definir dá erro. Uma declaração explícita fixa o tipo e, dentro de um bloco, pode esconder um nome de fora. Uma atribuição sem declaração atualiza a variável visível; nomes criados no bloco não saem dele.
-- `contaNoDedo` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `pare` sai só do laço mais próximo, sem executar o passo.
+- `contaNoDedo` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `bréca` sai só do laço mais próximo, sem executar o passo.
 - `Blá(texto)` aceita um texto, escreve uma linha e não devolve valor. Por isso ela não pode ser usada como valor de outra expressão.
 - Declare funções fora dos blocos. Dá pra chamar antes da declaração, inclusive em recursão. Passe um argumento pra cada parâmetro; os argumentos são avaliados da esquerda pra direita antes de entrar na função.
 - Cada chamada tem seus próprios parâmetros e variáveis locais: não enxerga as variáveis locais de quem chamou. Nomes globais continuam visíveis, mas precisam ter recebido um valor pra poder ser lidos.

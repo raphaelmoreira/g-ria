@@ -136,4 +136,15 @@ public class LexadorTestes
         Assert.Equal(new[] { TipoToken.ContaNoDedo, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim },
             léxico.Tokens.Select(t => t.Tipo));
     }
+
+    [Fact]
+    public void ReconheceBrécaComAcentoSemApelidos()
+    {
+        var léxico = Lexador.Ler(new Fonte("bréca bre\u0301ca breca Bréca pare"));
+
+        Assert.Empty(léxico.Diagnósticos);
+        Assert.Equal(new[] { TipoToken.Bréca, TipoToken.Bréca, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome,
+            TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
+        Assert.Equal("bréca", léxico.Tokens[1].Valor);
+    }
 }
