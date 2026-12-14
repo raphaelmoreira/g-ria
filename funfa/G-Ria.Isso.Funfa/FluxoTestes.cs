@@ -23,12 +23,12 @@ public class FluxoTestes
     }
 
     [Theory]
-    [InlineData("1 + 2 * 3 >= 7 e 4 < 5", true)]
-    [InlineData("éVera ou migué e migué", true)]
-    [InlineData("migué e (1 / 0 == 0)", false)]
-    [InlineData("éVera ou (1 / 0 == 0)", true)]
-    [InlineData("(migué ou éVera) e não (éVera == migué)", true)]
-    [InlineData("(\"a\" + \"b\") == \"ab\" e \"a\" != \"A\"", true)]
+    [InlineData("1 + 2 * 3 >= 7 grudado 4 < 5", true)]
+    [InlineData("éVera tantoFaz migué grudado migué", true)]
+    [InlineData("migué grudado (1 / 0 == 0)", false)]
+    [InlineData("éVera tantoFaz (1 / 0 == 0)", true)]
+    [InlineData("(migué tantoFaz éVera) grudado não (éVera == migué)", true)]
+    [InlineData("(\"a\" + \"b\") == \"ab\" grudado \"a\" != \"A\"", true)]
     public void CalculaSériãoComPrecedênciaECurtoCircuito(string expressão, bool esperado)
     {
         var retorno = Pasquale.Vai.DaALetra($"Sérião conta = {expressão};");
@@ -87,8 +87,8 @@ public class FluxoTestes
     [InlineData("Sérião x = 1;", "GR303", "1")]
     [InlineData("Mimimi x = \"Oi\" + 2;", "GR303", "\"Oi\" + 2")]
     [InlineData("sepá (1) {}", "GR303", "1")]
-    [InlineData("res = éVera e 1;", "GR303", "1")]
-    [InlineData("res = migué ou (1 / 0 == 0);", "GR301", "/")]
+    [InlineData("res = éVera grudado 1;", "GR303", "1")]
+    [InlineData("res = migué tantoFaz (1 / 0 == 0);", "GR301", "/")]
     [InlineData("res = 8 / 0;", "GR301", "/")]
     [InlineData("res = 9223372036854775808;", "GR109", "9223372036854775808")]
     [InlineData("res = 9223372036854775807 + 1;", "GR302", "9223372036854775807 + 1")]

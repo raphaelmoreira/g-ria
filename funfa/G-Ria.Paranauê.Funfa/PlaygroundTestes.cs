@@ -140,6 +140,19 @@ public class PlaygroundTestes
     [Theory]
     [InlineData(Caminho.Interpretador)]
     [InlineData(Caminho.Bytecode)]
+    public void OperadoresLógicosNãoTêmApelidos(Caminho caminho)
+    {
+        foreach (var grafia in new[] { "e", "ou" })
+        {
+            var volta = Motor.Rode($"Sérião pronto = éVera {grafia} migué;", caminho);
+            Assert.Contains(volta.Diagnósticos, d => d.Código == "GR101");
+            Assert.Empty(volta.Saída);
+        }
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
     public void RejeitaFonteGiganteEReiniciaVariaveis(Caminho caminho)
     {
         Assert.Equal("GRW001", Assert.Single(Motor.Rode(new string(' ', Motor.LimiteDeFonte + 1), caminho).Diagnósticos).Código);

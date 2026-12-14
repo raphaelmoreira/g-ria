@@ -21,7 +21,7 @@ puxadinho contaPrimos(limite) {
     vaza quantidade;
 }
 
-sepá (contaPrimos(20) == 8 e não éPrimo(1) e éPrimo(2) e não éPrimo(49)) {
+sepá (contaPrimos(20) == 8 grudado não éPrimo(1) grudado éPrimo(2) grudado não éPrimo(49)) {
     Blá("Primos abaixo de 20: deu certinho!");
 } dalinha {
     Blá("Uai, essa conta de primos não bateu.");

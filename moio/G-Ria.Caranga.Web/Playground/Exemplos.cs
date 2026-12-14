@@ -31,7 +31,8 @@ public static class Exemplos
         new("É bão ou num é?", "Decisões e booleanos", "decisoes.gria", """
             Pingado temperatura = 32;
             Sérião temCafé = éVera;
-            sepá (temperatura > 30 e temCafé) {
+            Sérião temCaféNaGarrafa = migué;
+            sepá (temperatura > 30 grudado (temCafé tantoFaz temCaféNaGarrafa)) {
                 Blá("Tá quente, mas café nóis aceita.");
             } dalinha {
                 Blá("Põe a chaleira no fogo, sô.");

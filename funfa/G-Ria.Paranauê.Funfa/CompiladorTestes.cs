@@ -51,17 +51,17 @@ public class CompiladorTestes
     {
         var bytecode = CompilarELer("""
             Sérião piá = éVera;
-            sepá (migué e (1 / 0 == 0) ou éVera) { Blá("sim"); }
+            sepá (migué grudado (1 / 0 == 0) tantoFaz éVera) { Blá("sim"); }
             dalinha { Blá("não"); }
             """);
 
         Assert.Equal(new object[] { true, false, 1L, 0L, "sim", "não" }, bytecode.Constantes);
         Assert.Equal(new Ordem[] {
             new(OpCódigo.Empilhe, 0), new(OpCódigo.GuardeSérião, 0),
-            new(OpCódigo.Empilhe, 1), new(OpCódigo.E, 10),
+            new(OpCódigo.Empilhe, 1), new(OpCódigo.Grudado, 10),
             new(OpCódigo.Empilhe, 2), new(OpCódigo.Empilhe, 3), new(OpCódigo.Divida),
             new(OpCódigo.Empilhe, 3), new(OpCódigo.Igual), new(OpCódigo.ConfiraSérião),
-            new(OpCódigo.Ou, 13), new(OpCódigo.Empilhe, 0), new(OpCódigo.ConfiraSérião),
+            new(OpCódigo.TantoFaz, 13), new(OpCódigo.Empilhe, 0), new(OpCódigo.ConfiraSérião),
             new(OpCódigo.PuleSeFalso, 17), new(OpCódigo.Empilhe, 4), new(OpCódigo.Blá),
             new(OpCódigo.Pule, 19), new(OpCódigo.Empilhe, 5), new(OpCódigo.Blá), new(OpCódigo.Fim)
         }, bytecode.Código);
@@ -119,8 +119,8 @@ public class CompiladorTestes
 
     [Theory]
     [InlineData(OpCódigo.Não, 13)]
-    [InlineData(OpCódigo.E, 22)]
-    [InlineData(OpCódigo.Ou, 23)]
+    [InlineData(OpCódigo.Grudado, 22)]
+    [InlineData(OpCódigo.TantoFaz, 23)]
     [InlineData(OpCódigo.Vaza, 32)]
     [InlineData(OpCódigo.VazaSemValor, 33)]
     public void NúmerosDosComandosNoArtefatoNãoMudam(OpCódigo código, int número) =>

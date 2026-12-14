@@ -272,7 +272,7 @@ internal sealed class Validador(Validador? anterior = null)
                 case Concatenação:
                     operações.Add(new Calcula(TipoToken.Mais, nó.Trecho));
                     break;
-                case OperaçãoBinária binária when binária.Operador.Tipo is TipoToken.E or TipoToken.Ou:
+                case OperaçãoBinária binária when binária.Operador.Tipo is TipoToken.Grudado or TipoToken.TantoFaz:
                     if (etapa == 0)
                     {
                         pendências.Push((nó, 1, 0));
@@ -281,7 +281,7 @@ internal sealed class Validador(Validador? anterior = null)
                     else if (etapa == 1)
                     {
                         pendências.Push((nó, 2, operações.Count));
-                        operações.Add(new SaltaSe(binária.Operador.Tipo == TipoToken.Ou, 0, binária.Esquerda.Trecho));
+                        operações.Add(new SaltaSe(binária.Operador.Tipo == TipoToken.TantoFaz, 0, binária.Esquerda.Trecho));
                         pendências.Push((binária.Direita, 0, 0));
                     }
                     else

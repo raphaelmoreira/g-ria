@@ -200,7 +200,7 @@ public static class Compilador
                             trecho: operação.Trecho);
                         break;
                     case SaltaSe salto:
-                        Emitir(salto.Valor ? OpCódigo.Ou : OpCódigo.E,
+                        Emitir(salto.Valor ? OpCódigo.TantoFaz : OpCódigo.Grudado,
                             começo + salto.Destino, operação.Trecho);
                         break;
                     case ConfereSérião:
