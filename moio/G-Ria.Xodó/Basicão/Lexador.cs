@@ -112,14 +112,14 @@ public enum TipoToken
     /// <assinatura>puxadino nome(parâmetros) { ... }</assinatura><insercao>puxadino |() {&#10;    &#10;}</insercao>
     /// <descricaoChamada>Essa joça foi declarada neste rabisco com <b>puxadino</b>. Passe um argumento por parâmetro, na ordem: o sábio do platô que me desculpe, mas aqui a ordem dos fatores muda o rolê.</descricaoChamada>
     /// </completion>
-    /// <example><code>puxadino dobro(n) { devolve n * 2; }</code></example>
+    /// <example><code>puxadino dobro(n) { vaza n * 2; }</code></example>
     Puxadino,
-    /// <summary>Chega de lero-lero: encerra na hora a função declarada com <b>puxadino</b>. Com valor, manda o dito-cujo de volta pra quem chamou. Com <c><b>devolve</b>;</c>, não manda nadica de nada. É o que cabe no orçamento.</summary>
-    /// <completion nome="devolve" categoria="Controle" ordem="10">
-    /// <assinatura>devolve valor;</assinatura><insercao>devolve |;</insercao>
+    /// <summary>Com <b>vaza</b>, cê puxa o carro da função declarada com <b>puxadino</b>, mesmo de dentro de um laço. Se tiver valor, manda o dito-cujo pra quem chamou. Com <c><b>vaza</b>;</c>, sai de mão abanando.</summary>
+    /// <completion nome="vaza" categoria="Controle" ordem="10">
+    /// <assinatura>vaza valor;</assinatura><insercao>vaza |;</insercao>
     /// </completion>
-    /// <example><code>devolve n * 2;</code></example>
-    Devolve,
+    /// <example><code>vaza n * 2;</code></example>
+    Vaza,
     /// <summary>Tenta rodar o bloco, igual quem desce o barranco de Caranga em dia de chuva. Se pintar um <b>celoko</b> ou erro de execução capturável, o <b>deuRuim</b> assume o volante.</summary>
     /// <remarks>Cancelamento e limite de proteção param a execução sem passar pelo <b>deuRuim</b>. Nem o motor V8 faz milagre, manolo.</remarks>
     /// <completion nome="caiDentro" categoria="Exceção" ordem="11">
@@ -209,7 +209,7 @@ public static class Lexador
                         "contaNoDedo" => TipoToken.ContaNoDedo,
                         "bréca" => TipoToken.Bréca,
                         "puxadino" => TipoToken.Puxadino,
-                        "devolve" => TipoToken.Devolve,
+                        "vaza" => TipoToken.Vaza,
                         "caiDentro" => TipoToken.CaiDentro,
                         "deuRuim" => TipoToken.DeuRuim,
                         "celoko" => TipoToken.Celoko,

@@ -93,9 +93,9 @@ public class CompiladorTestes
     [InlineData("Blá(@);", "GR001")]
     [InlineData("Blá(\"oi\")", "GR101")]
     [InlineData("Blá(cadê);", "GR201")]
-    [InlineData("devolve 1;", "GR207")]
-    [InlineData("puxadino id(a) { devolve a; }\nid();", "GR203")]
-    [InlineData("puxadino id(a) { devolve a; }\nx = id(1, 2);", "GR203")]
+    [InlineData("vaza 1;", "GR207")]
+    [InlineData("puxadino id(a) { vaza a; }\nid();", "GR203")]
+    [InlineData("puxadino id(a) { vaza a; }\nx = id(1, 2);", "GR203")]
     [InlineData("puxadino id(a, a) {}", "GR209")]
     [InlineData("puxadino id() {}\npuxadino id() {}", "GR208")]
     [InlineData("puxadino id() { nãoExiste(); }", "GR202")]
@@ -110,19 +110,19 @@ public class CompiladorTestes
 
     [Theory]
     [InlineData("puxadino prosa() {}")]
-    [InlineData("puxadino prosa() { devolve \"ô\"; } Blá(prosa());")]
+    [InlineData("puxadino prosa() { vaza \"ô\"; } Blá(prosa());")]
     public void FunçãoDoUsuárioViraArtefato(string fonte)
     {
         Assert.Empty(Pasquale.Vai.Analise(fonte).Diagnósticos);
-        Assert.Contains(new Ordem(OpCódigo.DevolveSemValor), CompilarELer(fonte).Código);
+        Assert.Contains(new Ordem(OpCódigo.VazaSemValor), CompilarELer(fonte).Código);
     }
 
     [Theory]
     [InlineData(OpCódigo.Não, 13)]
     [InlineData(OpCódigo.E, 22)]
     [InlineData(OpCódigo.Ou, 23)]
-    [InlineData(OpCódigo.Devolve, 32)]
-    [InlineData(OpCódigo.DevolveSemValor, 33)]
+    [InlineData(OpCódigo.Vaza, 32)]
+    [InlineData(OpCódigo.VazaSemValor, 33)]
     public void NúmerosDosComandosNoArtefatoNãoMudam(OpCódigo código, int número) =>
         Assert.Equal(número, (int)código);
 

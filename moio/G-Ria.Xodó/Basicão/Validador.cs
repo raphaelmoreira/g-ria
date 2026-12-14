@@ -23,7 +23,7 @@ internal sealed record TocaOBarcoResolvido(ExpressãoResolvida Condição, IRead
 internal sealed record ContaNoDedoResolvido(Guarda Início, ExpressãoResolvida Condição, Guarda Passo,
     IReadOnlyList<InstruçãoResolvida> Corpo, Trecho Trecho) : LaçoResolvido(Início, Condição, Passo, Corpo, Trecho);
 internal sealed record BrécaResolvido(Trecho Trecho) : InstruçãoResolvida(Trecho);
-internal sealed record DevolveResolvido(ExpressãoResolvida? Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
+internal sealed record VazaResolvido(ExpressãoResolvida? Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record Chama(ExpressãoResolvida Chamada, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record CaiDentroResolvido(IReadOnlyList<InstruçãoResolvida> Corpo, Endereço? Erro,
     IReadOnlyList<InstruçãoResolvida> DeuRuim, Trecho Trecho) : InstruçãoResolvida(Trecho);
@@ -132,12 +132,12 @@ internal sealed class Validador(Validador? anterior = null)
                     else
                         resolvidas.Add(new BrécaResolvido(bréca.Trecho));
                     break;
-                case Devolve devolve:
+                case Vaza vaza:
                     if (!_emFunção)
-                        _diagnósticos.Add(new("GR207", "Opa, ‘devolve’ só vale dentro de uma função.", devolve.Trecho));
+                        _diagnósticos.Add(new("GR207", "Opa, ‘vaza’ só vale dentro de uma função.", vaza.Trecho));
                     else
-                        resolvidas.Add(new DevolveResolvido(devolve.Valor is null ? null : ResolverExpressão(devolve.Valor),
-                            devolve.Trecho));
+                        resolvidas.Add(new VazaResolvido(vaza.Valor is null ? null : ResolverExpressão(vaza.Valor),
+                            vaza.Trecho));
                     break;
                 case CaiDentro caiDentro:
                     resolvidas.Add(ResolverCaiDentro(caiDentro));

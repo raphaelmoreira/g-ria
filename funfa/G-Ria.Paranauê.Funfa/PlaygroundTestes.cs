@@ -97,6 +97,20 @@ public class PlaygroundTestes
     [Theory]
     [InlineData(Caminho.Interpretador)]
     [InlineData(Caminho.Bytecode)]
+    public void VazaNãoTemApelido(Caminho caminho)
+    {
+        var comValor = Motor.Rode("puxadino prosa() { devolve 42; }", caminho);
+        var semValor = Motor.Rode("puxadino prosa() { devolve; }", caminho);
+
+        Assert.Contains(comValor.Diagnósticos, d => d.Código == "GR103");
+        Assert.Equal("GR103", Assert.Single(semValor.Diagnósticos).Código);
+        Assert.Empty(comValor.Saída);
+        Assert.Empty(semValor.Saída);
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
     public void RejeitaFonteGiganteEReiniciaVariaveis(Caminho caminho)
     {
         Assert.Equal("GRW001", Assert.Single(Motor.Rode(new string(' ', Motor.LimiteDeFonte + 1), caminho).Diagnósticos).Código);

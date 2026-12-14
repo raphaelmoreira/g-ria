@@ -39,8 +39,8 @@ public static class Exemplos
             """),
         new("Fatorial da roça", "Funções e recursão", "fatorial.gria", """
             puxadino fatorial(n) {
-                sepá (n <= 1) { devolve 1; }
-                devolve n * fatorial(n - 1);
+                sepá (n <= 1) { vaza 1; }
+                vaza n * fatorial(n - 1);
             }
             sepá (fatorial(5) == 120) {
                 Blá("Fatorial de 5 deu 120. Certinho, sô!");
@@ -51,7 +51,7 @@ public static class Exemplos
                 sepá (não temPó) {
                     celoko "Acabou o pó de café, sô!";
                 }
-                devolve "Café passado na hora!";
+                vaza "Café passado na hora!";
             }
             caiDentro {
                 Blá(passarCafé(falso));

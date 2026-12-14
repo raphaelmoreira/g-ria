@@ -1,41 +1,41 @@
 // Composição, recursão e conferência dos resultados de functions.cscs.
 puxadino maior(a, b) {
     sepá (a >= b) {
-        devolve a;
+        vaza a;
     }
-    devolve b;
+    vaza b;
 }
 
 puxadino maiorDeTrês(a, b, c) {
-    devolve maior(a, maior(b, c));
+    vaza maior(a, maior(b, c));
 }
 
 puxadino fatorial(n) {
     sepá (n <= 1) {
-        devolve 1;
+        vaza 1;
     }
-    devolve n * fatorial(n - 1);
+    vaza n * fatorial(n - 1);
 }
 
 puxadino catalão(n) {
     sepá (n <= 1) {
-        devolve 1;
+        vaza 1;
     }
-    devolve 2 * (2 * n - 1) * catalão(n - 1) / (n + 1);
+    vaza 2 * (2 * n - 1) * catalão(n - 1) / (n + 1);
 }
 
 puxadino fibonacci(n) {
     sepá (n <= 1) {
-        devolve n;
+        vaza n;
     }
     resultado = fibonacci(n - 2) + fibonacci(n - 1);
-    devolve resultado;
+    vaza resultado;
 }
 
 puxadino confere(nome, valor, esperado) {
     sepá (valor == esperado) {
         Blá(nome + ": deu certinho!");
-        devolve;
+        vaza;
     }
     Blá(nome + ": uai, não bateu.");
 }

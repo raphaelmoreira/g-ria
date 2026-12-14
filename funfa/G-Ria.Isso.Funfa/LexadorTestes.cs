@@ -157,4 +157,14 @@ public class LexadorTestes
         Assert.Equal(new[] { TipoToken.Puxadino, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim },
             léxico.Tokens.Select(t => t.Tipo));
     }
+
+    [Fact]
+    public void ReconheceSóAGrafiaExataDeVazaComoPalavraReservada()
+    {
+        var léxico = Lexador.Ler(new Fonte("vaza devolve Vaza"));
+
+        Assert.Empty(léxico.Diagnósticos);
+        Assert.Equal(new[] { TipoToken.Vaza, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim },
+            léxico.Tokens.Select(t => t.Tipo));
+    }
 }

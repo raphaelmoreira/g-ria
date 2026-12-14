@@ -155,10 +155,10 @@ public class ExceçõesTestes
             }
             puxadino seguro() {
                 caiDentro {
-                    devolve 10 + explode();
+                    vaza 10 + explode();
                 } deuRuim (err) {
                     Blá("interno: " + err);
-                    devolve 41;
+                    vaza 41;
                 }
             }
             caiDentro {
@@ -181,7 +181,7 @@ public class ExceçõesTestes
     }
 
     [Fact]
-    public void BrécaEDevolveDentroDoCaiDentroDesarmamTratador()
+    public void BrécaEVazaDentroDoCaiDentroDesarmamTratador()
     {
         var comBréca = Pasquale.Vai.DaALetra("""
             contaNoDedo (i = 0; i < 3; i = i + 1) {
@@ -197,19 +197,19 @@ public class ExceçõesTestes
         Assert.Empty(comBréca.Saída);
         Assert.Equal("GR309", Assert.Single(comBréca.Diagnósticos).Código);
 
-        var comDevolve = Pasquale.Vai.DaALetra("""
+        var comVaza = Pasquale.Vai.DaALetra("""
             puxadino saiCedo() {
                 caiDentro {
-                    devolve 7;
+                    vaza 7;
                 } deuRuim {
-                    devolve 0;
+                    vaza 0;
                 }
             }
             Pingado n = saiCedo();
             celoko "depois da função";
             """);
 
-        Assert.Equal("GR309", Assert.Single(comDevolve.Diagnósticos).Código);
+        Assert.Equal("GR309", Assert.Single(comVaza.Diagnósticos).Código);
     }
 
     [Fact]

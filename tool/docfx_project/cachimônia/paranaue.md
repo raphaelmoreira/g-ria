@@ -1,7 +1,7 @@
 # Paranauê: do rabisco ao `.griac`
 
 O Paranauê compila texto, expressões, variáveis, `sepá`/`dalinha`, `tocaOBarco`,
-`contaNoDedo`, `bréca`, a saída `Blá`, as funções do usuário (`puxadino` e `devolve`)
+`contaNoDedo`, `bréca`, a saída `Blá`, as funções do usuário (`puxadino` e `vaza`)
 e o tratamento de exceções (`caiDentro`, `deuRuim` e `celoko`). Ele pega o programa já resolvido pelo Xodó: se houver
 diagnóstico de fonte, não entrega artefato.
 
@@ -15,7 +15,7 @@ o artefato, nem precisa mais do fonte. Veja o [passo a passo no Corre](corre.md#
 ou [na Caranga Studio](caranga.md).
 
 Cada chamada ganha seus próprios slots de parâmetros e variáveis locais. Os
-slots globais são compartilhados com o resto do programa. `devolve` sai da
+slots globais são compartilhados com o resto do programa. `vaza` sai da
 função na hora, mesmo dentro de um laço. Se a chamada for uma instrução, o
 retorno é descartado; se for usada numa expressão, precisa devolver valor
 (`GR308`). Cabem até 32 chamadas ativas; a seguinte dá `GR307` no trecho da
@@ -45,7 +45,7 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
    ordem da função, a aridade e o número de slots locais (todos `int32`
    não negativos). Os parâmetros ocupam os primeiros slots, na ordem da
    declaração. As funções começam na ordem zero, em trechos consecutivos
-   terminados por `DevolveSemValor`; depois vem o programa principal.
+   terminados por `VazaSemValor`; depois vem o programa principal.
 5. Número de nomes (`int32` não negativo) e tabela de grafias para
    diagnósticos, codificadas como Mimimi sem etiqueta.
 6. Número de instruções (`int32` positivo), seguido do código. Cada instrução
@@ -75,7 +75,7 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 24 | `ConfiraBão` | Exige Bão no topo, sem consumir. |
 | 25–29 | `CarregueLocal`, `GuardeLocal`, `GuardeMimimiLocal`, `GuardePingadoLocal`, `GuardeBãoLocal` | Como as ordens 2–6, mas no quadro da chamada atual. |
 | 30–31 | `Chame`, `ChameEDescarte` | O operando indexa a tabela de funções. Retiram os argumentos da pilha, preenchem os parâmetros e entram num quadro novo. A segunda ordem não empilha o retorno. |
-| 32–33 | `Devolve`, `DevolveSemValor` | Encerram o quadro e retomam o chamador. `Devolve` consome o valor de retorno; `DevolveSemValor` sai sem valor. |
+| 32–33 | `Vaza`, `VazaSemValor` | Encerram o quadro e retomam o chamador. `Vaza` consome o valor de retorno; `VazaSemValor` sai sem valor. |
 | 34–35 | `ArmeTratador`, `DesarmeTratador` | Armam um tratador de exceções apontando pro índice do operando e o removem ao sair normalmente do bloco `caiDentro`. |
 | 36 | `Celoko` | Consome um Mimimi e lança exceção (`GR309`), capturável por `deuRuim`. |
 | 37 | `Descarte` | Consome e descarta o valor do topo da pilha. |
