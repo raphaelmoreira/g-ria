@@ -1,5 +1,5 @@
 // A busca de functions.cscs, sem lista de cache nem raiz quadrada.
-puxadino éPrimo(n) {
+puxadinho éPrimo(n) {
     sepá (n < 2) {
         vaza falso;
     }
@@ -11,7 +11,7 @@ puxadino éPrimo(n) {
     vaza verdadeiro;
 }
 
-puxadino contaPrimos(limite) {
+puxadinho contaPrimos(limite) {
     quantidade = 0;
     contaNoDedo (n = 2; n < limite; n = n + 1) {
         sepá (éPrimo(n)) {

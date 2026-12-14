@@ -84,10 +84,10 @@ public static class Parser
                 case TipoToken.Bréca:
                     Avançar();
                     return new Bréca(new(início, FecharInstrução()));
-                case TipoToken.Puxadino:
+                case TipoToken.Puxadinho:
                     if (_blocosAbertos > 0)
-                        _diagnósticos.Add(new("GR111", "Opa, ‘puxadino’ só vale fora de blocos.", Atual.Trecho));
-                    return LerPuxadino();
+                        _diagnósticos.Add(new("GR111", "Opa, ‘puxadinho’ só vale fora de blocos.", Atual.Trecho));
+                    return LerPuxadinho();
                 case TipoToken.Vaza:
                     Avançar();
                     var valor = Atual.Tipo == TipoToken.PontoEVírgula ? null : LerExpressão();
@@ -138,7 +138,7 @@ public static class Parser
                 : new Declaração(nome, expressão, trecho) { Tipo = tipo };
         }
 
-        private Puxadino LerPuxadino()
+        private Puxadinho LerPuxadinho()
         {
             var início = Avançar().Trecho.Início;
             var nome = Exigir(TipoToken.Nome, "GR102", "Cadê o nome dessa função?");
@@ -355,7 +355,7 @@ public static class Parser
             Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Bão or TipoToken.Sepá or
                 TipoToken.TocaOBarco or TipoToken.ContaNoDedo or TipoToken.Bréca or TipoToken.Vaza or
                 TipoToken.CaiDentro or TipoToken.Celoko ||
-            _blocosAbertos == 0 && Atual.Tipo == TipoToken.Puxadino ||
+            _blocosAbertos == 0 && Atual.Tipo == TipoToken.Puxadinho ||
             Atual.Tipo == TipoToken.Nome && PróximoTipo is TipoToken.Igual or TipoToken.AbreParêntese;
 
         private Token Exigir(TipoToken tipo, string código, string mensagem)

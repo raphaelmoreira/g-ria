@@ -107,14 +107,14 @@ public enum TipoToken
     MaiorOuIgual,
     AbreChave,
     FechaChave,
-    /// <summary>Com <b>puxadino</b>, cê dá um cantinho pra uma função: bota nome, parâmetros e corpo, fora de qualquer bloco. Pode chamar antes de declarar, que nessa fita até o protocolo é relapso.</summary>
-    /// <completion nome="puxadino" categoria="Declaração" ordem="9">
-    /// <assinatura>puxadino nome(parâmetros) { ... }</assinatura><insercao>puxadino |() {&#10;    &#10;}</insercao>
-    /// <descricaoChamada>Essa joça foi declarada neste rabisco com <b>puxadino</b>. Passe um argumento por parâmetro, na ordem: o sábio do platô que me desculpe, mas aqui a ordem dos fatores muda o rolê.</descricaoChamada>
+    /// <summary>Com <b>puxadinho</b>, cê dá um cantinho pra uma função: bota nome, parâmetros e corpo, fora de qualquer bloco. Pode chamar antes de declarar, que nessa fita até o protocolo é relapso.</summary>
+    /// <completion nome="puxadinho" categoria="Declaração" ordem="9">
+    /// <assinatura>puxadinho nome(parâmetros) { ... }</assinatura><insercao>puxadinho |() {&#10;    &#10;}</insercao>
+    /// <descricaoChamada>Essa joça foi declarada neste rabisco com <b>puxadinho</b>. Passe um argumento por parâmetro, na ordem: o sábio do platô que me desculpe, mas aqui a ordem dos fatores muda o rolê.</descricaoChamada>
     /// </completion>
-    /// <example><code>puxadino dobro(n) { vaza n * 2; }</code></example>
-    Puxadino,
-    /// <summary>Com <b>vaza</b>, cê puxa o carro da função declarada com <b>puxadino</b>, mesmo de dentro de um laço. Se tiver valor, manda o dito-cujo pra quem chamou. Com <c><b>vaza</b>;</c>, sai de mão abanando.</summary>
+    /// <example><code>puxadinho dobro(n) { vaza n * 2; }</code></example>
+    Puxadinho,
+    /// <summary>Com <b>vaza</b>, cê puxa o carro da função declarada com <b>puxadinho</b>, mesmo de dentro de um laço. Se tiver valor, manda o dito-cujo pra quem chamou. Com <c><b>vaza</b>;</c>, sai de mão abanando.</summary>
     /// <completion nome="vaza" categoria="Controle" ordem="10">
     /// <assinatura>vaza valor;</assinatura><insercao>vaza |;</insercao>
     /// </completion>
@@ -208,7 +208,7 @@ public static class Lexador
                         "tocaOBarco" => TipoToken.TocaOBarco,
                         "contaNoDedo" => TipoToken.ContaNoDedo,
                         "bréca" => TipoToken.Bréca,
-                        "puxadino" => TipoToken.Puxadino,
+                        "puxadinho" => TipoToken.Puxadinho,
                         "vaza" => TipoToken.Vaza,
                         "caiDentro" => TipoToken.CaiDentro,
                         "deuRuim" => TipoToken.DeuRuim,

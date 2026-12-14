@@ -11,7 +11,7 @@ Blá(texto);
 
 ```ebnf
 programa   = { função | instrução } ;
-função     = "puxadino" nome "(" [ nome { "," nome } ] ")" bloco ;
+função     = "puxadinho" nome "(" [ nome { "," nome } ] ")" bloco ;
 instrução  = tipo atribuição ";"
            | atribuição ";"
            | chamada ";"
@@ -45,7 +45,7 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - Atribuir a um nome novo cria a variável no escopo atual. Ler antes de definir dá erro. Uma declaração explícita fixa o tipo e, dentro de um bloco, pode esconder um nome de fora. Uma atribuição sem declaração atualiza a variável visível; nomes criados no bloco não saem dele.
 - `contaNoDedo` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `bréca` sai só do laço mais próximo, sem executar o passo.
 - `Blá(texto)` aceita um texto, escreve uma linha e não devolve valor. Por isso ela não pode ser usada como valor de outra expressão.
-- Declare funções com `puxadino` fora dos blocos. Dá pra chamar antes da declaração, inclusive em recursão. Passe um argumento pra cada parâmetro; os argumentos são avaliados da esquerda pra direita antes de entrar na função.
+- Declare funções com `puxadinho` fora dos blocos. Dá pra chamar antes da declaração, inclusive em recursão. Passe um argumento pra cada parâmetro; os argumentos são avaliados da esquerda pra direita antes de entrar na função.
 - Cada chamada tem seus próprios parâmetros e variáveis locais: não enxerga as variáveis locais de quem chamou. Nomes globais continuam visíveis, mas precisam ter recebido um valor pra poder ser lidos.
 - `vaza` sai da função na hora, até de dentro de um laço. `vaza;` e chegar ao fim do corpo não dão valor; se a chamada estiver numa expressão, ela precisa devolver um valor. Uma chamada usada sozinha descarta o valor devolvido.
 - `celoko expressão;` exige um `Mimimi` e lança uma exceção. Sem um `caiDentro` cercando, a execução para com `GR309`.

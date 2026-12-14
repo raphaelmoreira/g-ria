@@ -32,7 +32,7 @@ public class InteligênciaTestes
         membro.Element("completion")!.SetAttributeValue("categoria", "Categoria atualizada no núcleo");
         membro.Element("summary")!.ReplaceNodes(XElement.Parse("<para>Resumo atualizado com &lt;texto&gt; e <see langword='null'/>.</para>"));
         membro.Element("remarks")!.ReplaceNodes(XElement.Parse("<para>Mais detalhes para <paramref name='texto'/>.</para>"));
-        var declaração = xml.Descendants("completion").Single(c => (string?)c.Attribute("nome") == "puxadino");
+        var declaração = xml.Descendants("completion").Single(c => (string?)c.Attribute("nome") == "puxadinho");
         declaração.Element("descricaoChamada")!.ReplaceNodes(XElement.Parse("<para>Descrição da chamada atualizada no núcleo.</para>"));
         var (itens, descriçãoDeFunção) = Documentação.Ler(xml);
         var sugestão = Assert.Single(itens, s => s.Nome == "Blá");
@@ -88,15 +88,15 @@ public class InteligênciaTestes
         var saídaDoLaço = Assert.Single(consulta.Sugestões, s => s.Nome == "bréca");
         Assert.Equal(new[] { "bréca", "contaNoDedo" },
             saídaDoLaço.Negritos.Select(n => saídaDoLaço.Descrição.Substring(n.Início, n.Comprimento)));
-        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "função" or "funcao");
-        var declaração = Assert.Single(consulta.Sugestões, s => s.Nome == "puxadino");
-        Assert.Equal("puxadino nome(parâmetros) { ... }", declaração.Assinatura);
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "função" or "funcao" or "puxadino");
+        var declaração = Assert.Single(consulta.Sugestões, s => s.Nome == "puxadinho");
+        Assert.Equal("puxadinho nome(parâmetros) { ... }", declaração.Assinatura);
         var negrito = Assert.Single(declaração.Negritos);
-        Assert.Equal("puxadino", declaração.Descrição.Substring(negrito.Início, negrito.Comprimento));
+        Assert.Equal("puxadinho", declaração.Descrição.Substring(negrito.Início, negrito.Comprimento));
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "devolve");
         var saídaDaFunção = Assert.Single(consulta.Sugestões, s => s.Nome == "vaza");
         Assert.Equal("vaza valor;", saídaDaFunção.Assinatura);
-        Assert.Equal(new[] { "vaza", "puxadino", "vaza" },
+        Assert.Equal(new[] { "vaza", "puxadinho", "vaza" },
             saídaDaFunção.Negritos.Select(n => saídaDaFunção.Descrição.Substring(n.Início, n.Comprimento)));
         foreach (var sugestão in consulta.Sugestões)
         {
@@ -112,7 +112,7 @@ public class InteligênciaTestes
     [InlineData("bla|", "Blá")]
     [InlineData("Ba|", "Bão")]
     [InlineData("sepa|", "sepá")]
-    [InlineData("puxa|", "puxadino")]
+    [InlineData("puxa|", "puxadinho")]
     [InlineData("Bla\u0301|", "Blá")]
     public void FiltraComOuSemAcentosECaixa(string código, string esperado) =>
         Assert.Equal(esperado, Assert.Single(NoCursor(código).Sugestões).Nome);
@@ -121,7 +121,7 @@ public class InteligênciaTestes
     [InlineData("// Bl|")]
     [InlineData("Mimimi nome = \"Bl|\";")]
     [InlineData("Blá(\"// Bl|")]
-    [InlineData("\"texto\"; // puxadino falsa(n) { } fa|")]
+    [InlineData("\"texto\"; // puxadinho falsa(n) { } fa|")]
     public void NaoSugereDentroDeTextoOuComentario(string código) =>
         Assert.Empty(NoCursor(código).Sugestões);
 
@@ -145,31 +145,32 @@ public class InteligênciaTestes
     [Fact]
     public void DescobreFuncoesAntesEDepoisDoCursorMesmoComChamadaIncompleta()
     {
-        var consulta = NoCursor("so|\npuxadino somar(a, b) { vaza a + b; }");
+        var consulta = NoCursor("so|\npuxadinho somar(a, b) { vaza a + b; }");
         var soma = Assert.Single(consulta.Sugestões);
         Assert.Equal("somar(a, b)", soma.Assinatura);
         Assert.Contains("declarada neste rabisco", soma.Descrição);
         Assert.Contains("um argumento por parâmetro", soma.Descrição);
         var negrito = Assert.Single(soma.Negritos);
-        Assert.Equal("puxadino", soma.Descrição.Substring(negrito.Início, negrito.Comprimento));
+        Assert.Equal("puxadinho", soma.Descrição.Substring(negrito.Início, negrito.Comprimento));
         Assert.Equal("somar()", soma.Inserção);
         Assert.Equal(6, soma.Cursor);
-        Assert.DoesNotContain(Inteligência.Consultar("// puxadino falsa(a) { }\n\"puxadino outra(b)\";", 0).Sugestões,
+        Assert.DoesNotContain(Inteligência.Consultar("// puxadinho falsa(a) { }\n\"puxadinho outra(b)\";", 0).Sugestões,
             s => s.Categoria == "Sua função");
         Assert.Empty(NoCursor("so|\nfunção somar(a, b) { vaza a + b; }").Sugestões);
+        Assert.Empty(NoCursor("so|\npuxadino somar(a, b) { vaza a + b; }").Sugestões);
     }
 
     [Fact]
     public void AjudaDistingueVirgulasDeChamadasAninhadasETextos()
     {
-        const string funções = "puxadino somar(a, b) { vaza a + b; }\n";
+        const string funções = "puxadinho somar(a, b) { vaza a + b; }\n";
         var consulta = NoCursor(funções + "somar(somar(1, 2), |);");
         Assert.Equal(new[] { "a", "b" }, consulta.Chamada!.Parâmetros);
         Assert.Equal(1, consulta.Chamada.Ativo);
         Assert.Equal(0, NoCursor(funções + "somar(somar(|").Chamada!.Ativo);
         Assert.Null(NoCursor(funções + "somar(1, 2);|").Chamada);
         Assert.Equal(0, NoCursor("Blá(\"uma, prosa|\");").Chamada!.Ativo);
-        Assert.Null(NoCursor("puxadino somar(a, |b) { }").Chamada);
+        Assert.Null(NoCursor("puxadinho somar(a, |b) { }").Chamada);
     }
 
     [Fact]
@@ -190,7 +191,7 @@ public class InteligênciaTestes
     [InlineData("deuR| { }", "deuRuim")]
     [InlineData("celo| \"ops\";", "celoko")]
     [InlineData("celo| ;", "celoko")]
-    [InlineData("puxa| somar(a, b) { }", "puxadino")]
+    [InlineData("puxa| somar(a, b) { }", "puxadinho")]
     [InlineData("va| 42;", "vaza")]
     [InlineData("bre|;", "bréca")]
     [InlineData("Mi| nome = \"oi\";", "Mimimi")]
@@ -203,15 +204,15 @@ public class InteligênciaTestes
     }
 
     [Theory]
-    [InlineData("puxadino teste() { va|\nBlá(\"oi\"); }", "vaza", "vaza ;")]
+    [InlineData("puxadinho teste() { va|\nBlá(\"oi\"); }", "vaza", "vaza ;")]
     [InlineData("tocaOBarco (verdadeiro) { bré| }", "bréca", "bréca;")]
     [InlineData("toca| (falso) {}", "tocaOBarco", "tocaOBarco")]
     [InlineData("conta| (i = 0; i < 2; i = i + 1) {}", "contaNoDedo", "contaNoDedo")]
     [InlineData("|nome = \"Zé\";", "Mimimi", "Mimimi ")]
     [InlineData("|n = 1;", "Pingado", "Pingado ")]
     [InlineData("|pronto = verdadeiro;", "Bão", "Bão ")]
-    [InlineData("|dobro(n) { vaza n * 2; }", "puxadino", "puxadino ")]
-    [InlineData("puxadino dobro(n) { |n * 2; }", "vaza", "vaza ")]
+    [InlineData("|dobro(n) { vaza n * 2; }", "puxadinho", "puxadinho ")]
+    [InlineData("puxadinho dobro(n) { |n * 2; }", "vaza", "vaza ")]
     public void CompletacaoProduzCodigoValidoComSeparadoresEPontuacao(string código, string nome, string esperado)
     {
         var consulta = NoCursor(código);
@@ -239,10 +240,10 @@ public class InteligênciaTestes
     public void NaoConfundeProximaInstrucaoComContinuacaoDoComando()
     {
         var declaração = Assert.Single(NoCursor("puxa|\ndobro(2);").Sugestões);
-        Assert.Equal("puxadino () {\n    \n}", declaração.Inserção);
-        var consulta = NoCursor("puxadino teste() { va|\nn = 1; }");
+        Assert.Equal("puxadinho () {\n    \n}", declaração.Inserção);
+        var consulta = NoCursor("puxadinho teste() { va|\nn = 1; }");
         Assert.Equal("vaza ;", Assert.Single(consulta.Sugestões).Inserção);
-        var programa = "puxadino teste() { vaza ;\nn = 1; }";
+        var programa = "puxadinho teste() { vaza ;\nn = 1; }";
         Assert.Empty(Motor.Rode(programa, Caminho.Interpretador).Diagnósticos);
         Assert.Empty(Motor.Rode(programa, Caminho.Bytecode).Diagnósticos);
     }
@@ -260,12 +261,12 @@ public class InteligênciaTestes
     }
 
     [Theory]
-    [InlineData("puxa|\ndobro(n) { vaza n * 2; }", "puxadino")]
-    [InlineData("puxadino resposta() { va|\n42; }", "vaza")]
-    [InlineData("puxadino resposta() { va|\n(42); }", "vaza")]
-    [InlineData("puxadino resposta(n) { va|\nn + 1; }", "vaza")]
-    [InlineData("puxadino resposta() { va|\n\"Blá\"; }", "vaza")]
-    [InlineData("puxadino resposta(Blá) { va|\nBlá; }", "vaza")]
+    [InlineData("puxa|\ndobro(n) { vaza n * 2; }", "puxadinho")]
+    [InlineData("puxadinho resposta() { va|\n42; }", "vaza")]
+    [InlineData("puxadinho resposta() { va|\n(42); }", "vaza")]
+    [InlineData("puxadinho resposta(n) { va|\nn + 1; }", "vaza")]
+    [InlineData("puxadinho resposta() { va|\n\"Blá\"; }", "vaza")]
+    [InlineData("puxadinho resposta(Blá) { va|\nBlá; }", "vaza")]
     public void PreservaContinuacoesMultilinhaValidas(string código, string nome)
     {
         var consulta = NoCursor(código);

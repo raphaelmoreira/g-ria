@@ -87,7 +87,9 @@ public class PlaygroundTestes
     [InlineData(Caminho.Bytecode, "função")]
     [InlineData(Caminho.Interpretador, "funcao")]
     [InlineData(Caminho.Bytecode, "funcao")]
-    public void PuxadinoNãoTemApelido(Caminho caminho, string grafia)
+    [InlineData(Caminho.Interpretador, "puxadino")]
+    [InlineData(Caminho.Bytecode, "puxadino")]
+    public void PuxadinhoNãoTemApelido(Caminho caminho, string grafia)
     {
         var volta = Motor.Rode($"{grafia} prosa() {{ Blá(\"Ô, sô!\"); }}", caminho);
         Assert.Equal("GR103", volta.Diagnósticos.First().Código);
@@ -99,8 +101,8 @@ public class PlaygroundTestes
     [InlineData(Caminho.Bytecode)]
     public void VazaNãoTemApelido(Caminho caminho)
     {
-        var comValor = Motor.Rode("puxadino prosa() { devolve 42; }", caminho);
-        var semValor = Motor.Rode("puxadino prosa() { devolve; }", caminho);
+        var comValor = Motor.Rode("puxadinho prosa() { devolve 42; }", caminho);
+        var semValor = Motor.Rode("puxadinho prosa() { devolve; }", caminho);
 
         Assert.Contains(comValor.Diagnósticos, d => d.Código == "GR103");
         Assert.Equal("GR103", Assert.Single(semValor.Diagnósticos).Código);

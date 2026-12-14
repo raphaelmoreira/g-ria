@@ -94,11 +94,11 @@ public class CompiladorTestes
     [InlineData("Blá(\"oi\")", "GR101")]
     [InlineData("Blá(cadê);", "GR201")]
     [InlineData("vaza 1;", "GR207")]
-    [InlineData("puxadino id(a) { vaza a; }\nid();", "GR203")]
-    [InlineData("puxadino id(a) { vaza a; }\nx = id(1, 2);", "GR203")]
-    [InlineData("puxadino id(a, a) {}", "GR209")]
-    [InlineData("puxadino id() {}\npuxadino id() {}", "GR208")]
-    [InlineData("puxadino id() { nãoExiste(); }", "GR202")]
+    [InlineData("puxadinho id(a) { vaza a; }\nid();", "GR203")]
+    [InlineData("puxadinho id(a) { vaza a; }\nx = id(1, 2);", "GR203")]
+    [InlineData("puxadinho id(a, a) {}", "GR209")]
+    [InlineData("puxadinho id() {}\npuxadinho id() {}", "GR208")]
+    [InlineData("puxadinho id() { nãoExiste(); }", "GR202")]
     public void FonteInválidaTrazDiagnósticoDoXodóESemArtefato(string fonte, string código)
     {
         var resultado = Compilador.Compile(fonte);
@@ -109,8 +109,8 @@ public class CompiladorTestes
     }
 
     [Theory]
-    [InlineData("puxadino prosa() {}")]
-    [InlineData("puxadino prosa() { vaza \"ô\"; } Blá(prosa());")]
+    [InlineData("puxadinho prosa() {}")]
+    [InlineData("puxadinho prosa() { vaza \"ô\"; } Blá(prosa());")]
     public void FunçãoDoUsuárioViraArtefato(string fonte)
     {
         Assert.Empty(Pasquale.Vai.Analise(fonte).Diagnósticos);
@@ -160,7 +160,7 @@ public class CompiladorTestes
     public void RecusaMetadadosEOrdensInválidosDeFunção(int posição, byte valor)
     {
         using var destino = new MemoryStream();
-        Griac.Grave(CompilarELer("puxadino vazia() {}"), destino);
+        Griac.Grave(CompilarELer("puxadinho vazia() {}"), destino);
         var bytes = destino.ToArray();
         bytes[posição] = valor;
         if (valor == (byte)OpCódigo.Pule)
