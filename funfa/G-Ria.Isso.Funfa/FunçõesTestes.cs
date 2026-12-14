@@ -13,10 +13,10 @@ public class FunçõesTestes
             Pingado resultado = junta(marca(1), marca(2));
             puxadino marca(n) {
                 ordem = ordem * 10 + n;
-                devolve ordem;
+                vaza ordem;
             }
             puxadino junta(a, b) {
-                devolve a * 100 + b;
+                vaza a * 100 + b;
             }
             """);
 
@@ -32,10 +32,10 @@ public class FunçõesTestes
             puxadino altera(número) {
                 número = número + 1;
                 temporário = número * 2;
-                devolve temporário + lêGlobal();
+                vaza temporário + lêGlobal();
             }
             puxadino lêGlobal() {
-                devolve número;
+                vaza número;
             }
             Pingado resultado = altera(número) + altera(número) + número;
             """);
@@ -48,23 +48,23 @@ public class FunçõesTestes
     public void LocalDoChamadorNãoResolveNomeNaFunçãoChamada()
     {
         var análise = Pasquale.Vai.Analise("""
-            puxadino fora(segredo) { devolve dentro(); }
-            puxadino dentro() { devolve segredo; }
+            puxadino fora(segredo) { vaza dentro(); }
+            puxadino dentro() { vaza segredo; }
             """);
 
-        ConfereDiagnóstico(análise.Diagnósticos, "GR201", 2, 29);
+        ConfereDiagnóstico(análise.Diagnósticos, "GR201", 2, 26);
     }
 
     [Fact]
     public void LeituraGlobalAntesDaInicializaçãoApontaParaONome()
     {
         var retorno = Pasquale.Vai.DaALetra("""
-            puxadino leia() { devolve depois; }
+            puxadino leia() { vaza depois; }
             Pingado antes = leia();
             Pingado depois = 42;
             """);
 
-        ConfereDiagnóstico(retorno.Diagnósticos, "GR201", 1, 27);
+        ConfereDiagnóstico(retorno.Diagnósticos, "GR201", 1, 24);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class FunçõesTestes
     {
         var retorno = Pasquale.Vai.DaALetra("""
             x = "antes";
-            puxadino lê() { devolve x; }
+            puxadino lê() { vaza x; }
             Blá(x);
             Blá(lê());
             Mimimi x = "depois";
@@ -84,17 +84,17 @@ public class FunçõesTestes
     }
 
     [Fact]
-    public void DevolveSaiDosLaçosEBrécaSaiSóDoLaçoInterno()
+    public void VazaSaiDosLaçosEBrécaSaiSóDoLaçoInterno()
     {
         var retorno = Pasquale.Vai.DaALetra("""
             puxadino ache() {
                 contaNoDedo (i = 0; i < 5; i = i + 1) {
                     tocaOBarco (verdadeiro) {
-                        sepá (i == 2) { devolve i; }
+                        sepá (i == 2) { vaza i; }
                         bréca;
                     }
                 }
-                devolve -1;
+                vaza -1;
             }
             Pingado resultado = ache();
             """);
@@ -108,10 +108,10 @@ public class FunçõesTestes
     {
         var retorno = Pasquale.Vai.DaALetra("""
             puxadino éPar(n) {
-                devolve n == 0 ou éÍmpar(n - 1);
+                vaza n == 0 ou éÍmpar(n - 1);
             }
             puxadino éÍmpar(n) {
-                devolve n != 0 e éPar(n - 1);
+                vaza n != 0 e éPar(n - 1);
             }
             Bão resultado = éPar(8) e éÍmpar(7);
             """);
@@ -149,10 +149,10 @@ public class FunçõesTestes
     public async Task ConcatenaçãoRecursivaDeTextosVaziosNãoExpandeCópias()
     {
         var execução = Task.Run(() => Pasquale.Vai.DaALetra("""
-            puxadino duplica(texto) { devolve texto + texto; }
+            puxadino duplica(texto) { vaza texto + texto; }
             puxadino dobra(n) {
-                sepá (n == 0) { devolve ""; }
-                devolve duplica(dobra(n - 1));
+                sepá (n == 0) { vaza ""; }
+                vaza duplica(dobra(n - 1));
             }
             Blá(dobra(30));
             """));
@@ -171,10 +171,10 @@ public class FunçõesTestes
                 Blá(texto);
             }
             puxadino chega() {
-                devolve;
+                vaza;
                 Blá("Não era pra chegar aqui.");
             }
-            puxadino cumprimenta() { devolve "bão?"; }
+            puxadino cumprimenta() { vaza "bão?"; }
             chega();
             cumprimenta();
             eco(cumprimenta());
@@ -186,12 +186,12 @@ public class FunçõesTestes
     }
 
     [Theory]
-    [InlineData("devolve;", "GR207", 1, 1)]
-    [InlineData("sepá (falso) { devolve 42; }", "GR207", 1, 16)]
-    [InlineData("puxadino id(a) { devolve a; }\nid();", "GR203", 2, 1)]
-    [InlineData("puxadino id(a) { devolve a; }\nx = id(1, 2);", "GR203", 2, 5)]
+    [InlineData("vaza;", "GR207", 1, 1)]
+    [InlineData("sepá (falso) { vaza 42; }", "GR207", 1, 16)]
+    [InlineData("puxadino id(a) { vaza a; }\nid();", "GR203", 2, 1)]
+    [InlineData("puxadino id(a) { vaza a; }\nx = id(1, 2);", "GR203", 2, 5)]
     [InlineData("puxadino eco() {}\nx = eco();", "GR308", 2, 5)]
-    [InlineData("puxadino eco() { devolve; }\nx = eco();", "GR308", 2, 5)]
+    [InlineData("puxadino eco() { vaza; }\nx = eco();", "GR308", 2, 5)]
     [InlineData("puxadino id(a, a) {}", "GR209", 1, 16)]
     [InlineData("puxadino id() {}\npuxadino id() {}", "GR208", 2, 10)]
     [InlineData("puxadino Blá(texto) {}", "GR208", 1, 10)]
@@ -207,7 +207,7 @@ public class FunçõesTestes
     public void ExecuçõesDistintasNãoCompartilhamFunções()
     {
         var pasquale = Pasquale.Vai;
-        Assert.Empty(pasquale.DaALetra("puxadino cumprimenta() { devolve \"bão?\"; }").Diagnósticos);
+        Assert.Empty(pasquale.DaALetra("puxadino cumprimenta() { vaza \"bão?\"; }").Diagnósticos);
 
         var retorno = pasquale.DaALetra("cumprimenta();");
 

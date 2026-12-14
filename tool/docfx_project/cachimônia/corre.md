@@ -8,7 +8,7 @@ Salve este programa em UTF-8 como `prosa.gria` na raiz do repositório:
 
 ```text
 puxadino saúda(nome) {
-    devolve "Ô, " + nome + "!";
+    vaza "Ô, " + nome + "!";
 }
 Blá(saúda("sô"));
 ```

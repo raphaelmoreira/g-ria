@@ -108,9 +108,9 @@ public static class Máquina
                             case OpCódigo.ChameEDescarte:
                                 posição = Chamar(operando, posição, código == OpCódigo.ChameEDescarte, origem);
                                 break;
-                            case OpCódigo.Devolve:
-                            case OpCódigo.DevolveSemValor:
-                                posição = Retornar(código == OpCódigo.Devolve ? Retirar() : null);
+                            case OpCódigo.Vaza:
+                            case OpCódigo.VazaSemValor:
+                                posição = Retornar(código == OpCódigo.Vaza ? Retirar() : null);
                                 break;
                             case OpCódigo.ArmeTratador:
                                 _tratadores.Push(new(operando, _chamadas.Count, _pilha.Count));

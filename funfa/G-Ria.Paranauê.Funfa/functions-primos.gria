@@ -1,14 +1,14 @@
 // A busca de functions.cscs, sem lista de cache nem raiz quadrada.
 puxadino éPrimo(n) {
     sepá (n < 2) {
-        devolve falso;
+        vaza falso;
     }
     contaNoDedo (divisor = 2; divisor <= n / divisor; divisor = divisor + 1) {
         sepá (n / divisor * divisor == n) {
-            devolve falso;
+            vaza falso;
         }
     }
-    devolve verdadeiro;
+    vaza verdadeiro;
 }
 
 puxadino contaPrimos(limite) {
@@ -18,7 +18,7 @@ puxadino contaPrimos(limite) {
             quantidade = quantidade + 1;
         }
     }
-    devolve quantidade;
+    vaza quantidade;
 }
 
 sepá (contaPrimos(20) == 8 e não éPrimo(1) e éPrimo(2) e não éPrimo(49)) {

@@ -112,8 +112,8 @@ internal sealed class Interpretador(
                             bloco = pendentes.Pop();
                         bloco = pendentes.Pop();
                         break;
-                    case DevolveResolvido devolve:
-                        return devolve.Valor is null ? null : Avaliar(devolve.Valor);
+                    case VazaResolvido vaza:
+                        return vaza.Valor is null ? null : Avaliar(vaza.Valor);
                     case CaiDentroResolvido caiDentro:
                         pendentes.Push(bloco);
                         bloco = new(caiDentro.Corpo, CaiDentro: caiDentro);

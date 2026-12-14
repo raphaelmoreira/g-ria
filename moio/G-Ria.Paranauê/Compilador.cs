@@ -33,7 +33,7 @@ public static class Compilador
             {
                 funções.Add(new(_código.Count, função.Aridade, função.QuantidadeDeLocais));
                 Emitir(função.Corpo);
-                Emitir(OpCódigo.DevolveSemValor);
+                Emitir(OpCódigo.VazaSemValor);
             }
 
             var início = _código.Count;
@@ -71,12 +71,12 @@ public static class Compilador
                     case Chama chama:
                         EmitirExpressão(chama.Chamada);
                         break;
-                    case DevolveResolvido { Valor: { } valor }:
+                    case VazaResolvido { Valor: { } valor }:
                         EmitirExpressão(valor);
-                        Emitir(OpCódigo.Devolve);
+                        Emitir(OpCódigo.Vaza);
                         break;
-                    case DevolveResolvido:
-                        Emitir(OpCódigo.DevolveSemValor);
+                    case VazaResolvido:
+                        Emitir(OpCódigo.VazaSemValor);
                         break;
                     case CaiDentroResolvido caiDentro:
                         EmitirCaiDentro(caiDentro);

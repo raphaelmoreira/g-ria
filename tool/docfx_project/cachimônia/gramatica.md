@@ -19,7 +19,7 @@ instrução  = tipo atribuição ";"
            | "tocaOBarco" "(" expressão ")" bloco
            | "contaNoDedo" "(" atribuição ";" expressão ";" atribuição ")" bloco
            | "bréca" ";"
-           | "devolve" [ expressão ] ";"
+           | "vaza" [ expressão ] ";"
            | "caiDentro" bloco "deuRuim" [ "(" nome ")" ] bloco
            | "celoko" expressão ";" ;
 tipo       = "Mimimi" | "Pingado" | "Bão" ;
@@ -47,7 +47,7 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - `Blá(texto)` aceita um texto, escreve uma linha e não devolve valor. Por isso ela não pode ser usada como valor de outra expressão.
 - Declare funções com `puxadino` fora dos blocos. Dá pra chamar antes da declaração, inclusive em recursão. Passe um argumento pra cada parâmetro; os argumentos são avaliados da esquerda pra direita antes de entrar na função.
 - Cada chamada tem seus próprios parâmetros e variáveis locais: não enxerga as variáveis locais de quem chamou. Nomes globais continuam visíveis, mas precisam ter recebido um valor pra poder ser lidos.
-- `devolve` sai da função na hora, até de dentro de um laço. `devolve;` e chegar ao fim do corpo não dão valor; se a chamada estiver numa expressão, ela precisa devolver um valor. Uma chamada usada sozinha descarta o valor devolvido.
+- `vaza` sai da função na hora, até de dentro de um laço. `vaza;` e chegar ao fim do corpo não dão valor; se a chamada estiver numa expressão, ela precisa devolver um valor. Uma chamada usada sozinha descarta o valor devolvido.
 - `celoko expressão;` exige um `Mimimi` e lança uma exceção. Sem um `caiDentro` cercando, a execução para com `GR309`.
 - `caiDentro { ... } deuRuim (erro) { ... }` (ou sem `(erro)`) captura `celoko` e erros de execução (como divisão por zero ou tipo errado), inclusive vindos de funções chamadas lá dentro. A variável de `deuRuim` recebe a mensagem como `Mimimi` e só existe nesse bloco. Limites de proteção do host (instruções, tamanho de texto e cancelamento) não são capturados.
 

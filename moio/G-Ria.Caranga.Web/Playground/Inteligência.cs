@@ -110,7 +110,7 @@ public static class Inteligência
                 "deuRuim" => próximo is TipoToken.AbreParêntese or TipoToken.AbreChave,
                 "Mimimi" or "Pingado" or "Bão" => atribuição,
                 "puxadino" => ÉCabeçalho(próximos),
-                "devolve" => expressão || próximo == TipoToken.PontoEVírgula,
+                "vaza" => expressão || próximo == TipoToken.PontoEVírgula,
                 "celoko" => expressão || próximo == TipoToken.PontoEVírgula,
                 "bréca" => próximo == TipoToken.PontoEVírgula,
                 "e" or "ou" or "não" => expressão,
@@ -118,7 +118,7 @@ public static class Inteligência
             };
         if (!preservar) return item;
         var separar = item.Nome is "Mimimi" or "Pingado" or "Bão" or "puxadino" or "e" or "ou" or "não" or "celoko" ||
-            item.Nome == "devolve" && expressão;
+            item.Nome == "vaza" && expressão;
         var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
         return item with { Inserção = inserção, Cursor = inserção.Length };
     }
