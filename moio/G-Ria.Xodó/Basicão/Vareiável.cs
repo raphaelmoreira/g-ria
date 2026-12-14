@@ -71,22 +71,5 @@ public class Vareiável
     /// <summary>
     /// Sabe?
     /// </summary>
-    public TipoAssim TipoAssim { get; private set; }
-
-    /// <summary>
-    /// Cria uma vareiável.
-    /// </summary>
-    public Vareiável()
-    {
-        DevolveOsHominho();
-    }
-
-    /// <summary>
-    /// Se não sabe brincar...
-    /// </summary>
-    private void DevolveOsHominho()
-    {
-        Mimimi = null;
-        TipoAssim = TipoAssim.Nem;
-    }
+    public TipoAssim TipoAssim { get; private set; } = TipoAssim.Nem;
 }

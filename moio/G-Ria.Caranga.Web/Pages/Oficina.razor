@@ -30,7 +30,7 @@
                     </button>
                 }
             </nav>
-            <div class="pocket-note"><span class="eyebrow">DEBAIXO DO CAPÔ</span><p>Gíria brasileira.<br />Motor de verdade.</p><span class="muted">Interpretador e compilador em .NET 10. Tudo roda aqui, no seu navegador.</span><a href="https://github.com/raphaelmoreira/g-ria/blob/main/tool/docfx_project/cachim%C3%B4nia/gramatica.md" target="_blank" rel="noopener noreferrer">Espiar a gramática <span aria-hidden="true">↗</span></a></div>
+            <div class="pocket-note"><span class="eyebrow">DEBAIXO DO CAPÔ</span><p>Gíria brasileira.<br />Motor de verdade.</p><span class="muted">Interpretador e compilador em .NET 10. Tudo roda aqui, no seu navegador.</span><a href="https://github.com/raphaelmoreira/g-ria/blob/main/docs/gramatica.md" target="_blank" rel="noopener noreferrer">Espiar a gramática <span aria-hidden="true">↗</span></a></div>
             <div class="local-note"><span class="status-dot"></span> Sem conta. Sem instalação.</div>
         </aside>
 
@@ -57,7 +57,7 @@
                 <div class="editor-footer"><button class="text-button" @onclick="Explorar" disabled="@_rodando">Soprar ideias <span id="ideias-dica">· Ctrl+Espaço</span></button><span>@_código.Length.ToString("N0") caracteres</span></div>
             </section>
 
-            <div class="drive-bar"><div class="engine-control"><label for="motor">MOTOR</label><select id="motor" @bind="_caminho" disabled="@_rodando"><option value="@Caminho.Interpretador">Interpretador</option><option value="@Caminho.Bytecode">Compilador + VM</option></select></div><span class="shortcut">Ctrl + Enter pra dar partida</span><button class="run-button" @onclick="Rodar" disabled="@_rodando"><span aria-hidden="true">▶</span> @(_rodando ? "Rodando…" : "Dar partida")</button></div>
+            <div class="drive-bar"><div class="engine-control"><label for="motor">MOTOR</label><select id="motor" @bind="_caminho" disabled="@_rodando"><option value="@Caminho.Interpretador">Interpretador</option><option value="@Caminho.Bytecode">Compilador + VM</option></select></div><button class="run-button" @onclick="Rodar" disabled="@_rodando"><span aria-hidden="true">▶</span> @(_rodando ? "Rodando…" : "Dar partida")</button></div>
             </div>
 
             <section class="output-panel" aria-label="Resultados da execução">
