@@ -13,6 +13,8 @@ public sealed record ResultadoDaLetra(
 public sealed record OpçõesDeExecução(int LimiteDeInstruções = 100_000)
 {
     public int LimiteDeTexto { get; init; } = 1_000_000;
+    /// <summary>Orçamento aproximado em bytes para listas, itens novos e textos guardados nas listas, por execução.</summary>
+    public int LimiteDeAlocaçãoDePencas { get; init; } = 64 * 1024 * 1024;
 }
 
 public class Pasquale
@@ -60,6 +62,7 @@ public class Pasquale
         ArgumentNullException.ThrowIfNull(opções);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeInstruções);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeTexto);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeAlocaçãoDePencas);
         if (cancelamento.IsCancellationRequested)
         {
             var início = new Posição(0, 1, 1);
@@ -72,7 +75,8 @@ public class Pasquale
 
         var matraca = new Matraca(saída);
         var globais = new object?[programa.QuantidadeDeVariáveis];
-        memóriaAnterior?.CopyTo(globais, 0);
+        if (memóriaAnterior is not null)
+            Penca.CopiarMemória(memóriaAnterior, globais);
         var tiposGlobais = memóriaAnterior is null ? null : validador.TiposGlobais();
         var (resultado, diagnósticos) = new Interpretador(programa, matraca, opções, cancelamento, globais, tiposGlobais)
             .Rodar(análise.Programa.Trecho);

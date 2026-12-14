@@ -22,12 +22,23 @@ O painel de detalhes também mostra a categoria. O catálogo vem dos comentário
 No desktop, código e Matraca ficam lado a lado; no celular, a saída fica abaixo do editor.
 O seletor de visual alterna entre **Sou Foda** (o escuro original) e **Pé Vermeio** (janelas e botões inspirados no Windows 98). A escolha fica salva só neste navegador, sem mexer no seu código.
 Use **Ctrl+Espaço** (ou o botão) para explorar tudo, **↑/↓** para navegar, **Tab/Enter** para inserir e **Esc** para fechar.
-Reconhece `Blá`, as palavras da linguagem e funções declaradas com `puxadinho` no próprio rabisco, mesmo com código ainda incompleto.
+Reconhece funções nativas como `Blá`, as palavras da linguagem e funções declaradas com `puxadinho` no próprio rabisco, mesmo com código ainda incompleto.
 Para booleanos, use `Sérião` com `éVera` ou `migué`: `Sérião temCor = migué;`.
 Use `grudado` quando as duas condições precisam valer e `tantoFaz` quando basta uma.
 Ao abrir uma chamada, mostra os parâmetros e destaca o argumento atual. Não oferece sugestões dentro de textos ou comentários.
 
-O primeiro acesso baixa o runtime .NET; depois é só prosear. O playground limita fonte, instruções, texto e saída para não engasgar a aba.
+Pra juntar uma porção de valores, use `Penca`. Os índices começam no zero; `quantos` conta os itens e `botaMais` põe mais um no fim. Rode o causo **Uma Penca de quitutes** em qualquer um dos dois motores:
+
+```text
+Penca quitutes = ["café", "bolo"];
+quitutes[1] = "bolo de fubá";
+botaMais(quitutes, "pão de queijo");
+contaNoDedo (i = 0; i < quantos(quitutes); i = i + 1) {
+    Blá(quitutes[i]);
+}
+```
+
+O primeiro acesso baixa o runtime .NET; depois é só prosear. O playground limita fonte, instruções, texto, memória das listas e saída para não engasgar a aba.
 Os rabiscos ficam apenas na aba: recarregar a página descarta suas alterações.
 
 Para desenvolver o playground (qualquer sistema com .NET 10):

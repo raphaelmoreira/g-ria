@@ -138,7 +138,16 @@ public enum TipoToken
     /// <assinatura>celoko mensagem;</assinatura><insercao>celoko "|";</insercao>
     /// </completion>
     /// <example><code>celoko "Faltou café!";</code></example>
-    Celoko
+    Celoko,
+    /// <summary>Uma <b>Penca</b> junta uma porção de valores num lugar só. Bote a turma entre colchetes, separada por vírgulas. O primeiro da fila é o zero, sô!</summary>
+    /// <remarks>Leia ou troque um item com <c>lista[índice]</c>. Pra contar a turma, use <b>quantos</b>; pra botar mais um no fim, chame <b>botaMais</b>.</remarks>
+    /// <completion nome="Penca" categoria="Tipo" ordem="19">
+    /// <assinatura>Penca nome = [valores];</assinatura><insercao>Penca |</insercao>
+    /// </completion>
+    /// <example><code>Penca feira = ["café", "bolo"];</code></example>
+    Penca,
+    AbreColchete,
+    FechaColchete
 }
 
 public sealed record Token(TipoToken Tipo, string Grafia, Trecho Trecho, string? Valor = null);
@@ -201,6 +210,7 @@ public static class Lexador
                         "Mimimi" => TipoToken.Mimimi,
                         "Pingado" => TipoToken.Pingado,
                         "Sérião" => TipoToken.Sérião,
+                        "Penca" => TipoToken.Penca,
                         "éVera" => TipoToken.ÉVera,
                         "migué" => TipoToken.Migué,
                         "sepá" => TipoToken.Sepá,
@@ -251,6 +261,8 @@ public static class Lexador
                     (')', _) => TipoToken.FechaParêntese,
                     ('{', _) => TipoToken.AbreChave,
                     ('}', _) => TipoToken.FechaChave,
+                    ('[', _) => TipoToken.AbreColchete,
+                    (']', _) => TipoToken.FechaColchete,
                     (',', _) => TipoToken.Vírgula,
                     _ => (TipoToken?)null
                 };

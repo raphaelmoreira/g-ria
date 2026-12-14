@@ -7,6 +7,90 @@ namespace G_Ria.Paranauê.Funfa;
 public class MaquinaTestes
 {
     [Theory]
+    [InlineData("Penca feira = [1, 2];", false)]
+    [InlineData("Penca feira = [1, 2, 3];", true)]
+    [InlineData("Penca feira = []; botaMais(feira, 1); botaMais(feira, 2);", false)]
+    [InlineData("Penca feira = []; botaMais(feira, 1); botaMais(feira, 2); botaMais(feira, 3);", true)]
+    public void LimitaAlocaçãoDeCélulasMesmoSemTexto(string fonte, bool estoura)
+    {
+        var opções = new OpçõesDeExecução { LimiteDeAlocaçãoDePencas = 96 };
+        var interpretado = Pasquale.Vai.DaALetra(fonte, null, opções);
+        var compilado = Máquina.Rode(CompileELê(fonte), null, opções);
+        Assert.Equal(interpretado.Diagnósticos.ToArray(), compilado.Diagnósticos.ToArray());
+        if (estoura)
+            Assert.Equal("GR311", Assert.Single(interpretado.Diagnósticos).Código);
+        else
+            Assert.Empty(interpretado.Diagnósticos);
+    }
+
+    [Fact]
+    public void PencaPreservaOrdemTiposEReferênciasNosDoisMotores()
+    {
+        const string fonte = """
+            Pingado ordem = 0;
+            puxadinho marca(n) { ordem = ordem * 10 + n; vaza ordem; }
+            puxadinho mexe(lista) {
+                Penca local = ["ca" + "fé", [marca(1), marca(2)]];
+                lista[0][1] = local[1][1];
+                botaMais(lista, local[0]);
+                vaza lista;
+            }
+            Penca vazia = [];
+            Penca feira = [[0, quantos(vazia)], éVera];
+            Penca deVolta = mexe(feira);
+            Penca resultado = [feira[0][1], feira[1], deVolta[2], -[3][0], feira == deVolta];
+            """;
+
+        foreach (var retorno in new[] { Pasquale.Vai.DaALetra(fonte), Máquina.Rode(CompileELê(fonte)) })
+        {
+            Assert.Empty(retorno.Diagnósticos);
+            Assert.Equal(TipoAssim.Penca, retorno.Resultado?.TipoAssim);
+            Assert.Equal(new object[] { 12L, true, "café", -3L, true }, retorno.Resultado?.Penca);
+        }
+    }
+
+    [Theory]
+    [InlineData("x = [1][-1];", "GR310")]
+    [InlineData("Penca feira = []; feira[9223372036854775807] = 0;", "GR310")]
+    [InlineData("x = [1][migué];", "GR303")]
+    [InlineData("x = 1; x[0] = 0;", "GR303")]
+    [InlineData("Penca feira = 1;", "GR303")]
+    [InlineData("x = quantos(1);", "GR303")]
+    [InlineData("botaMais(1, 2);", "GR303")]
+    public void PencaPreservaDiagnósticosNosDoisMotores(string fonte, string código)
+    {
+        var interpretado = Pasquale.Vai.DaALetra(fonte);
+        var compilado = Máquina.Rode(CompileELê(fonte));
+        Assert.Equal(código, Assert.Single(interpretado.Diagnósticos).Código);
+        Assert.Equal(interpretado.Diagnósticos.ToArray(), compilado.Diagnósticos.ToArray());
+    }
+
+    [Theory]
+    [InlineData("Trem lista = [];")]
+    [InlineData("penca lista = [];")]
+    [InlineData("quantos();")]
+    [InlineData("botaMais([]);")]
+    [InlineData("x = botaMais([], 1);")]
+    public void PencaNãoTemApelidoENativasRespeitamAssinatura(string fonte)
+    {
+        var interpretado = Pasquale.Vai.DaALetra(fonte);
+        var compilado = Compilador.Compile(fonte);
+        Assert.NotEmpty(interpretado.Diagnósticos);
+        Assert.Equal(interpretado.Diagnósticos.ToArray(), compilado.Diagnósticos.ToArray());
+    }
+
+    [Fact]
+    public void DeuRuimCapturaÍndiceForaDaPenca()
+    {
+        const string fonte = "caiDentro { x = [][0]; } deuRuim (erro) { Blá(erro); }";
+        foreach (var retorno in new[] { Pasquale.Vai.DaALetra(fonte), Máquina.Rode(CompileELê(fonte)) })
+        {
+            Assert.Empty(retorno.Diagnósticos);
+            Assert.Equal("Uai, o índice 0 tá fora da Penca.", Assert.Single(retorno.Saída));
+        }
+    }
+
+    [Theory]
     [InlineData("ola-do-artigo.gria")]
     [InlineData("mimimi-do-artigo.gria")]
     [InlineData("raphael-do-artigo.gria")]

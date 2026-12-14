@@ -312,6 +312,21 @@ public class CorreTestes
     }
 
     [Fact]
+    public void ProseieAceitaPencaEmMaisDeUmaLinha()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            Penca quitutes = ["café",
+                "bolo"
+            ];
+            Blá(quitutes[1]);
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Equal("bolo" + Environment.NewLine, saída);
+        Assert.Empty(erros);
+    }
+
+    [Fact]
     public void ProseieEsperaAbrirEFecharBlocoDeFluxoEmMaisDeUmaLinha()
     {
         var (código, saída, erros) = Execute(["proseie"], """

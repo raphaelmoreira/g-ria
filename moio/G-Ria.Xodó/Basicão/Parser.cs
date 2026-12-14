@@ -119,16 +119,25 @@ public static class Parser
                 TipoToken.Mimimi => TipoAssim.Mimimi,
                 TipoToken.Pingado => TipoAssim.Pingado,
                 TipoToken.Sérião => TipoAssim.Sérião,
+                TipoToken.Penca => TipoAssim.Penca,
                 _ => TipoAssim.Nem
             };
             if (tipo != TipoAssim.Nem)
                 Avançar();
             var nome = Exigir(TipoToken.Nome, "GR102", "Cadê o nome dessa instrução?");
 
-            if (tipo == TipoAssim.Nem && Atual.Tipo == TipoToken.AbreParêntese)
+            if (tipo == TipoAssim.Nem)
             {
-                var chamada = LerChamada(nome);
-                return new ChamadaComoInstrução(chamada, new(início, FecharInstrução()));
+                Expressão alvo = Atual.Tipo == TipoToken.AbreParêntese ? LerChamada(nome) : new LeituraNome(nome);
+                alvo = LerÍndices(alvo);
+                if (alvo is Chamada chamada)
+                    return new ChamadaComoInstrução(chamada, new(início, FecharInstrução()));
+                if (alvo is LeituraIndexada destino)
+                {
+                    Exigir(TipoToken.Igual, "GR103", "Opa, faltou ‘=’ antes do valor.");
+                    var item = LerExpressão();
+                    return new AtribuiçãoIndexada(destino, item, new(início, FecharInstrução()));
+                }
             }
 
             Exigir(TipoToken.Igual, "GR103", "Opa, faltou ‘=’ antes do valor.");
@@ -292,7 +301,7 @@ public static class Parser
                     var operando = LerUnária();
                     return new OperaçãoUnária(operador, operando, new(operador.Trecho.Início, operando.Trecho.Fim));
                 }
-                return LerPrimário();
+                return LerÍndices(LerPrimário());
             }
             finally
             {
@@ -323,27 +332,51 @@ public static class Parser
                     var início = Avançar().Trecho.Início;
                     var conteúdo = LerExpressão();
                     return new Parênteses(conteúdo, new(início, FecharParêntese().Trecho.Fim));
+                case TipoToken.AbreColchete:
+                    var abre = Avançar();
+                    var itens = LerExpressõesSeparadas(TipoToken.FechaColchete);
+                    return new LiteralPenca(itens, new(abre.Trecho.Início, FecharColchete().Trecho.Fim));
                 default:
                     _diagnósticos.Add(new("GR104", "Uai, esperava um valor, nome ou parêntese.", Atual.Trecho));
                     throw new SintaxeInválida();
             }
         }
 
+        private Expressão LerÍndices(Expressão lista)
+        {
+            while (Atual.Tipo == TipoToken.AbreColchete)
+            {
+                Avançar();
+                var índice = LerExpressão();
+                lista = new LeituraIndexada(lista, índice, new(lista.Trecho.Início, FecharColchete().Trecho.Fim));
+            }
+            return lista;
+        }
+
         private Chamada LerChamada(Token nome)
         {
             Avançar();
-            var argumentos = new List<Expressão>();
-            if (Atual.Tipo != TipoToken.FechaParêntese)
+            var argumentos = LerExpressõesSeparadas(TipoToken.FechaParêntese);
+            return new(nome, argumentos, new(nome.Trecho.Início, FecharParêntese().Trecho.Fim));
+        }
+
+        private IReadOnlyList<Expressão> LerExpressõesSeparadas(TipoToken fecha)
+        {
+            var expressões = new List<Expressão>();
+            if (Atual.Tipo != fecha)
             {
-                argumentos.Add(LerExpressão());
+                expressões.Add(LerExpressão());
                 while (Atual.Tipo == TipoToken.Vírgula)
                 {
                     Avançar();
-                    argumentos.Add(LerExpressão());
+                    expressões.Add(LerExpressão());
                 }
             }
-            return new(nome, argumentos.AsReadOnly(), new(nome.Trecho.Início, FecharParêntese().Trecho.Fim));
+            return expressões.AsReadOnly();
         }
+
+        private Token FecharColchete() =>
+            Exigir(TipoToken.FechaColchete, "GR113", "Vixe, faltou fechar o colchete.");
 
         private Token FecharParêntese() =>
             Exigir(TipoToken.FechaParêntese, "GR105", "Vixe, faltou fechar o parêntese.");
@@ -352,11 +385,11 @@ public static class Parser
             Exigir(TipoToken.AbreParêntese, "GR105", "Opa, faltou abrir o parêntese.");
 
         private bool ComeçaInstrução() =>
-            Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Sérião or TipoToken.Sepá or
+            Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Sérião or TipoToken.Penca or TipoToken.Sepá or
                 TipoToken.TocaOBarco or TipoToken.ContaNoDedo or TipoToken.Bréca or TipoToken.Vaza or
                 TipoToken.CaiDentro or TipoToken.Celoko ||
             _blocosAbertos == 0 && Atual.Tipo == TipoToken.Puxadinho ||
-            Atual.Tipo == TipoToken.Nome && PróximoTipo is TipoToken.Igual or TipoToken.AbreParêntese;
+            Atual.Tipo == TipoToken.Nome && PróximoTipo is TipoToken.Igual or TipoToken.AbreParêntese or TipoToken.AbreColchete;
 
         private Token Exigir(TipoToken tipo, string código, string mensagem)
         {

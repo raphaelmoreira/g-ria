@@ -21,6 +21,7 @@ internal sealed class Interpretador(
         int Índice = 0, LaçoResolvido? Laço = null, CaiDentroResolvido? CaiDentro = null);
 
     private readonly Stack<object> _valores = new();
+    private readonly OrçamentoDePencas _orçamentoDePencas = new(opções.LimiteDeAlocaçãoDePencas);
     private object?[]? _locais;
     private int _profundidade;
     private int _restantes = opções.LimiteDeInstruções;
@@ -37,6 +38,7 @@ internal sealed class Interpretador(
                 string texto => new Vareiável { Mimimi = texto },
                 long inteiro => new Vareiável { Pingado = inteiro },
                 bool booleano => new Vareiável { Sérião = booleano },
+                Penca lista => new Vareiável { Penca = lista },
                 _ => null
             }, []);
         }
@@ -208,6 +210,37 @@ internal sealed class Interpretador(
                     case Invoca invoca:
                         Invocar(invoca);
                         break;
+                    case MontaPenca monta:
+                        if (!_orçamentoDePencas.ReserveLista(monta.Quantidade))
+                            throw new Falha(OrçamentoDePencas.Estouro(operação.Trecho), capturável: false);
+                        var itens = new object[monta.Quantidade];
+                        for (var j = itens.Length - 1; j >= 0; j--)
+                            itens[j] = MaterializarItem(_valores.Pop(), operação.Trecho);
+                        _valores.Push(new Penca(itens));
+                        break;
+                    case LêItem:
+                        var índiceLido = _valores.Pop();
+                        var lida = Lista(_valores.Pop(), operação.Trecho);
+                        _valores.Push(lida[Índice(lida, índiceLido, operação.Trecho)]);
+                        break;
+                    case TrocaItem:
+                        var novo = _valores.Pop();
+                        var índiceTrocado = _valores.Pop();
+                        var alterada = Lista(_valores.Pop(), operação.Trecho);
+                        alterada.Trocar(Índice(alterada, índiceTrocado, operação.Trecho), MaterializarItem(novo, operação.Trecho));
+                        break;
+                    case Quantos quantos:
+                        var quantidade = Lista(_valores.Pop(), operação.Trecho).Count;
+                        if (!quantos.DescartaResultado)
+                            _valores.Push((long)quantidade);
+                        break;
+                    case BotaMais:
+                        var extra = _valores.Pop();
+                        var destino = Lista(_valores.Pop(), operação.Trecho);
+                        if (!_orçamentoDePencas.ReserveItem())
+                            throw new Falha(OrçamentoDePencas.Estouro(operação.Trecho), capturável: false);
+                        destino.Adicionar(MaterializarItem(extra, operação.Trecho));
+                        break;
                     case CalculaUnária unária:
                         var operando = _valores.Pop();
                         if (unária.Tipo == TipoToken.Não)
@@ -321,6 +354,7 @@ internal sealed class Interpretador(
     {
         long => TipoAssim.Pingado,
         bool => TipoAssim.Sérião,
+        Penca => TipoAssim.Penca,
         _ => TipoAssim.Mimimi
     };
 
@@ -335,6 +369,28 @@ internal sealed class Interpretador(
     {
         ExigirTipo(valor, TipoAssim.Pingado, trecho);
         return (long)valor;
+    }
+
+    private static Penca Lista(object valor, Trecho trecho)
+    {
+        ExigirTipo(valor, TipoAssim.Penca, trecho);
+        return (Penca)valor;
+    }
+
+    private static int Índice(Penca lista, object valor, Trecho trecho)
+    {
+        var índice = Inteiro(valor, trecho);
+        if (!lista.TemÍndice(índice))
+            throw new Falha(new("GR310", Penca.RecadoDeÍndice(índice), trecho));
+        return (int)índice;
+    }
+
+    private object MaterializarItem(object valor, Trecho trecho)
+    {
+        ConferirCancelamento(trecho);
+        if (valor is string or TextoJunto && !_orçamentoDePencas.ReserveTexto(TamanhoDoTexto(valor)))
+            throw new Falha(OrçamentoDePencas.Estouro(trecho), capturável: false);
+        return valor is TextoJunto ? Texto(valor, trecho) : valor;
     }
 
     private static bool Booleano(object valor, Trecho trecho)

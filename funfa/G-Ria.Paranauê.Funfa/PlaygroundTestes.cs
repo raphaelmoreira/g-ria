@@ -5,6 +5,20 @@ namespace G_Ria.Paranauê.Funfa;
 
 public class PlaygroundTestes
 {
+    [Fact]
+    public void AjudaDeChamadaNãoContaVírgulaDeListaComoArgumento()
+    {
+        var dentro = "botaMais([1, 2";
+        var depois = dentro + "], ";
+        Assert.Equal(0, Inteligência.Consultar(dentro, dentro.Length).Chamada?.Ativo);
+        var ajuda = Assert.IsType<AjudaDeChamada>(Inteligência.Consultar(depois, depois.Length).Chamada);
+        Assert.Equal("botaMais", ajuda.Nome);
+        Assert.Equal(new[] { "lista", "valor" }, ajuda.Parâmetros);
+        Assert.Equal(1, ajuda.Ativo);
+        var tipo = Assert.Single(Inteligência.Consultar("Pen feira = [];", 3).Sugestões);
+        Assert.Equal("Penca", tipo.Inserção);
+    }
+
     [Theory]
     [InlineData(Caminho.Interpretador)]
     [InlineData(Caminho.Bytecode)]
@@ -17,7 +31,8 @@ public class PlaygroundTestes
             new[] { "Saiu uma fornada de pão de queijo!", "Saiu uma fornada de pão de queijo!", "Saiu uma fornada de pão de queijo!", "Agora pode apagar o forno, sô." },
             new[] { "Tá quente, mas café nóis aceita." },
             new[] { "Fatorial de 5 deu 120. Certinho, sô!" },
-            new[] { "Deu ruim: Acabou o pó de café, sô!" }
+            new[] { "Deu ruim: Acabou o pó de café, sô!" },
+            new[] { "Tem café na mesa, sô!", "Tem bolo de fubá na mesa, sô!", "Tem pão de queijo na mesa, sô!" }
         };
         for (var i = 0; i < saídas.Length; i++)
         {
@@ -38,6 +53,33 @@ public class PlaygroundTestes
     {
         Assert.Equal("GR304", Assert.Single(Motor.Rode("tocaOBarco (éVera) { }", caminho).Diagnósticos).Código);
         Assert.Empty(Motor.Rode("Blá(\"De novo!\");", caminho).Diagnósticos);
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador, "botaMais(feira, metade + metade);")]
+    [InlineData(Caminho.Bytecode, "botaMais(feira, metade + metade);")]
+    [InlineData(Caminho.Interpretador, "botaMais(feira, [metade + metade]);")]
+    [InlineData(Caminho.Bytecode, "botaMais(feira, [metade + metade]);")]
+    [InlineData(Caminho.Interpretador, "feira[0] = metade + metade;")]
+    [InlineData(Caminho.Bytecode, "feira[0] = metade + metade;")]
+    [InlineData(Caminho.Interpretador, "Mimimi texto = metade + metade; botaMais(feira, texto);")]
+    [InlineData(Caminho.Bytecode, "Mimimi texto = metade + metade; botaMais(feira, texto);")]
+    public void LimitaTextoGuardadoEmPencasSemCapturar(Caminho caminho, string escrita)
+    {
+        var fonte = $$"""
+            Mimimi metade = "{{new string('a', 2048)}}";
+            Penca feira = [""];
+            caiDentro {
+                contaNoDedo (i = 0; i < 200; i = i + 1) {
+                    {{escrita}}
+                }
+            } deuRuim { Blá("pegou"); }
+            """;
+
+        var volta = Motor.Rode(fonte, caminho);
+
+        Assert.Empty(volta.Saída);
+        Assert.Equal("GR311", Assert.Single(volta.Diagnósticos).Código);
     }
 
     [Theory]

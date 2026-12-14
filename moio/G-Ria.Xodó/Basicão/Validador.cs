@@ -38,6 +38,21 @@ internal sealed record Calcula(TipoToken Tipo, Trecho Trecho) : Operação(Trech
 internal sealed record CalculaUnária(TipoToken Tipo, Trecho Trecho) : Operação(Trecho);
 internal sealed record SaltaSe(bool Valor, int Destino, Trecho Trecho) : Operação(Trecho);
 internal sealed record ConfereSérião(Trecho Trecho) : Operação(Trecho);
+internal sealed record MontaPenca(int Quantidade, Trecho Trecho) : Operação(Trecho);
+internal sealed record LêItem(Trecho Trecho) : Operação(Trecho);
+internal sealed record TrocaItem(Trecho Trecho) : Operação(Trecho);
+/// <summary><b>quantos</b> conta a turma da <b>Penca</b> e devolve um <b>Pingado</b>. <b>Penca</b> vazia? Dá zero, sem caô.</summary>
+/// <completion nome="quantos" categoria="Função nativa" ordem="20">
+/// <assinatura>quantos(lista)</assinatura><insercao>quantos(|)</insercao>
+/// </completion>
+/// <example><code>Pingado total = quantos(["café", "bolo"]);</code></example>
+internal sealed record Quantos(bool DescartaResultado, Trecho Trecho) : Operação(Trecho);
+/// <summary><b>botaMais</b> encaixa mais um valor no fim da <b>Penca</b>. A lista cresce, mas a função sai de mãos abanando: não devolve valor.</summary>
+/// <completion nome="botaMais" categoria="Função nativa" ordem="21">
+/// <assinatura>botaMais(lista, valor)</assinatura><insercao>botaMais(|, )</insercao>
+/// </completion>
+/// <example><code>botaMais(feira, "pão de queijo");</code></example>
+internal sealed record BotaMais(Trecho Trecho) : Operação(Trecho);
 
 internal sealed class Validador(Validador? anterior = null)
 {
@@ -109,11 +124,25 @@ internal sealed class Validador(Validador? anterior = null)
                 case Atribuição atribuição:
                     resolvidas.Add(ResolverAtribuição(atribuição));
                     break;
+                case AtribuiçãoIndexada { Destino: var destino, Valor: var item, Trecho: var trecho }:
+                    resolvidas.Add(new Chama(ResolverMutação(new TrocaItem(trecho), destino.Lista, destino.Índice, item), trecho));
+                    break;
                 case ChamadaComoInstrução { Chamada: var chamada }:
-                    if (!ÉNativa(chamada.Nome))
-                        resolvidas.Add(new Chama(ResolverExpressão(chamada, descartarResultado: true), instrução.Trecho));
-                    else if (ConfereArgumentos(chamada, 1, nativa: true))
-                        resolvidas.Add(new Blá(ResolverExpressão(chamada.Argumentos[0]), chamada.Trecho));
+                    switch (chamada.Nome.Valor)
+                    {
+                        case "Blá":
+                            if (ConfereArgumentos(chamada, 1, texto: true))
+                                resolvidas.Add(new Blá(ResolverExpressão(chamada.Argumentos[0]), chamada.Trecho));
+                            break;
+                        case "botaMais":
+                            if (ConfereArgumentos(chamada, 2))
+                                resolvidas.Add(new Chama(ResolverMutação(new BotaMais(chamada.Trecho),
+                                    chamada.Argumentos[0], chamada.Argumentos[1]), chamada.Trecho));
+                            break;
+                        default:
+                            resolvidas.Add(new Chama(ResolverExpressão(chamada, descartarResultado: true), instrução.Trecho));
+                            break;
+                    }
                     break;
                 case Sepá sepá:
                     resolvidas.Add(new SepáResolvido(ResolverExpressão(sepá.Condição), ResolverBloco(sepá.Então),
@@ -230,9 +259,24 @@ internal sealed class Validador(Validador? anterior = null)
         return new(destino.Endereço, destino.Tipo, valor, trecho);
     }
 
+    private ExpressãoResolvida ResolverMutação(Operação operação, params Expressão[] operandos)
+    {
+        var operações = new List<Operação>();
+        foreach (var operando in operandos)
+            ResolverOperações(operando, operações);
+        operações.Add(operação);
+        return new(operações, operação.Trecho);
+    }
+
     private ExpressãoResolvida ResolverExpressão(Expressão expressão, bool descartarResultado = false)
     {
         var operações = new List<Operação>();
+        ResolverOperações(expressão, operações, descartarResultado);
+        return new(operações, expressão.Trecho);
+    }
+
+    private void ResolverOperações(Expressão expressão, List<Operação> operações, bool descartarResultado = false)
+    {
         var pendências = new Stack<(Expressão Nó, int Etapa, int Salto)>();
         pendências.Push((expressão, 0, 0));
         while (pendências.TryPop(out var pendência))
@@ -248,6 +292,18 @@ internal sealed class Validador(Validador? anterior = null)
                     break;
                 case LiteralBooleano literal:
                     operações.Add(new Constante(literal.Valor, literal.Trecho));
+                    break;
+                case LiteralPenca literal when etapa == 0:
+                    EnfileirarOperandos(literal.Itens);
+                    break;
+                case LiteralPenca literal:
+                    operações.Add(new MontaPenca(literal.Itens.Count, literal.Trecho));
+                    break;
+                case LeituraIndexada leitura when etapa == 0:
+                    EnfileirarBinária(leitura.Lista, leitura.Índice);
+                    break;
+                case LeituraIndexada:
+                    operações.Add(new LêItem(nó.Trecho));
                     break;
                 case LeituraNome leitura:
                     if (Procurar(leitura.Nome.Valor!) is { } variável)
@@ -297,11 +353,19 @@ internal sealed class Validador(Validador? anterior = null)
                     operações.Add(new Calcula(binária.Operador.Tipo, binária.Operador.Trecho));
                     break;
                 case Chamada chamada when etapa == 0:
-                    if (ÉNativa(chamada.Nome))
+                    if (chamada.Nome.Valor == "quantos")
                     {
-                        if (ConfereArgumentos(chamada, 1, nativa: true))
-                            _diagnósticos.Add(new("GR204", $"Ô, ‘{chamada.Nome.Grafia}’ só escreve; não devolve texto.",
-                                chamada.Trecho));
+                        if (ConfereArgumentos(chamada, 1))
+                            EnfileirarOperandos(chamada.Argumentos);
+                    }
+                    else if (ÉNativa(chamada.Nome))
+                    {
+                        var escreve = chamada.Nome.Valor == "Blá";
+                        if (ConfereArgumentos(chamada, escreve ? 1 : 2, texto: escreve))
+                        {
+                            var mensagem = escreve ? "só escreve; não devolve texto" : "só bota mais um; não devolve valor";
+                            _diagnósticos.Add(new("GR204", $"Ô, ‘{chamada.Nome.Grafia}’ {mensagem}.", chamada.Trecho));
+                        }
                     }
                     else if (!_funções.TryGetValue(chamada.Nome.Valor!, out var função))
                     {
@@ -310,10 +374,11 @@ internal sealed class Validador(Validador? anterior = null)
                     }
                     else if (ConfereArgumentos(chamada, função.Aridade))
                     {
-                        pendências.Push((nó, 1, função.Índice));
-                        for (var i = chamada.Argumentos.Count - 1; i >= 0; i--)
-                            pendências.Push((chamada.Argumentos[i], 0, 0));
+                        EnfileirarOperandos(chamada.Argumentos, função.Índice);
                     }
+                    break;
+                case Chamada { Nome.Valor: "quantos" }:
+                    operações.Add(new Quantos(descartarResultado && ReferenceEquals(nó, expressão), nó.Trecho));
                     break;
                 case Chamada chamada:
                     operações.Add(new Invoca(salto, chamada.Argumentos.Count, chamada.Nome.Grafia,
@@ -327,17 +392,23 @@ internal sealed class Validador(Validador? anterior = null)
                 pendências.Push((direita, 0, 0));
                 pendências.Push((esquerda, 0, 0));
             }
+
+            void EnfileirarOperandos(IReadOnlyList<Expressão> operandos, int argumento = 0)
+            {
+                pendências.Push((nó, 1, argumento));
+                for (var i = operandos.Count - 1; i >= 0; i--)
+                    pendências.Push((operandos[i], 0, 0));
+            }
         }
-        return new(operações, expressão.Trecho);
     }
 
-    private static bool ÉNativa(Token nome) => nome.Valor == "Blá";
+    private static bool ÉNativa(Token nome) => nome.Valor is "Blá" or "quantos" or "botaMais";
 
-    private bool ConfereArgumentos(Chamada chamada, int aridade, bool nativa = false)
+    private bool ConfereArgumentos(Chamada chamada, int aridade, bool texto = false)
     {
         if (chamada.Argumentos.Count == aridade)
             return true;
-        var mensagem = nativa ? $"Calma aí, ‘{chamada.Nome.Grafia}’ pede um argumento de texto."
+        var mensagem = texto ? $"Calma aí, ‘{chamada.Nome.Grafia}’ pede um argumento de texto."
             : $"Calma aí, ‘{chamada.Nome.Grafia}’ pede {aridade} argumento(s), mas vieram {chamada.Argumentos.Count}.";
         _diagnósticos.Add(new("GR203", mensagem, chamada.Trecho));
         return false;

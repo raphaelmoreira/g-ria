@@ -28,7 +28,9 @@ public static class Inteligência
         if (fonte.Length > Motor.LimiteDeFonte) return new(posição, posição, "", [], null);
         var tokens = Lexador.Ler(new(fonte)).Tokens;
         var catálogo = Catálogo.Itens.ToList();
-        var funções = new Dictionary<string, string[]>(StringComparer.Ordinal) { ["Blá"] = ["texto"] };
+        var funções = Catálogo.Itens.Where(item => item.Categoria == "Função nativa")
+            .ToDictionary(item => item.Nome, item => item.Assinatura[(item.Nome.Length + 1)..^1]
+                .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
         var profundidade = 0;
         for (var i = 0; i + 2 < tokens.Count; i++)
         {
@@ -62,20 +64,24 @@ public static class Inteligência
             if (!emTexto && fonte[i] == '/' && i + 1 < posição && fonte[i + 1] == '/') emComentário = true;
         }
 
-        var pilha = new List<AjudaDeChamada?>();
+        var pilha = new List<(TipoToken Fechamento, AjudaDeChamada? Chamada)>();
         for (var i = 0; i < tokens.Count && tokens[i].Trecho.Início.Deslocamento < posição; i++)
         {
             if (tokens[i].Tipo == TipoToken.AbreParêntese)
             {
                 var nome = i > 0 && tokens[i - 1].Tipo == TipoToken.Nome ? tokens[i - 1].Valor! : "";
                 var declaração = i >= 2 && tokens[i - 2].Tipo == TipoToken.Puxadinho;
-                pilha.Add(!declaração && funções.TryGetValue(nome, out var parâmetros) ? new(nome, parâmetros, 0) : null);
+                pilha.Add((TipoToken.FechaParêntese,
+                    !declaração && funções.TryGetValue(nome, out var parâmetros) ? new(nome, parâmetros, 0) : null));
             }
-            else if (tokens[i].Tipo == TipoToken.FechaParêntese && pilha.Count > 0) pilha.RemoveAt(pilha.Count - 1);
-            else if (tokens[i].Tipo == TipoToken.Vírgula && pilha.Count > 0 && pilha[^1] is { } chamada)
-                pilha[^1] = chamada with { Ativo = chamada.Ativo + 1 };
+            else if (tokens[i].Tipo == TipoToken.AbreColchete)
+                pilha.Add((TipoToken.FechaColchete, null));
+            else if (pilha.Count > 0 && tokens[i].Tipo == pilha[^1].Fechamento)
+                pilha.RemoveAt(pilha.Count - 1);
+            else if (tokens[i].Tipo == TipoToken.Vírgula && pilha.Count > 0 && pilha[^1].Chamada is { } chamada)
+                pilha[^1] = (TipoToken.FechaParêntese, chamada with { Ativo = chamada.Ativo + 1 });
         }
-        var ajuda = emComentário ? null : pilha.LastOrDefault(c => c is not null);
+        var ajuda = emComentário ? null : pilha.LastOrDefault(c => c.Chamada is not null).Chamada;
         if (emTexto || emComentário) return new(posição, posição, "", [], ajuda);
 
         var palavra = tokens.FirstOrDefault(t => t.Trecho.Início.Deslocamento < posição &&
@@ -100,18 +106,20 @@ public static class Inteligência
         // `bréca }` ainda precisa de ;, enquanto `Mimimi` antes de nome precisa de espaço.
         var próximo = próximos[0].Tipo;
         var atribuição = próximo == TipoToken.Nome && próximos.Count > 1 && próximos[1].Tipo == TipoToken.Igual;
-        var chamadaNativa = próximo == TipoToken.Nome && próximos[0].Valor == "Blá" &&
+        var chamadaNativa = próximo == TipoToken.Nome &&
+            Catálogo.Itens.Any(c => c.Categoria == "Função nativa" && c.Nome == próximos[0].Valor) &&
             próximos.Count > 1 && próximos[1].Tipo == TipoToken.AbreParêntese;
-        var expressão = !atribuição && !chamadaNativa && próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or
-            TipoToken.ÉVera or TipoToken.Migué or TipoToken.Menos or TipoToken.Não or TipoToken.AbreParêntese;
-        var preservar = item.Nome == "Blá" || item.Categoria == "Sua função"
+        var expressão = !atribuição && (!chamadaNativa || próximos[0].Valor == "quantos") &&
+            próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or TipoToken.ÉVera or TipoToken.Migué or
+                TipoToken.Menos or TipoToken.Não or TipoToken.AbreParêntese or TipoToken.AbreColchete;
+        var preservar = item.Categoria is "Função nativa" or "Sua função"
             ? próximo == TipoToken.AbreParêntese
             : item.Nome switch
             {
                 "sepá" or "tocaOBarco" or "contaNoDedo" => próximo == TipoToken.AbreParêntese,
                 "dalinha" or "caiDentro" => próximo == TipoToken.AbreChave,
                 "deuRuim" => próximo is TipoToken.AbreParêntese or TipoToken.AbreChave,
-                "Mimimi" or "Pingado" or "Sérião" => atribuição,
+                _ when item.Categoria == "Tipo" => atribuição,
                 "puxadinho" => ÉCabeçalho(próximos),
                 "vaza" => expressão || próximo == TipoToken.PontoEVírgula,
                 "celoko" => expressão || próximo == TipoToken.PontoEVírgula,
@@ -120,7 +128,7 @@ public static class Inteligência
                 _ => false
             };
         if (!preservar) return item;
-        var separar = item.Nome is "Mimimi" or "Pingado" or "Sérião" or "puxadinho" or "grudado" or "tantoFaz" or "não" or "celoko" ||
+        var separar = item.Categoria == "Tipo" || item.Nome is "puxadinho" or "grudado" or "tantoFaz" or "não" or "celoko" ||
             item.Nome == "vaza" && expressão;
         var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
         return item with { Inserção = inserção, Cursor = inserção.Length };

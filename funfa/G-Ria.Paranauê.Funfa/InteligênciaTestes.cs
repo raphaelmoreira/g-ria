@@ -67,12 +67,18 @@ public class InteligênciaTestes
     public void CatalogoVazioExplicaTodosOsComandosAtuaisSemAliasesAntigos()
     {
         var consulta = Inteligência.Consultar("", 0);
-        Assert.Equal(19, consulta.Sugestões.Count);
+        Assert.Equal(22, consulta.Sugestões.Count);
         Assert.Contains(consulta.Sugestões, s => s.Nome == "sepá");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "dalinha");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "caiDentro");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "deuRuim");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "celoko");
+        foreach (var nome in new[] { "Penca", "quantos", "botaMais" })
+        {
+            var item = Assert.Single(consulta.Sugestões, s => s.Nome == nome);
+            Assert.Contains(nome, item.Negritos.Select(n => item.Descrição.Substring(n.Início, n.Comprimento)));
+        }
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "Trem");
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "e" or "ou");
         foreach (var nome in new[] { "grudado", "tantoFaz" })
         {

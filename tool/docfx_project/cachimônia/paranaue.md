@@ -79,8 +79,13 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 34–35 | `ArmeTratador`, `DesarmeTratador` | Armam um tratador de exceções apontando pro índice do operando e o removem ao sair normalmente do bloco `caiDentro`. |
 | 36 | `Celoko` | Consome um Mimimi e lança exceção (`GR309`), capturável por `deuRuim`. |
 | 37 | `Descarte` | Consome e descarta o valor do topo da pilha. |
+| 38–39 | `GuardePenca`, `GuardePencaLocal` | Exigem uma Penca e gravam no slot global ou local dado pelo operando. |
+| 40 | `MontePenca` | Consome tantos itens quanto diz o operando e empilha uma lista nova, na ordem em que os itens foram avaliados. Pencas não entram na tabela de constantes. |
+| 41–42 | `LeiaItem`, `TroqueItem` | Leem ou trocam um item, usando um índice Pingado a partir de zero; índice fora da Penca dá `GR310`. Para a troca, o valor novo fica no topo, seguido do índice e da lista. |
+| 43 | `Quantos` | Consome uma Penca. Com operando zero, empilha o comprimento como Pingado; com operando um, descarta o resultado. |
+| 44 | `BotaMais` | Consome um valor e uma Penca, e põe o valor no fim da lista. |
 
-Ordens sem índice, slot ou destino usam operando zero. Não há conversão
+Ordens sem operando próprio usam zero. Não há conversão
 implícita de tipos. A pilha começa vazia e cada expressão compilada deixa
 um valor para a instrução que a usa. A leitura verifica a estrutura e os
 operandos do artefato, mas não executa o programa nem valida o fluxo da pilha.

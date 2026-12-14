@@ -176,11 +176,13 @@ public static class Griac
                 {
                     OpCódigo.Empilhe => operando >= 0 && operando < quantidadeDeConstantes,
                     OpCódigo.Carregue or OpCódigo.Guarde or OpCódigo.GuardeMimimi or OpCódigo.GuardePingado
-                        or OpCódigo.GuardeSérião => operando >= 0 && operando < compartimentos,
+                        or OpCódigo.GuardeSérião or OpCódigo.GuardePenca => operando >= 0 && operando < compartimentos,
                     OpCódigo.CarregueLocal or OpCódigo.GuardeLocal or OpCódigo.GuardeMimimiLocal
-                        or OpCódigo.GuardePingadoLocal or OpCódigo.GuardeSériãoLocal
+                        or OpCódigo.GuardePingadoLocal or OpCódigo.GuardeSériãoLocal or OpCódigo.GuardePencaLocal
                         => emFunção && operando >= 0 && operando < funções[índiceDaFunção].QuantidadeDeLocais,
                     OpCódigo.Chame or OpCódigo.ChameEDescarte => operando >= 0 && operando < funções.Count,
+                    OpCódigo.MontePenca => operando >= 0 && operando < quantidadeDeOrdens,
+                    OpCódigo.Quantos => operando is 0 or 1,
                     OpCódigo.Vaza or OpCódigo.VazaSemValor => emFunção && operando == 0,
                     OpCódigo.Pule or OpCódigo.PuleSeFalso or OpCódigo.Grudado or OpCódigo.TantoFaz
                         or OpCódigo.ArmeTratador
