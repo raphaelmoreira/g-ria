@@ -38,7 +38,7 @@ contaNoDedo (i = 0; i < quantos(quitutes); i = i + 1) {
 }
 ```
 
-O primeiro acesso baixa o runtime .NET; depois é só prosear. O playground limita fonte, instruções, texto e saída para não engasgar a aba.
+O primeiro acesso baixa o runtime .NET; depois é só prosear. O playground limita fonte, instruções, texto, memória das listas e saída para não engasgar a aba.
 Os rabiscos ficam apenas na aba: recarregar a página descarta suas alterações.
 
 Para desenvolver o playground (qualquer sistema com .NET 10):

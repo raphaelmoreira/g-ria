@@ -54,7 +54,7 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - Cada chamada tem seus próprios parâmetros e variáveis locais: não enxerga as variáveis locais de quem chamou. Nomes globais continuam visíveis, mas precisam ter recebido um valor pra poder ser lidos.
 - `vaza` sai da função na hora, até de dentro de um laço. `vaza;` e chegar ao fim do corpo não dão valor; se a chamada estiver numa expressão, ela precisa devolver um valor. Uma chamada usada sozinha descarta o valor devolvido.
 - `celoko expressão;` exige um `Mimimi` e lança uma exceção. Sem um `caiDentro` cercando, a execução para com `GR309`.
-- `caiDentro { ... } deuRuim (erro) { ... }` (ou sem `(erro)`) captura `celoko` e erros de execução (como divisão por zero ou tipo errado), inclusive vindos de funções chamadas lá dentro. A variável de `deuRuim` recebe a mensagem como `Mimimi` e só existe nesse bloco. Limites de proteção do host (instruções, tamanho de texto e cancelamento) não são capturados.
+- `caiDentro { ... } deuRuim (erro) { ... }` (ou sem `(erro)`) captura `celoko` e erros de execução (como divisão por zero ou tipo errado), inclusive vindos de funções chamadas lá dentro. A variável de `deuRuim` recebe a mensagem como `Mimimi` e só existe nesse bloco. Limites de proteção do host (instruções, tamanho de texto, memória das listas e cancelamento) não são capturados.
 
 ```text
 // A atribuição também pode apresentar a variável.
@@ -74,6 +74,6 @@ sepá (soma == 10 grudado não migué) {
 }
 ```
 
-Por padrão, o Xodó para depois de 100.000 instruções (cada teste de condição de um laço e cada chamada de função do usuário também contam) ou se um texto passar de 1.000.000 de unidades UTF-16. O host pode ajustar esses dois limites em `OpçõesDeExecução` e cancelar a execução pelo `Pasquale`. A pilha tem espaço pra até 32 chamadas de funções do usuário ao mesmo tempo.
+Por padrão, o Xodó para depois de 100.000 instruções (cada teste de condição de um laço e cada chamada de função do usuário também contam) ou se um texto passar de 1.000.000 de unidades UTF-16. Os dois motores também param com `GR311` se esgotarem o orçamento de memória das listas (64 MiB por execução, ou 1 MiB na Caranga Web). A conta é aproximada e soma cada lista criada, cada espaço novo e cada texto guardado, mesmo que o texto seja compartilhado ou que a lista já tenha sido descartada. O host pode ajustar esses limites em `OpçõesDeExecução` e cancelar a execução pelo `Pasquale`. A pilha tem espaço pra até 32 chamadas de funções do usuário ao mesmo tempo.
 
 Já dá pra [rodar arquivos, prosear e compilar com o Corre](corre.md) ou [mexer no rabisco pela Caranga](caranga.md).

@@ -6,6 +6,23 @@ namespace G_Ria.Paranauê.Funfa;
 
 public class MaquinaTestes
 {
+    [Theory]
+    [InlineData("Penca feira = [1, 2];", false)]
+    [InlineData("Penca feira = [1, 2, 3];", true)]
+    [InlineData("Penca feira = []; botaMais(feira, 1); botaMais(feira, 2);", false)]
+    [InlineData("Penca feira = []; botaMais(feira, 1); botaMais(feira, 2); botaMais(feira, 3);", true)]
+    public void LimitaAlocaçãoDeCélulasMesmoSemTexto(string fonte, bool estoura)
+    {
+        var opções = new OpçõesDeExecução { LimiteDeAlocaçãoDePencas = 96 };
+        var interpretado = Pasquale.Vai.DaALetra(fonte, null, opções);
+        var compilado = Máquina.Rode(CompileELê(fonte), null, opções);
+        Assert.Equal(interpretado.Diagnósticos.ToArray(), compilado.Diagnósticos.ToArray());
+        if (estoura)
+            Assert.Equal("GR311", Assert.Single(interpretado.Diagnósticos).Código);
+        else
+            Assert.Empty(interpretado.Diagnósticos);
+    }
+
     [Fact]
     public void PencaPreservaOrdemTiposEReferênciasNosDoisMotores()
     {

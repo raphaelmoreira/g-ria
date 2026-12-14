@@ -43,3 +43,25 @@ internal sealed class Penca(IEnumerable<object> itens) : IReadOnlyList<object>
         }
     }
 }
+
+internal sealed class OrçamentoDePencas(int limite)
+{
+    private const int CustoDaLista = 64;
+    private const int CustoDoItem = 16;
+    private int _restante = limite;
+
+    public bool ReserveLista(int itens) => Reserve(CustoDaLista + (long)itens * CustoDoItem);
+    public bool ReserveItem() => Reserve(CustoDoItem);
+    public bool ReserveTexto(int caracteres) => Reserve((long)caracteres * sizeof(char));
+
+    public static Diagnóstico Estouro(Trecho trecho) =>
+        new("GR311", "Vixe, as Pencas passaram do limite de memória.", trecho);
+
+    private bool Reserve(long custo)
+    {
+        if (custo > _restante)
+            return false;
+        _restante -= (int)custo;
+        return true;
+    }
+}

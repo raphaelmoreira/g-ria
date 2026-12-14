@@ -17,6 +17,7 @@ public static class Máquina
         ArgumentNullException.ThrowIfNull(opções);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeInstruções);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeTexto);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeAlocaçãoDePencas);
 
         return new Execução(bytecode, saída, opções, cancelamento).Rodar();
     }
@@ -42,6 +43,7 @@ public static class Máquina
         Bytecode bytecode, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento)
     {
         private readonly Stack<object> _pilha = new();
+        private readonly OrçamentoDePencas _orçamentoDePencas = new(opções.LimiteDeAlocaçãoDePencas);
         private readonly Dictionary<int, object> _globais = new();
         private readonly Stack<Quadro> _chamadas = new();
         private readonly Stack<Tratador> _tratadores = new();
@@ -134,9 +136,11 @@ public static class Máquina
                             case OpCódigo.MontePenca:
                                 if (operando > ValoresNoQuadro)
                                     throw PilhaVazia();
+                                if (!_orçamentoDePencas.ReserveLista(operando))
+                                    throw new Falha(OrçamentoDePencas.Estouro(trecho), capturável: false);
                                 var itens = new object[operando];
                                 for (var i = itens.Length - 1; i >= 0; i--)
-                                    itens[i] = RetirarItem();
+                                    itens[i] = MaterializarItem(Retirar(), trecho);
                                 _pilha.Push(new Penca(itens));
                                 break;
                             case OpCódigo.LeiaItem:
@@ -145,10 +149,10 @@ public static class Máquina
                                 _pilha.Push(lida[Índice(lida, índiceLido)]);
                                 break;
                             case OpCódigo.TroqueItem:
-                                var novo = RetirarItem();
+                                var novo = Retirar();
                                 var índiceTrocado = Retirar();
                                 var alterada = Lista(Retirar());
-                                alterada.Trocar(Índice(alterada, índiceTrocado), novo);
+                                alterada.Trocar(Índice(alterada, índiceTrocado), MaterializarItem(novo, trecho));
                                 if (_chamadas.Count == 0)
                                     _resultado = null;
                                 break;
@@ -160,8 +164,11 @@ public static class Máquina
                                     _resultado = null;
                                 break;
                             case OpCódigo.BotaMais:
-                                var extra = RetirarItem();
-                                Lista(Retirar()).Adicionar(extra);
+                                var extra = Retirar();
+                                var destino = Lista(Retirar());
+                                if (!_orçamentoDePencas.ReserveItem())
+                                    throw new Falha(OrçamentoDePencas.Estouro(trecho), capturável: false);
+                                destino.Adicionar(MaterializarItem(extra, trecho));
                                 if (_chamadas.Count == 0)
                                     _resultado = null;
                                 break;
@@ -408,10 +415,11 @@ public static class Máquina
             return (int)índice;
         }
 
-        private object RetirarItem()
+        private object MaterializarItem(object valor, Trecho trecho)
         {
             ConferirCancelamento();
-            var valor = Retirar();
+            if (valor is string or TextoJunto && !_orçamentoDePencas.ReserveTexto(TamanhoDoTexto(valor)))
+                throw new Falha(OrçamentoDePencas.Estouro(trecho), capturável: false);
             return valor is TextoJunto ? Texto(valor) : valor;
         }
 

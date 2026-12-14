@@ -21,6 +21,7 @@ internal sealed class Interpretador(
         int Índice = 0, LaçoResolvido? Laço = null, CaiDentroResolvido? CaiDentro = null);
 
     private readonly Stack<object> _valores = new();
+    private readonly OrçamentoDePencas _orçamentoDePencas = new(opções.LimiteDeAlocaçãoDePencas);
     private object?[]? _locais;
     private int _profundidade;
     private int _restantes = opções.LimiteDeInstruções;
@@ -210,9 +211,11 @@ internal sealed class Interpretador(
                         Invocar(invoca);
                         break;
                     case MontaPenca monta:
+                        if (!_orçamentoDePencas.ReserveLista(monta.Quantidade))
+                            throw new Falha(OrçamentoDePencas.Estouro(operação.Trecho), capturável: false);
                         var itens = new object[monta.Quantidade];
                         for (var j = itens.Length - 1; j >= 0; j--)
-                            itens[j] = RetirarItem(operação.Trecho);
+                            itens[j] = MaterializarItem(_valores.Pop(), operação.Trecho);
                         _valores.Push(new Penca(itens));
                         break;
                     case LêItem:
@@ -221,10 +224,10 @@ internal sealed class Interpretador(
                         _valores.Push(lida[Índice(lida, índiceLido, operação.Trecho)]);
                         break;
                     case TrocaItem:
-                        var novo = RetirarItem(operação.Trecho);
+                        var novo = _valores.Pop();
                         var índiceTrocado = _valores.Pop();
                         var alterada = Lista(_valores.Pop(), operação.Trecho);
-                        alterada.Trocar(Índice(alterada, índiceTrocado, operação.Trecho), novo);
+                        alterada.Trocar(Índice(alterada, índiceTrocado, operação.Trecho), MaterializarItem(novo, operação.Trecho));
                         break;
                     case Quantos quantos:
                         var quantidade = Lista(_valores.Pop(), operação.Trecho).Count;
@@ -232,8 +235,11 @@ internal sealed class Interpretador(
                             _valores.Push((long)quantidade);
                         break;
                     case BotaMais:
-                        var extra = RetirarItem(operação.Trecho);
-                        Lista(_valores.Pop(), operação.Trecho).Adicionar(extra);
+                        var extra = _valores.Pop();
+                        var destino = Lista(_valores.Pop(), operação.Trecho);
+                        if (!_orçamentoDePencas.ReserveItem())
+                            throw new Falha(OrçamentoDePencas.Estouro(operação.Trecho), capturável: false);
+                        destino.Adicionar(MaterializarItem(extra, operação.Trecho));
                         break;
                     case CalculaUnária unária:
                         var operando = _valores.Pop();
@@ -379,10 +385,11 @@ internal sealed class Interpretador(
         return (int)índice;
     }
 
-    private object RetirarItem(Trecho trecho)
+    private object MaterializarItem(object valor, Trecho trecho)
     {
         ConferirCancelamento(trecho);
-        var valor = _valores.Pop();
+        if (valor is string or TextoJunto && !_orçamentoDePencas.ReserveTexto(TamanhoDoTexto(valor)))
+            throw new Falha(OrçamentoDePencas.Estouro(trecho), capturável: false);
         return valor is TextoJunto ? Texto(valor, trecho) : valor;
     }
 

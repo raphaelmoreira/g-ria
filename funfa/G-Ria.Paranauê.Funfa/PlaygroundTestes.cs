@@ -56,6 +56,33 @@ public class PlaygroundTestes
     }
 
     [Theory]
+    [InlineData(Caminho.Interpretador, "botaMais(feira, metade + metade);")]
+    [InlineData(Caminho.Bytecode, "botaMais(feira, metade + metade);")]
+    [InlineData(Caminho.Interpretador, "botaMais(feira, [metade + metade]);")]
+    [InlineData(Caminho.Bytecode, "botaMais(feira, [metade + metade]);")]
+    [InlineData(Caminho.Interpretador, "feira[0] = metade + metade;")]
+    [InlineData(Caminho.Bytecode, "feira[0] = metade + metade;")]
+    [InlineData(Caminho.Interpretador, "Mimimi texto = metade + metade; botaMais(feira, texto);")]
+    [InlineData(Caminho.Bytecode, "Mimimi texto = metade + metade; botaMais(feira, texto);")]
+    public void LimitaTextoGuardadoEmPencasSemCapturar(Caminho caminho, string escrita)
+    {
+        var fonte = $$"""
+            Mimimi metade = "{{new string('a', 2048)}}";
+            Penca feira = [""];
+            caiDentro {
+                contaNoDedo (i = 0; i < 200; i = i + 1) {
+                    {{escrita}}
+                }
+            } deuRuim { Blá("pegou"); }
+            """;
+
+        var volta = Motor.Rode(fonte, caminho);
+
+        Assert.Empty(volta.Saída);
+        Assert.Equal("GR311", Assert.Single(volta.Diagnósticos).Código);
+    }
+
+    [Theory]
     [InlineData(Caminho.Interpretador)]
     [InlineData(Caminho.Bytecode)]
     public void LimitaSaidaTotalMesmoComVariasLinhasCurtas(Caminho caminho)
