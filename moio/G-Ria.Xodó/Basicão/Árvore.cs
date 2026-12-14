@@ -26,7 +26,7 @@ public sealed record ContaNoDedo(Atribuição Início, Expressão Condição, At
 
 public sealed record Bréca(Trecho Trecho) : Instrução(Trecho);
 
-public sealed record Função(Token Nome, IReadOnlyList<Token> Parâmetros, Bloco Corpo, Trecho Trecho) : Instrução(Trecho);
+public sealed record Puxadino(Token Nome, IReadOnlyList<Token> Parâmetros, Bloco Corpo, Trecho Trecho) : Instrução(Trecho);
 
 public sealed record Devolve(Expressão? Valor, Trecho Trecho) : Instrução(Trecho);
 

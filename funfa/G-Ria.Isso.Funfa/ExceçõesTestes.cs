@@ -150,10 +150,10 @@ public class ExceçõesTestes
     public void ExceçãoPropagaEntreFunçõesEAninhamentosERelançamento()
     {
         var retorno = Pasquale.Vai.DaALetra("""
-            função explode() {
+            puxadino explode() {
                 celoko "boom";
             }
-            função seguro() {
+            puxadino seguro() {
                 caiDentro {
                     devolve 10 + explode();
                 } deuRuim (err) {
@@ -198,7 +198,7 @@ public class ExceçõesTestes
         Assert.Equal("GR309", Assert.Single(comBréca.Diagnósticos).Código);
 
         var comDevolve = Pasquale.Vai.DaALetra("""
-            função saiCedo() {
+            puxadino saiCedo() {
                 caiDentro {
                     devolve 7;
                 } deuRuim {

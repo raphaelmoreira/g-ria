@@ -63,37 +63,37 @@ internal sealed class Validador(Validador? anterior = null)
 
     public (ProgramaResolvido Programa, IReadOnlyList<Diagnóstico> Diagnósticos) Resolver(Programa programa)
     {
-        var declarações = new List<Função>();
-        foreach (var função in programa.Instruções.OfType<Função>())
+        var declarações = new List<Puxadino>();
+        foreach (var declaração in programa.Instruções.OfType<Puxadino>())
         {
-            var nome = função.Nome;
-            if (ÉNativa(nome) || !_funções.TryAdd(nome.Valor!, new(_corpos.Count + declarações.Count, função.Parâmetros.Count)))
+            var nome = declaração.Nome;
+            if (ÉNativa(nome) || !_funções.TryAdd(nome.Valor!, new(_corpos.Count + declarações.Count, declaração.Parâmetros.Count)))
                 _diagnósticos.Add(new("GR208", $"Opa, a função ‘{nome.Grafia}’ já tem dona.", nome.Trecho));
             else
-                declarações.Add(função);
+                declarações.Add(declaração);
         }
 
         var instruções = ResolverInstruções(programa.Instruções);
-        _corpos.AddRange(declarações.Select(ResolverFunção));
+        _corpos.AddRange(declarações.Select(ResolverPuxadino));
         return (new(_quantidadeDeVariáveis, instruções, _corpos), _diagnósticos.AsReadOnly());
     }
 
-    private FunçãoResolvida ResolverFunção(Função função)
+    private FunçãoResolvida ResolverPuxadino(Puxadino declaração)
     {
         _emFunção = true;
-        _quantidadeDeLocais = função.Parâmetros.Count;
+        _quantidadeDeLocais = declaração.Parâmetros.Count;
         var parâmetros = new Dictionary<string, Variável>(StringComparer.Ordinal);
-        for (var i = 0; i < função.Parâmetros.Count; i++)
+        for (var i = 0; i < declaração.Parâmetros.Count; i++)
         {
-            var parâmetro = função.Parâmetros[i];
+            var parâmetro = declaração.Parâmetros[i];
             if (!parâmetros.TryAdd(parâmetro.Valor!, new(new(i, Global: false), TipoAssim.Nem)))
                 _diagnósticos.Add(new("GR209", $"Uai, o parâmetro ‘{parâmetro.Grafia}’ veio em dobro.", parâmetro.Trecho));
         }
         _escopos.Add(parâmetros);
-        var corpo = ResolverInstruções(função.Corpo.Instruções);
+        var corpo = ResolverInstruções(declaração.Corpo.Instruções);
         _escopos.RemoveAt(_escopos.Count - 1);
         _emFunção = false;
-        return new(função.Parâmetros.Count, _quantidadeDeLocais, corpo);
+        return new(declaração.Parâmetros.Count, _quantidadeDeLocais, corpo);
     }
 
     private List<InstruçãoResolvida> ResolverInstruções(IReadOnlyList<Instrução> instruções)

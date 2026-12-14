@@ -56,7 +56,7 @@ public class PasqualeTestes
         var sessão = Pasquale.Vai.AbraSessão();
         Assert.Empty(sessão.DaALetra("""
             nome = "Raphael";
-            função leia() { devolve nome; }
+            puxadino leia() { devolve nome; }
             """).Diagnósticos);
         Assert.Empty(sessão.DaALetra("""nome = nome + " Moreira";""").Diagnósticos);
 
@@ -74,7 +74,7 @@ public class PasqualeTestes
         Assert.Empty(sessão.DaALetra("""nome = "Raphael";""").Diagnósticos);
 
         var falha = sessão.DaALetra("""
-            função leia() { devolve nome; }
+            puxadino leia() { devolve nome; }
             nome = "Outro";
             novo = 1 / 0;
             """);
@@ -82,7 +82,7 @@ public class PasqualeTestes
         Assert.Equal("GR201", Assert.Single(sessão.DaALetra("Blá(novo);").Diagnósticos).Código);
         Assert.Equal("GR202", Assert.Single(sessão.DaALetra("leia();").Diagnósticos).Código);
 
-        var retorno = sessão.DaALetra("função leia() { devolve nome; } Blá(leia());");
+        var retorno = sessão.DaALetra("puxadino leia() { devolve nome; } Blá(leia());");
         Assert.Empty(retorno.Diagnósticos);
         Assert.Equal("Raphael", Assert.Single(retorno.Saída));
     }
@@ -93,7 +93,7 @@ public class PasqualeTestes
         var sessão = Pasquale.Vai.AbraSessão();
         Assert.Empty(sessão.DaALetra("""
             conta = "antes";
-            função mude(valor) { conta = valor; }
+            puxadino mude(valor) { conta = valor; }
             """).Diagnósticos);
         Assert.Empty(sessão.DaALetra("Pingado conta = 42;").Diagnósticos);
         Assert.Equal("GR303", Assert.Single(sessão.DaALetra("""mude("texto");""").Diagnósticos).Código);

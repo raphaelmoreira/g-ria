@@ -107,14 +107,14 @@ public enum TipoToken
     MaiorOuIgual,
     AbreChave,
     FechaChave,
-    /// <summary>Dá nome aos bois: declara uma função com nome, parâmetros e corpo, fora de qualquer bloco. Pode chamar antes de declarar, que nessa fita até o protocolo é relapso.</summary>
-    /// <completion nome="função" categoria="Declaração" ordem="9">
-    /// <assinatura>função nome(parâmetros) { ... }</assinatura><insercao>função |() {&#10;    &#10;}</insercao>
-    /// <descricaoChamada>Essa joça foi declarada neste rabisco com <b>função</b>. Passe um argumento por parâmetro, na ordem: o sábio do platô que me desculpe, mas aqui a ordem dos fatores muda o rolê.</descricaoChamada>
+    /// <summary>Com <b>puxadino</b>, cê dá um cantinho pra uma função: bota nome, parâmetros e corpo, fora de qualquer bloco. Pode chamar antes de declarar, que nessa fita até o protocolo é relapso.</summary>
+    /// <completion nome="puxadino" categoria="Declaração" ordem="9">
+    /// <assinatura>puxadino nome(parâmetros) { ... }</assinatura><insercao>puxadino |() {&#10;    &#10;}</insercao>
+    /// <descricaoChamada>Essa joça foi declarada neste rabisco com <b>puxadino</b>. Passe um argumento por parâmetro, na ordem: o sábio do platô que me desculpe, mas aqui a ordem dos fatores muda o rolê.</descricaoChamada>
     /// </completion>
-    /// <example><code>função dobro(n) { devolve n * 2; }</code></example>
-    Função,
-    /// <summary>Chega de lero-lero: encerra a função na hora. Com valor, manda o dito-cujo de volta pra quem chamou. Com <c><b>devolve</b>;</c>, não manda nadica de nada. É o que cabe no orçamento.</summary>
+    /// <example><code>puxadino dobro(n) { devolve n * 2; }</code></example>
+    Puxadino,
+    /// <summary>Chega de lero-lero: encerra na hora a função declarada com <b>puxadino</b>. Com valor, manda o dito-cujo de volta pra quem chamou. Com <c><b>devolve</b>;</c>, não manda nadica de nada. É o que cabe no orçamento.</summary>
     /// <completion nome="devolve" categoria="Controle" ordem="10">
     /// <assinatura>devolve valor;</assinatura><insercao>devolve |;</insercao>
     /// </completion>
@@ -208,7 +208,7 @@ public static class Lexador
                         "tocaOBarco" => TipoToken.TocaOBarco,
                         "contaNoDedo" => TipoToken.ContaNoDedo,
                         "bréca" => TipoToken.Bréca,
-                        "função" => TipoToken.Função,
+                        "puxadino" => TipoToken.Puxadino,
                         "devolve" => TipoToken.Devolve,
                         "caiDentro" => TipoToken.CaiDentro,
                         "deuRuim" => TipoToken.DeuRuim,

@@ -147,4 +147,14 @@ public class LexadorTestes
             TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
         Assert.Equal("bréca", léxico.Tokens[1].Valor);
     }
+
+    [Fact]
+    public void ReconheceSóAGrafiaExataDePuxadinoComoPalavraReservada()
+    {
+        var léxico = Lexador.Ler(new Fonte("puxadino função funcao Puxadino"));
+
+        Assert.Empty(léxico.Diagnósticos);
+        Assert.Equal(new[] { TipoToken.Puxadino, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim },
+            léxico.Tokens.Select(t => t.Tipo));
+    }
 }
