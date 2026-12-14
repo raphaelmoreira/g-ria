@@ -88,9 +88,9 @@ public class CorreTestes
     }
 
     [Theory]
-    [InlineData("Blá(\"antes\");\nfunção funda() {\n  funda();\n}\nfunda();", true, "GR307")]
-    [InlineData("Blá(\"antes\");\nfunção vazia() { devolve; }\nx = vazia();", true, "GR308")]
-    [InlineData("função id(a) { devolve a; }\nid();", false, "GR203")]
+    [InlineData("Blá(\"antes\");\npuxadino funda() {\n  funda();\n}\nfunda();", true, "GR307")]
+    [InlineData("Blá(\"antes\");\npuxadino vazia() { devolve; }\nx = vazia();", true, "GR308")]
+    [InlineData("puxadino id(a) { devolve a; }\nid();", false, "GR203")]
     [InlineData("devolve 42;", false, "GR207")]
     public async Task FunçõesTrazemOMesmoDiagnósticoQueOInterpretador(string fonte, bool geraArtefato, string código)
     {
@@ -202,7 +202,7 @@ public class CorreTestes
         using var pasta = new PastaTemporária();
         var arquivo = Path.Combine(pasta.Caminho, "prosa.gria");
         var artefato = Path.ChangeExtension(arquivo, ".griac");
-        File.WriteAllText(arquivo, "função prosa() { devolve \"Ô, sô!\"; } Blá(prosa());");
+        File.WriteAllText(arquivo, "puxadino prosa() { devolve \"Ô, sô!\"; } Blá(prosa());");
         Assert.Equal((0, "", ""), Execute(["compile", arquivo]));
         var anterior = File.ReadAllBytes(artefato);
 
@@ -267,7 +267,7 @@ public class CorreTestes
     public void ProseieNãoReligaLocalDeFunçãoQuandoSurgeGlobalComMesmoNome()
     {
         var (código, saída, erros) = Execute(["proseie"], """
-            função diga() { nome = "local"; devolve nome; }
+            puxadino diga() { nome = "local"; devolve nome; }
             Blá(diga());
             Pingado nome = 42;
             Blá(diga());

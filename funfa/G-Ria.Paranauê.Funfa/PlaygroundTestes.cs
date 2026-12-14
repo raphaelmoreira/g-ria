@@ -83,6 +83,18 @@ public class PlaygroundTestes
     }
 
     [Theory]
+    [InlineData(Caminho.Interpretador, "função")]
+    [InlineData(Caminho.Bytecode, "função")]
+    [InlineData(Caminho.Interpretador, "funcao")]
+    [InlineData(Caminho.Bytecode, "funcao")]
+    public void PuxadinoNãoTemApelido(Caminho caminho, string grafia)
+    {
+        var volta = Motor.Rode($"{grafia} prosa() {{ Blá(\"Ô, sô!\"); }}", caminho);
+        Assert.Equal("GR103", volta.Diagnósticos.First().Código);
+        Assert.Empty(volta.Saída);
+    }
+
+    [Theory]
     [InlineData(Caminho.Interpretador)]
     [InlineData(Caminho.Bytecode)]
     public void RejeitaFonteGiganteEReiniciaVariaveis(Caminho caminho)
