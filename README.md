@@ -75,32 +75,4 @@ dotnet run --project moio/G-Ria.Corre -- rode ola.griac
 dotnet test G-Ria.slnx
 ```
 
-Guias completos: [Corre (CLI e REPL)](tool/docfx_project/cachimônia/corre.md), [Caranga Web](tool/docfx_project/cachimônia/caranga.md) e [gramática](tool/docfx_project/cachimônia/gramatica.md).
-
-# Dicionário
-Aqui vão ficar o significado de cada gíria usada no sistema, a título de conhecimento cultural desnecessário
-
-
-# Comandos úteis
-
-```
-Checkout
-git checkout --orphan latest_branch
-
-Add all the files
-git add -A
-
-Commit the changes
-git commit -am "commit message"
-
-Delete the branch
-git branch -D main
-
-Rename the current branch to main
-git branch -m main
-
-Finally, force update your repository
-git push -f origin main
-
-git gc --aggressive --prune=all
-```
+Guias completos: [Corre (CLI e REPL)](docs/corre.md), [Caranga Web](docs/caranga.md), [gramática](docs/gramatica.md) e [Paranauê (bytecode e VM)](docs/paranaue.md).

@@ -46,7 +46,6 @@
     color: #fff;
     border: 2px outset #dfdfdf;
 }
-[data-tema="pe-vermelho"] .top-caption { border-left-color: #808080; }
 [data-tema="pe-vermelho"] .boot {
     background: var(--surface);
     border: 2px outset #dfdfdf;
@@ -78,8 +77,7 @@
 [data-tema="pe-vermelho"] .example-index,
 [data-tema="pe-vermelho"] .edition,
 [data-tema="pe-vermelho"] .edition strong,
-[data-tema="pe-vermelho"] .limits,
-[data-tema="pe-vermelho"] .shortcut { color: #404040; }
+[data-tema="pe-vermelho"] .limits { color: #404040; }
 [data-tema="pe-vermelho"] .editor-panel,
 [data-tema="pe-vermelho"] .output-panel {
     background: #c0c0c0;
