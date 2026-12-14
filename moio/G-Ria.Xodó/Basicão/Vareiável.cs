@@ -8,7 +8,7 @@ public class Vareiável
 {
     private string? _mimimi;
     private long? _pingado;
-    private bool? _bão;
+    private bool? _sérião;
     
     /// <summary>
     /// O camarada mais flow da turma. Vai segurando tudo que passam prele. Porém, quando fica pistola,
@@ -22,7 +22,7 @@ public class Vareiável
         {
             _mimimi = value;
             _pingado = null;
-            _bão = null;
+            _sérião = null;
             TipoAssim = TipoAssim.Mimimi;
         }
     }
@@ -34,20 +34,20 @@ public class Vareiável
         {
             _mimimi = null;
             _pingado = value;
-            _bão = null;
+            _sérião = null;
             TipoAssim = TipoAssim.Pingado;
         }
     }
 
-    public bool? Bão
+    public bool? Sérião
     {
-        get => _bão;
+        get => _sérião;
         set
         {
             _mimimi = null;
             _pingado = null;
-            _bão = value;
-            TipoAssim = TipoAssim.Bão;
+            _sérião = value;
+            TipoAssim = TipoAssim.Sérião;
         }
     }
     

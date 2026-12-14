@@ -100,7 +100,7 @@ public static class Inteligência
         var chamadaNativa = próximo == TipoToken.Nome && próximos[0].Valor == "Blá" &&
             próximos.Count > 1 && próximos[1].Tipo == TipoToken.AbreParêntese;
         var expressão = !atribuição && !chamadaNativa && próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or
-            TipoToken.Verdadeiro or TipoToken.Falso or TipoToken.Menos or TipoToken.Não or TipoToken.AbreParêntese;
+            TipoToken.ÉVera or TipoToken.Migué or TipoToken.Menos or TipoToken.Não or TipoToken.AbreParêntese;
         var preservar = item.Nome == "Blá" || item.Categoria == "Sua função"
             ? próximo == TipoToken.AbreParêntese
             : item.Nome switch
@@ -108,7 +108,7 @@ public static class Inteligência
                 "sepá" or "tocaOBarco" or "contaNoDedo" => próximo == TipoToken.AbreParêntese,
                 "dalinha" or "caiDentro" => próximo == TipoToken.AbreChave,
                 "deuRuim" => próximo is TipoToken.AbreParêntese or TipoToken.AbreChave,
-                "Mimimi" or "Pingado" or "Bão" => atribuição,
+                "Mimimi" or "Pingado" or "Sérião" => atribuição,
                 "puxadinho" => ÉCabeçalho(próximos),
                 "vaza" => expressão || próximo == TipoToken.PontoEVírgula,
                 "celoko" => expressão || próximo == TipoToken.PontoEVírgula,
@@ -117,7 +117,7 @@ public static class Inteligência
                 _ => false
             };
         if (!preservar) return item;
-        var separar = item.Nome is "Mimimi" or "Pingado" or "Bão" or "puxadinho" or "e" or "ou" or "não" or "celoko" ||
+        var separar = item.Nome is "Mimimi" or "Pingado" or "Sérião" or "puxadinho" or "e" or "ou" or "não" or "celoko" ||
             item.Nome == "vaza" && expressão;
         var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
         return item with { Inserção = inserção, Cursor = inserção.Length };

@@ -39,7 +39,7 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
    `1` = Mimimi (`int32` não negativo contando unidades UTF-16, seguido das
    unidades `uint16`, sem BOM ou terminador);
    `2` = Pingado (`int64` com sinal);
-   `3` = Bão (1 byte, `0` falso, `1` verdadeiro).
+   `3` = Sérião (1 byte, `0` = `migué`, `1` = `éVera`).
 4. Índice da primeira ordem do programa principal, seguido do número de
    funções e da tabela de funções. Cada entrada tem o índice da primeira
    ordem da função, a aridade e o número de slots locais (todos `int32`
@@ -64,16 +64,16 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 0 | `Fim` | Encerra. |
 | 1 | `Empilhe` | Empilha a constante no índice do operando. |
 | 2 | `Carregue` | Empilha o conteúdo do slot no operando; slot indefinido é erro. |
-| 3–6 | `Guarde`, `GuardeMimimi`, `GuardePingado`, `GuardeBão` | Consome o topo e grava no slot do operando. As três variantes tipadas exigem o tipo indicado. |
+| 3–6 | `Guarde`, `GuardeMimimi`, `GuardePingado`, `GuardeSérião` | Consome o topo e grava no slot do operando. As três variantes tipadas exigem o tipo indicado. |
 | 7 | `Blá` | Consome um Mimimi e escreve uma linha. |
 | 8–11 | `Some`, `Subtraia`, `Multiplique`, `Divida` | Consomem direita, depois esquerda; empilham o resultado. Contas com Pingado têm verificação de estouro; a divisão é inteira e não aceita zero. `Some` também concatena dois Mimimis. |
-| 12–13 | `InvertaSinal`, `Não` | Substituem o topo pelo oposto de um Pingado (com verificação de estouro) ou pela negação de um Bão. |
-| 14–19 | `Igual`, `Diferente`, `Menor`, `MenorOuIgual`, `Maior`, `MaiorOuIgual` | Consomem direita e esquerda, e empilham um Bão. Igualdade exige tipos iguais, comparando Mimimis ordinalmente; ordenação exige Pingados. |
+| 12–13 | `InvertaSinal`, `Não` | Substituem o topo pelo oposto de um Pingado (com verificação de estouro) ou pela negação de um Sérião. |
+| 14–19 | `Igual`, `Diferente`, `Menor`, `MenorOuIgual`, `Maior`, `MaiorOuIgual` | Consomem direita e esquerda, e empilham um Sérião. Igualdade exige tipos iguais, comparando Mimimis ordinalmente; ordenação exige Pingados. |
 | 20 | `Pule` | Vai pro destino. |
-| 21 | `PuleSeFalso` | Consome um Bão; vai pro destino se falso. |
-| 22–23 | `E`, `Ou` | Conferem Bão no topo. `E` salta se for falso; `Ou` salta se for verdadeiro. Se o salto for tomado, preservam o topo; se não, consomem o topo e seguem pra expressão da direita. |
-| 24 | `ConfiraBão` | Exige Bão no topo, sem consumir. |
-| 25–29 | `CarregueLocal`, `GuardeLocal`, `GuardeMimimiLocal`, `GuardePingadoLocal`, `GuardeBãoLocal` | Como as ordens 2–6, mas no quadro da chamada atual. |
+| 21 | `PuleSeFalso` | Consome um Sérião; vai pro destino se `migué`. |
+| 22–23 | `E`, `Ou` | Conferem Sérião no topo. `E` salta se for `migué`; `Ou` salta se for `éVera`. Se o salto for tomado, preservam o topo; se não, consomem o topo e seguem pra expressão da direita. |
+| 24 | `ConfiraSérião` | Exige Sérião no topo, sem consumir. |
+| 25–29 | `CarregueLocal`, `GuardeLocal`, `GuardeMimimiLocal`, `GuardePingadoLocal`, `GuardeSériãoLocal` | Como as ordens 2–6, mas no quadro da chamada atual. |
 | 30–31 | `Chame`, `ChameEDescarte` | O operando indexa a tabela de funções. Retiram os argumentos da pilha, preenchem os parâmetros e entram num quadro novo. A segunda ordem não empilha o retorno. |
 | 32–33 | `Vaza`, `VazaSemValor` | Encerram o quadro e retomam o chamador. `Vaza` consome o valor de retorno; `VazaSemValor` sai sem valor. |
 | 34–35 | `ArmeTratador`, `DesarmeTratador` | Armam um tratador de exceções apontando pro índice do operando e o removem ao sair normalmente do bloco `caiDentro`. |

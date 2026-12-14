@@ -73,16 +73,21 @@ public class InteligênciaTestes
         Assert.Contains(consulta.Sugestões, s => s.Nome == "caiDentro");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "deuRuim");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "celoko");
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "Bão" or "verdadeiro" or "falso");
+        var tipoBooleano = Assert.Single(consulta.Sugestões, s => s.Nome == "Sérião");
+        Assert.Equal("Sérião nome = condição;", tipoBooleano.Assinatura);
+        Assert.Equal(new[] { "Sérião", "éVera", "migué" },
+            tipoBooleano.Negritos.Select(n => tipoBooleano.Descrição.Substring(n.Início, n.Comprimento)));
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "se" or "senão" or "escreva" or "try" or "catch" or "throw");
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "enquanto");
         var laço = Assert.Single(consulta.Sugestões, s => s.Nome == "tocaOBarco");
         Assert.Equal("tocaOBarco (condição) { ... }", laço.Assinatura);
-        Assert.Equal(new[] { "tocaOBarco", "verdadeiro", "falso" },
+        Assert.Equal(new[] { "tocaOBarco", "éVera", "migué" },
             laço.Negritos.Select(n => laço.Descrição.Substring(n.Início, n.Comprimento)));
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "percorre");
         var laçoComPasso = Assert.Single(consulta.Sugestões, s => s.Nome == "contaNoDedo");
         Assert.Equal("contaNoDedo (início; condição; passo) { ... }", laçoComPasso.Assinatura);
-        Assert.Equal(new[] { "contaNoDedo", "falso" },
+        Assert.Equal(new[] { "contaNoDedo", "migué" },
             laçoComPasso.Negritos.Select(n => laçoComPasso.Descrição.Substring(n.Início, n.Comprimento)));
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "pare" or "breca");
         var saídaDoLaço = Assert.Single(consulta.Sugestões, s => s.Nome == "bréca");
@@ -110,7 +115,9 @@ public class InteligênciaTestes
     [Theory]
     [InlineData("Bl|", "Blá")]
     [InlineData("bla|", "Blá")]
-    [InlineData("Ba|", "Bão")]
+    [InlineData("Ser|", "Sérião")]
+    [InlineData("eve|", "éVera")]
+    [InlineData("migu|", "migué")]
     [InlineData("sepa|", "sepá")]
     [InlineData("puxa|", "puxadinho")]
     [InlineData("Bla\u0301|", "Blá")]
@@ -182,8 +189,8 @@ public class InteligênciaTestes
     }
 
     [Theory]
-    [InlineData("sepa| (verdadeiro) { Blá(\"oi\"); }", "sepá")]
-    [InlineData("toca|\n(verdadeiro) { }", "tocaOBarco")]
+    [InlineData("sepa| (éVera) { Blá(\"oi\"); }", "sepá")]
+    [InlineData("toca|\n(éVera) { }", "tocaOBarco")]
     [InlineData("conta| (i = 0; i < 2; i = i + 1) { }", "contaNoDedo")]
     [InlineData("dali| { }", "dalinha")]
     [InlineData("caiD| { }", "caiDentro")]
@@ -198,19 +205,19 @@ public class InteligênciaTestes
     [InlineData("Bl| (\"oi\");", "Blá")]
     public void PreservaSintaxeExistenteAoCompletar(string código, string nome)
     {
-        var sugestão = Assert.Single(NoCursor(código).Sugestões);
+        var sugestão = Assert.Single(NoCursor(código).Sugestões, s => s.Nome == nome);
         Assert.Equal(nome, sugestão.Inserção);
         Assert.Equal(nome.Length, sugestão.Cursor);
     }
 
     [Theory]
     [InlineData("puxadinho teste() { va|\nBlá(\"oi\"); }", "vaza", "vaza ;")]
-    [InlineData("tocaOBarco (verdadeiro) { bré| }", "bréca", "bréca;")]
-    [InlineData("toca| (falso) {}", "tocaOBarco", "tocaOBarco")]
+    [InlineData("tocaOBarco (éVera) { bré| }", "bréca", "bréca;")]
+    [InlineData("toca| (migué) {}", "tocaOBarco", "tocaOBarco")]
     [InlineData("conta| (i = 0; i < 2; i = i + 1) {}", "contaNoDedo", "contaNoDedo")]
     [InlineData("|nome = \"Zé\";", "Mimimi", "Mimimi ")]
     [InlineData("|n = 1;", "Pingado", "Pingado ")]
-    [InlineData("|pronto = verdadeiro;", "Bão", "Bão ")]
+    [InlineData("|pronto = éVera;", "Sérião", "Sérião ")]
     [InlineData("|dobro(n) { vaza n * 2; }", "puxadinho", "puxadinho ")]
     [InlineData("puxadinho dobro(n) { |n * 2; }", "vaza", "vaza ")]
     public void CompletacaoProduzCodigoValidoComSeparadoresEPontuacao(string código, string nome, string esperado)
@@ -251,7 +258,7 @@ public class InteligênciaTestes
     [Theory]
     [InlineData("Mim", "Mimimi")]
     [InlineData("Ping", "Pingado")]
-    [InlineData("Bao", "Bão")]
+    [InlineData("Seriao", "Sérião")]
     public void TipoAcimaDeChamadaMantemEspacoParaNovoNome(string prefixo, string nome)
     {
         var consulta = NoCursor(prefixo + "|\nBlá(\"oi\");");

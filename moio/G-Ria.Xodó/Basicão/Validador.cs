@@ -37,7 +37,7 @@ internal sealed record Invoca(int Função, int Aridade, string Nome, bool Desca
 internal sealed record Calcula(TipoToken Tipo, Trecho Trecho) : Operação(Trecho);
 internal sealed record CalculaUnária(TipoToken Tipo, Trecho Trecho) : Operação(Trecho);
 internal sealed record SaltaSe(bool Valor, int Destino, Trecho Trecho) : Operação(Trecho);
-internal sealed record ConfereBão(Trecho Trecho) : Operação(Trecho);
+internal sealed record ConfereSérião(Trecho Trecho) : Operação(Trecho);
 
 internal sealed class Validador(Validador? anterior = null)
 {
@@ -286,7 +286,7 @@ internal sealed class Validador(Validador? anterior = null)
                     }
                     else
                     {
-                        operações.Add(new ConfereBão(binária.Direita.Trecho));
+                        operações.Add(new ConfereSérião(binária.Direita.Trecho));
                         operações[salto] = ((SaltaSe)operações[salto]) with { Destino = operações.Count };
                     }
                     break;

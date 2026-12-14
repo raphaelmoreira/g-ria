@@ -28,45 +28,45 @@ public enum TipoToken
     /// </completion>
     /// <example><code>Pingado visitas = 5;</code></example>
     Pingado,
-    /// <summary>O tipo do «vai ou racha»: declara um valor que só pode ser <b>verdadeiro</b> ou <b>falso</b>. «Sim, mas veja bem» é lero-lero, não é um terceiro valor.</summary>
-    /// <completion nome="Bão" categoria="Tipo" ordem="3">
-    /// <assinatura>Bão nome = condição;</assinatura><insercao>Bão |</insercao>
+    /// <summary><b>Sérião</b> é o tipo do «vai ou racha»: ou dá <b>éVera</b> ou dá <b>migué</b>. «Sim, mas veja bem» é lero-lero, não é um terceiro valor.</summary>
+    /// <completion nome="Sérião" categoria="Tipo" ordem="3">
+    /// <assinatura>Sérião nome = condição;</assinatura><insercao>Sérião |</insercao>
     /// </completion>
-    /// <example><code>Bão temCafé = verdadeiro;</code></example>
-    Bão,
+    /// <example><code>Sérião temCafé = éVera;</code></example>
+    Sérião,
     Inteiro,
-    /// <summary>«Sim, rapá, é isso mermo»: é o valor afirmativo do tipo <b>Bão</b>. Se for ele o resultado da condição do <b>sepá</b>, o bloco roda, zoião estalado e tudo.</summary>
-    /// <completion nome="verdadeiro" categoria="Valor" ordem="14">
-    /// <assinatura>verdadeiro</assinatura><insercao>verdadeiro|</insercao>
+    /// <summary>«Sim, rapá, é isso mermo»: é o valor afirmativo do tipo <b>Sérião</b>. Se for ele o resultado da condição do <b>sepá</b>, o bloco roda, zoião estalado e tudo.</summary>
+    /// <completion nome="éVera" categoria="Valor" ordem="14">
+    /// <assinatura>éVera</assinatura><insercao>éVera|</insercao>
     /// </completion>
-    /// <example><code>Bão pronto = verdadeiro;</code></example>
-    Verdadeiro,
-    /// <summary>O valor negativo do tipo <b>Bão</b>. Se a condição do <b>sepá</b> der <b>falso</b>, aquele bloco não roda. Serve de quê, maluco? Quem roda é o <b>dalinha</b>, se houver.</summary>
-    /// <completion nome="falso" categoria="Valor" ordem="15">
-    /// <assinatura>falso</assinatura><insercao>falso|</insercao>
+    /// <example><code>Sérião pronto = éVera;</code></example>
+    ÉVera,
+    /// <summary><b>migué</b> é o valor falso do tipo <b>Sérião</b>. Se o teste do <b>sepá</b> vier com esse caô, o bloco nem sai do caixote. Quem roda é o <b>dalinha</b>, se houver.</summary>
+    /// <completion nome="migué" categoria="Valor" ordem="15">
+    /// <assinatura>migué</assinatura><insercao>migué|</insercao>
     /// </completion>
-    /// <example><code>Bão pronto = falso;</code></example>
-    Falso,
-    /// <summary>O «vai» do «vai ou racha»: só roda o bloco se a condição der <b>verdadeiro</b>. Deu <b>falso</b>? Pff, até parece. O <b>dalinha</b> assume, se tiver um.</summary>
+    /// <example><code>Sérião pronto = migué;</code></example>
+    Migué,
+    /// <summary>O «vai» do «vai ou racha»: só roda o bloco se a condição der <b>éVera</b>. Deu <b>migué</b>? Pff, até parece. O <b>dalinha</b> assume, se tiver um.</summary>
     /// <completion nome="sepá" categoria="Decisão" ordem="4">
     /// <assinatura>sepá (condição) { ... }</assinatura><insercao>sepá (|) {&#10;    &#10;}</insercao>
     /// </completion>
     /// <example><code>sepá (idade &gt;= 18) { Blá("Pode entrar!"); }</code></example>
     Sepá,
-    /// <summary>O «racha» do «vai ou racha»: vem logo depois do bloco do <b>sepá</b> e só roda se a condição dele der <b>falso</b>. É o caminho das predas quando o asfalto acaba.</summary>
+    /// <summary>O «racha» do «vai ou racha»: vem logo depois do bloco do <b>sepá</b> e só roda se a condição dele der <b>migué</b>. É o caminho das predas quando o asfalto acaba.</summary>
     /// <completion nome="dalinha" categoria="Decisão" ordem="5">
     /// <assinatura>dalinha { ... }</assinatura><insercao>dalinha {&#10;    |&#10;}</insercao>
     /// </completion>
     /// <example><code>sepá (temCafé) { Blá("Bora!"); } dalinha { Blá("Espera..."); }</code></example>
     Dalinha,
-    /// <summary>Com <b>tocaOBarco</b>, quem manda na remada é a condição: testa antes de cada volta e só roda o bloco se der <b>verdadeiro</b>. Deu <b>falso</b> logo de cara? O barco nem desamarra, chapa.</summary>
+    /// <summary>Com <b>tocaOBarco</b>, quem manda na remada é a condição: testa antes de cada volta e só roda o bloco se der <b>éVera</b>. Deu <b>migué</b> logo de cara? O barco nem desamarra, chapa.</summary>
     /// <completion nome="tocaOBarco" categoria="Laço" ordem="6">
     /// <assinatura>tocaOBarco (condição) { ... }</assinatura><insercao>tocaOBarco (|) {&#10;    &#10;}</insercao>
     /// </completion>
     /// <example><code>tocaOBarco (n &lt; 5) { n = n + 1; }</code></example>
     TocaOBarco,
     /// <summary>Com <b>contaNoDedo</b>, dá pra contar as voltas sem perder a conta, sô: faz a atribuição inicial uma vez, testa a condição antes de cada volta e só dá o passo depois do bloco.</summary>
-    /// <remarks>Deu <b>falso</b> no teste? Acabou o rodopio. Nome novo no cabeçalho fica no laço, que o escopo num é a casa da mãe Joana.</remarks>
+    /// <remarks>Deu <b>migué</b> no teste? Acabou o rodopio. Nome novo no cabeçalho fica no laço, que o escopo num é a casa da mãe Joana.</remarks>
     /// <completion nome="contaNoDedo" categoria="Laço" ordem="7">
     /// <assinatura>contaNoDedo (início; condição; passo) { ... }</assinatura><insercao>contaNoDedo (i = 0; i &lt; |; i = i + 1) {&#10;    &#10;}</insercao>
     /// </completion>
@@ -76,21 +76,21 @@ public enum TipoToken
     /// <completion nome="bréca" categoria="Controle" ordem="8">
     /// <assinatura>bréca;</assinatura><insercao>bréca;|</insercao>
     /// </completion>
-    /// <example><code>tocaOBarco (verdadeiro) { bréca; }</code></example>
+    /// <example><code>tocaOBarco (éVera) { bréca; }</code></example>
     Bréca,
-    /// <summary>O <b>e</b> é arroz com fejãozin: só dá <b>verdadeiro</b> se os dois lados derem <b>verdadeiro</b>. Deu <b>falso</b> à esquerda? A G-RIA nem avalia o lado direito. Tá sentindo a sinergia, véi?</summary>
+    /// <summary>O <b>e</b> é arroz com fejãozin: só dá <b>éVera</b> se os dois lados derem <b>éVera</b>. Deu <b>migué</b> à esquerda? A G-RIA nem avalia o lado direito. Tá sentindo a sinergia, véi?</summary>
     /// <completion nome="e" categoria="Operador" ordem="16">
     /// <assinatura>condição e condição</assinatura><insercao>e |</insercao>
     /// </completion>
     /// <example><code>temCafé e temBolo</code></example>
     E,
-    /// <summary>Com <b>ou</b>, serve pão de queijo, serve proteína de soja, servem os dois: um lado <b>verdadeiro</b> já resolve. Deu <b>verdadeiro</b> à esquerda? Nem avalia o que sobrou na marmita, ali do lado direito.</summary>
+    /// <summary>Com <b>ou</b>, serve pão de queijo, serve proteína de soja, servem os dois: um lado <b>éVera</b> já resolve. Deu <b>éVera</b> à esquerda? Nem avalia o que sobrou na marmita, ali do lado direito.</summary>
     /// <completion nome="ou" categoria="Operador" ordem="17">
     /// <assinatura>condição ou condição</assinatura><insercao>ou |</insercao>
     /// </completion>
     /// <example><code>temCafé ou temChá</code></example>
     Ou,
-    /// <summary>O <b>não</b> é a botinada lógica da G-RIA: pega um <b>Bão</b> e troca <b>verdadeiro</b> por <b>falso</b>, ou <b>falso</b> por <b>verdadeiro</b>. Tudo pelo avesso, pra manter a sanidade suave na nave.</summary>
+    /// <summary>O <b>não</b> é a botinada lógica da G-RIA: pega um <b>Sérião</b> e troca <b>éVera</b> por <b>migué</b>, ou <b>migué</b> por <b>éVera</b>. Tudo pelo avesso, pra manter a sanidade suave na nave.</summary>
     /// <completion nome="não" categoria="Operador" ordem="18">
     /// <assinatura>não condição</assinatura><insercao>não |</insercao>
     /// </completion>
@@ -200,9 +200,9 @@ public static class Lexador
                     {
                         "Mimimi" => TipoToken.Mimimi,
                         "Pingado" => TipoToken.Pingado,
-                        "Bão" => TipoToken.Bão,
-                        "verdadeiro" => TipoToken.Verdadeiro,
-                        "falso" => TipoToken.Falso,
+                        "Sérião" => TipoToken.Sérião,
+                        "éVera" => TipoToken.ÉVera,
+                        "migué" => TipoToken.Migué,
                         "sepá" => TipoToken.Sepá,
                         "dalinha" => TipoToken.Dalinha,
                         "tocaOBarco" => TipoToken.TocaOBarco,

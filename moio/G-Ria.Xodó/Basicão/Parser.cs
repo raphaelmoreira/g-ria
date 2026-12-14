@@ -118,7 +118,7 @@ public static class Parser
             {
                 TipoToken.Mimimi => TipoAssim.Mimimi,
                 TipoToken.Pingado => TipoAssim.Pingado,
-                TipoToken.Bão => TipoAssim.Bão,
+                TipoToken.Sérião => TipoAssim.Sérião,
                 _ => TipoAssim.Nem
             };
             if (tipo != TipoAssim.Nem)
@@ -312,10 +312,10 @@ public static class Parser
                     if (!long.TryParse(inteiro.Grafia, NumberStyles.None, CultureInfo.InvariantCulture, out var valor))
                         _diagnósticos.Add(new("GR109", "Vixe, esse inteiro não cabe num Pingado.", inteiro.Trecho));
                     return new LiteralInteiro(valor, inteiro.Trecho);
-                case TipoToken.Verdadeiro:
-                case TipoToken.Falso:
+                case TipoToken.ÉVera:
+                case TipoToken.Migué:
                     var booleano = Avançar();
-                    return new LiteralBooleano(booleano.Tipo == TipoToken.Verdadeiro, booleano.Trecho);
+                    return new LiteralBooleano(booleano.Tipo == TipoToken.ÉVera, booleano.Trecho);
                 case TipoToken.Nome:
                     var nome = Avançar();
                     return Atual.Tipo == TipoToken.AbreParêntese ? LerChamada(nome) : new LeituraNome(nome);
@@ -352,7 +352,7 @@ public static class Parser
             Exigir(TipoToken.AbreParêntese, "GR105", "Opa, faltou abrir o parêntese.");
 
         private bool ComeçaInstrução() =>
-            Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Bão or TipoToken.Sepá or
+            Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Sérião or TipoToken.Sepá or
                 TipoToken.TocaOBarco or TipoToken.ContaNoDedo or TipoToken.Bréca or TipoToken.Vaza or
                 TipoToken.CaiDentro or TipoToken.Celoko ||
             _blocosAbertos == 0 && Atual.Tipo == TipoToken.Puxadinho ||

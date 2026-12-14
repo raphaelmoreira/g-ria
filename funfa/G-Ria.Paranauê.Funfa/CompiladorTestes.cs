@@ -27,7 +27,7 @@ public class CompiladorTestes
     {
         var bytecode = CompilarELer("""
             Mimimi prosa = "olá";
-            sepá (verdadeiro) {
+            sepá (éVera) {
                 Mimimi prosa = "ô";
                 Blá(prosa + "olá");
             }
@@ -50,18 +50,18 @@ public class CompiladorTestes
     public void CurtosEDecisãoSaltamParaOsDestinosAbsolutos()
     {
         var bytecode = CompilarELer("""
-            Bão piá = verdadeiro;
-            sepá (falso e (1 / 0 == 0) ou verdadeiro) { Blá("sim"); }
+            Sérião piá = éVera;
+            sepá (migué e (1 / 0 == 0) ou éVera) { Blá("sim"); }
             dalinha { Blá("não"); }
             """);
 
         Assert.Equal(new object[] { true, false, 1L, 0L, "sim", "não" }, bytecode.Constantes);
         Assert.Equal(new Ordem[] {
-            new(OpCódigo.Empilhe, 0), new(OpCódigo.GuardeBão, 0),
+            new(OpCódigo.Empilhe, 0), new(OpCódigo.GuardeSérião, 0),
             new(OpCódigo.Empilhe, 1), new(OpCódigo.E, 10),
             new(OpCódigo.Empilhe, 2), new(OpCódigo.Empilhe, 3), new(OpCódigo.Divida),
-            new(OpCódigo.Empilhe, 3), new(OpCódigo.Igual), new(OpCódigo.ConfiraBão),
-            new(OpCódigo.Ou, 13), new(OpCódigo.Empilhe, 0), new(OpCódigo.ConfiraBão),
+            new(OpCódigo.Empilhe, 3), new(OpCódigo.Igual), new(OpCódigo.ConfiraSérião),
+            new(OpCódigo.Ou, 13), new(OpCódigo.Empilhe, 0), new(OpCódigo.ConfiraSérião),
             new(OpCódigo.PuleSeFalso, 17), new(OpCódigo.Empilhe, 4), new(OpCódigo.Blá),
             new(OpCódigo.Pule, 19), new(OpCódigo.Empilhe, 5), new(OpCódigo.Blá), new(OpCódigo.Fim)
         }, bytecode.Código);
@@ -72,7 +72,7 @@ public class CompiladorTestes
     {
         var bytecode = CompilarELer("""
             contaNoDedo (i = 0; i < 2; i = i + 1) {
-                tocaOBarco (verdadeiro) { bréca; }
+                tocaOBarco (éVera) { bréca; }
                 bréca;
             }
             Blá("fim");

@@ -14,11 +14,11 @@ tocaOBarco (i < 13) {
 }
 sepá (i == 4 e soma == 20) { Blá("tocaOBarco acabou"); }
 
-Bão n = falso;
-Bão y = verdadeiro;
-Bão primeiro = não não não n e não não y;
-Bão segundo = não primeiro ou não y ou n;
-Bão terceiro = não não (não y ou não n e y);
+Sérião n = migué;
+Sérião y = éVera;
+Sérião primeiro = não não não n e não não y;
+Sérião segundo = não primeiro ou não y ou n;
+Sérião terceiro = não não (não y ou não n e y);
 sepá (primeiro e não segundo e terceiro) { Blá("booleanos conferem"); }
 
 Pingado maior = 23;

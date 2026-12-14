@@ -14,7 +14,7 @@ public enum TipoAssim
     [Description("C.D.F, isso representa o 'array'")]
     Trem = 2,
     [Description("C.D.F, isso representa o 'bool'")]
-    Bão = 3,
+    Sérião = 3,
     [Description("C.D.F, isso representa o 'int'")]
     Pingado = 4,
     [Description("C.D.F, isso representa o 'double'")]

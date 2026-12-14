@@ -89,7 +89,7 @@ public class FunçõesTestes
         var retorno = Pasquale.Vai.DaALetra("""
             puxadinho ache() {
                 contaNoDedo (i = 0; i < 5; i = i + 1) {
-                    tocaOBarco (verdadeiro) {
+                    tocaOBarco (éVera) {
                         sepá (i == 2) { vaza i; }
                         bréca;
                     }
@@ -113,11 +113,11 @@ public class FunçõesTestes
             puxadinho éÍmpar(n) {
                 vaza n != 0 e éPar(n - 1);
             }
-            Bão resultado = éPar(8) e éÍmpar(7);
+            Sérião resultado = éPar(8) e éÍmpar(7);
             """);
 
         Assert.Empty(retorno.Diagnósticos);
-        Assert.True(retorno.Resultado?.Bão);
+        Assert.True(retorno.Resultado?.Sérião);
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public class FunçõesTestes
     [Fact]
     public void RecursãoComBlocosAninhadosTambémRespeitaOLimite()
     {
-        var blocos = string.Concat(Enumerable.Repeat("tocaOBarco (verdadeiro) {", 255));
+        var blocos = string.Concat(Enumerable.Repeat("tocaOBarco (éVera) {", 255));
         var fonte = "puxadinho semFim() {" + blocos + "\n    semFim();\n" + new string('}', 256) + "\nsemFim();";
 
         var retorno = Pasquale.Vai.DaALetra(fonte);
@@ -187,7 +187,7 @@ public class FunçõesTestes
 
     [Theory]
     [InlineData("vaza;", "GR207", 1, 1)]
-    [InlineData("sepá (falso) { vaza 42; }", "GR207", 1, 16)]
+    [InlineData("sepá (migué) { vaza 42; }", "GR207", 1, 16)]
     [InlineData("puxadinho id(a) { vaza a; }\nid();", "GR203", 2, 1)]
     [InlineData("puxadinho id(a) { vaza a; }\nx = id(1, 2);", "GR203", 2, 5)]
     [InlineData("puxadinho eco() {}\nx = eco();", "GR308", 2, 5)]
@@ -195,7 +195,7 @@ public class FunçõesTestes
     [InlineData("puxadinho id(a, a) {}", "GR209", 1, 17)]
     [InlineData("puxadinho id() {}\npuxadinho id() {}", "GR208", 2, 11)]
     [InlineData("puxadinho Blá(texto) {}", "GR208", 1, 11)]
-    [InlineData("sepá (verdadeiro) { puxadinho id() {} }", "GR111", 1, 21)]
+    [InlineData("sepá (éVera) { puxadinho id() {} }", "GR111", 1, 16)]
     public void DiagnósticosDeFunçãoTêmPosição(string fonte, string código, int linha, int coluna)
     {
         var retorno = Pasquale.Vai.DaALetra(fonte);

@@ -36,7 +36,7 @@ public class PlaygroundTestes
     [InlineData(Caminho.Bytecode)]
     public void LimitaLacoSemFimEPermiteOutraPartida(Caminho caminho)
     {
-        Assert.Equal("GR304", Assert.Single(Motor.Rode("tocaOBarco (verdadeiro) { }", caminho).Diagnósticos).Código);
+        Assert.Equal("GR304", Assert.Single(Motor.Rode("tocaOBarco (éVera) { }", caminho).Diagnósticos).Código);
         Assert.Empty(Motor.Rode("Blá(\"De novo!\");", caminho).Diagnósticos);
     }
 
@@ -45,7 +45,7 @@ public class PlaygroundTestes
     [InlineData(Caminho.Bytecode)]
     public void LimitaSaidaTotalMesmoComVariasLinhasCurtas(Caminho caminho)
     {
-        var volta = Motor.Rode("tocaOBarco (verdadeiro) { Blá(\"" + new string('x', 100) + "\"); }", caminho);
+        var volta = Motor.Rode("tocaOBarco (éVera) { Blá(\"" + new string('x', 100) + "\"); }", caminho);
         Assert.Equal("GRW002", Assert.Single(volta.Diagnósticos).Código);
         Assert.NotEmpty(volta.Saída);
         Assert.True(volta.Saída.Sum(l => l.Length + 1) <= Motor.LimiteDeSaída);
@@ -56,9 +56,9 @@ public class PlaygroundTestes
     [InlineData(Caminho.Bytecode)]
     public void EnquantoNaoEApelidoDoLaco(Caminho caminho)
     {
-        var volta = Motor.Rode("enquanto (falso) {}", caminho);
+        var volta = Motor.Rode("enquanto (migué) {}", caminho);
         Assert.Equal("GR101", Assert.Single(volta.Diagnósticos).Código);
-        Assert.Equal("GR202", Assert.Single(Motor.Rode("enquanto(falso);", caminho).Diagnósticos).Código);
+        Assert.Equal("GR202", Assert.Single(Motor.Rode("enquanto(migué);", caminho).Diagnósticos).Código);
     }
 
     [Theory]
@@ -78,7 +78,7 @@ public class PlaygroundTestes
     [InlineData(Caminho.Bytecode, "breca")]
     public void BrécaNãoTemApelido(Caminho caminho, string grafia)
     {
-        var volta = Motor.Rode($"tocaOBarco (verdadeiro) {{ {grafia}; }}", caminho);
+        var volta = Motor.Rode($"tocaOBarco (éVera) {{ {grafia}; }}", caminho);
         Assert.Equal("GR103", Assert.Single(volta.Diagnósticos).Código);
     }
 
@@ -108,6 +108,33 @@ public class PlaygroundTestes
         Assert.Equal("GR103", Assert.Single(semValor.Diagnósticos).Código);
         Assert.Empty(comValor.Saída);
         Assert.Empty(semValor.Saída);
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
+    public void BooleanosNãoTêmApelidos(Caminho caminho)
+    {
+        var tipo = Motor.Rode("Bão temCor = éVera;", caminho);
+        Assert.Contains(tipo.Diagnósticos, d => d.Código == "GR103");
+        foreach (var grafia in new[] { "verdadeiro", "falso" })
+        {
+            var literal = Motor.Rode($"Sérião temCor = {grafia};", caminho);
+            Assert.Equal("GR201", Assert.Single(literal.Diagnósticos).Código);
+        }
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
+    public void BláContinuaExigindoTextoEMostraOTipoSériãoNoErro(Caminho caminho)
+    {
+        var volta = Motor.Rode("Blá(éVera);", caminho);
+
+        var erro = Assert.Single(volta.Diagnósticos);
+        Assert.Equal("GR303", erro.Código);
+        Assert.Equal("Uai, aqui era pra ser Mimimi, mas veio Sérião.", erro.Mensagem);
+        Assert.Empty(volta.Saída);
     }
 
     [Theory]

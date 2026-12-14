@@ -9,17 +9,17 @@ public class LexadorTestes
     [Fact]
     public void LêOperadoresDeDoisCaracteresEDiferenciaDivisãoDeComentário()
     {
-        const string rabisco = "Ba\u0303o resultado = 4/2<=2 e 4>=2 e 2==2 e 2!=3; // divisão";
+        const string rabisco = "Se\u0301ria\u0303o resultado = 4/2<=2 e 4>=2 e 2==2 e 2!=3; // divisão";
         var léxico = Lexador.Ler(new Fonte(rabisco));
 
         Assert.Empty(léxico.Diagnósticos);
-        Assert.Equal(new[] { TipoToken.Bão, TipoToken.Nome, TipoToken.Igual, TipoToken.Inteiro, TipoToken.Dividido,
+        Assert.Equal(new[] { TipoToken.Sérião, TipoToken.Nome, TipoToken.Igual, TipoToken.Inteiro, TipoToken.Dividido,
             TipoToken.Inteiro, TipoToken.MenorOuIgual, TipoToken.Inteiro, TipoToken.E, TipoToken.Inteiro,
             TipoToken.MaiorOuIgual, TipoToken.Inteiro, TipoToken.E, TipoToken.Inteiro, TipoToken.IgualIgual,
             TipoToken.Inteiro, TipoToken.E, TipoToken.Inteiro, TipoToken.Diferente, TipoToken.Inteiro,
             TipoToken.PontoEVírgula, TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
         Assert.Equal(2, léxico.Tokens[6].Trecho.Comprimento);
-        Assert.Equal("Ba\u0303o", léxico.Tokens[0].Grafia);
+        Assert.Equal("Se\u0301ria\u0303o", léxico.Tokens[0].Grafia);
     }
 
     [Fact]
@@ -166,5 +166,32 @@ public class LexadorTestes
         Assert.Empty(léxico.Diagnósticos);
         Assert.Equal(new[] { TipoToken.Vaza, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim },
             léxico.Tokens.Select(t => t.Tipo));
+    }
+
+    [Fact]
+    public void ReconheceSóAsGrafiasExatasDosBooleanosComNormalização()
+    {
+        var léxico = Lexador.Ler(new Fonte(
+            "Sérião éVera migué Se\u0301ria\u0303o e\u0301Vera migue\u0301 Bão verdadeiro falso"));
+
+        Assert.Empty(léxico.Diagnósticos);
+        Assert.Equal(new[] { TipoToken.Sérião, TipoToken.ÉVera, TipoToken.Migué,
+            TipoToken.Sérião, TipoToken.ÉVera, TipoToken.Migué,
+            TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
+    }
+
+    [Theory]
+    [InlineData("serião")]
+    [InlineData("Seriao")]
+    [InlineData("évera")]
+    [InlineData("eVera")]
+    [InlineData("Migué")]
+    [InlineData("migue")]
+    public void BooleanosSemOsAcentosOuAMaiúsculaCertaSãoNomes(string grafia)
+    {
+        var léxico = Lexador.Ler(new Fonte(grafia));
+
+        Assert.Empty(léxico.Diagnósticos);
+        Assert.Equal(TipoToken.Nome, léxico.Tokens[0].Tipo);
     }
 }
