@@ -13,7 +13,25 @@
   <link rel="stylesheet" href="pe-vermelho.css" />
 </head>
 <body>
-  <div id="app"><div class="boot"><span class="brand-mark">G-RIA</span><p class="brand-caption">Reverberação duma Indiscutível Arenga</p><h1>Esquentando o motor…</h1><p>O primeiro carregamento traz o .NET pra sua Caranga.</p><progress aria-label="Carregando Caranga Web"></progress></div></div>
+  <div id="app"><div class="boot"><span class="brand-mark">G-RIA</span><p class="brand-caption">Reverberação duma Indiscutível Arenga</p><h1>Esquentando o motor…</h1><p id="boot-frase">Esquentando o motor a álcool...</p><progress aria-label="Carregando Caranga Web"></progress></div></div>
+  <script>
+    (() => {
+      const frases = [
+        'Esquentando o motor a álcool...',
+        'Passando o café no coador de pano...',
+        'Tirando a vaca do meio da estrada...',
+        'Esperando a chuva passar pra sair de casa...',
+        'Chamando o compadre pra ajudar a empurrar...',
+        'Botando o milho de molho pra pamonha...',
+        'Procurando sinal em cima do cupinzeiro...',
+        'Amarrando o para-choque com arame...',
+        'Desatolando a caranga do barro...',
+        'Pedindo a bênção da vó antes de compilar...',
+      ];
+      const frase = document.getElementById('boot-frase');
+      if (frase) frase.textContent = frases[Math.floor(Math.random() * frases.length)];
+    })();
+  </script>
   <div id="blazor-error-ui" role="alert">A Caranga engasgou. <a href=".">Recarregar a oficina</a></div>
   <script src="oficina.js"></script>
   <script src="_framework/blazor.webassembly.js"></script>
