@@ -123,6 +123,8 @@ public class InteligênciaTestes
     [InlineData("Bl|", "Blá")]
     [InlineData("bla|", "Blá")]
     [InlineData("Ser|", "Sérião")]
+    [InlineData("éV|", "éVera")]
+    [InlineData("ev|", "éVera")]
     [InlineData("eve|", "éVera")]
     [InlineData("migu|", "migué")]
     [InlineData("sepa|", "sepá")]
@@ -130,6 +132,15 @@ public class InteligênciaTestes
     [InlineData("Bla\u0301|", "Blá")]
     public void FiltraComOuSemAcentosECaixa(string código, string esperado) =>
         Assert.Equal(esperado, Assert.Single(NoCursor(código).Sugestões).Nome);
+
+    [Fact]
+    public void PriorizaGrafiaDigitadaSemDescartarSugestõesComAcento()
+    {
+        var sugestão = NoCursor("e|").Sugestões;
+        Assert.Equal(new[] { "e", "éVera" }, sugestão.Select(s => s.Nome));
+        Assert.Equal("e ", sugestão[0].Inserção);
+        Assert.Equal(new[] { "sepá", "Sérião" }, NoCursor("Se|").Sugestões.Select(s => s.Nome));
+    }
 
     [Theory]
     [InlineData("// Bl|")]

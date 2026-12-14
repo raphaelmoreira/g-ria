@@ -83,11 +83,14 @@ public static class Inteligência
         var início = palavra?.Trecho.Início.Deslocamento ?? posição;
         var fim = palavra?.Trecho.Fim.Deslocamento ?? posição;
         var prefixo = fonte[início..posição];
+        var prefixoNormalizado = prefixo.Normalize();
         var filtro = SemAcentos(prefixo);
         var resto = fonte[fim..];
         var próximos = tokens.SkipWhile(t => t.Trecho.Início.Deslocamento < fim).ToArray();
         return new(início, fim, prefixo, catálogo
             .Where(c => SemAcentos(c.Nome).StartsWith(filtro, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(c => c.Nome == prefixoNormalizado ? 0 :
+                c.Nome.StartsWith(prefixoNormalizado, StringComparison.OrdinalIgnoreCase) ? 1 : 2)
             .Select(c => PreservarContinuação(c, resto, próximos)).ToArray(), ajuda);
     }
 
