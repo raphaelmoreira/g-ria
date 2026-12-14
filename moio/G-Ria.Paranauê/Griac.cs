@@ -182,7 +182,7 @@ public static class Griac
                         => emFunção && operando >= 0 && operando < funções[índiceDaFunção].QuantidadeDeLocais,
                     OpCódigo.Chame or OpCódigo.ChameEDescarte => operando >= 0 && operando < funções.Count,
                     OpCódigo.Vaza or OpCódigo.VazaSemValor => emFunção && operando == 0,
-                    OpCódigo.Pule or OpCódigo.PuleSeFalso or OpCódigo.E or OpCódigo.Ou
+                    OpCódigo.Pule or OpCódigo.PuleSeFalso or OpCódigo.Grudado or OpCódigo.TantoFaz
                         or OpCódigo.ArmeTratador
                         => operando >= inícioDoTrecho && operando < fimDoTrecho,
                     _ => operando == 0

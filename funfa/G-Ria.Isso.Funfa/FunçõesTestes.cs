@@ -108,12 +108,12 @@ public class FunçõesTestes
     {
         var retorno = Pasquale.Vai.DaALetra("""
             puxadinho éPar(n) {
-                vaza n == 0 ou éÍmpar(n - 1);
+                vaza n == 0 tantoFaz éÍmpar(n - 1);
             }
             puxadinho éÍmpar(n) {
-                vaza n != 0 e éPar(n - 1);
+                vaza n != 0 grudado éPar(n - 1);
             }
-            Sérião resultado = éPar(8) e éÍmpar(7);
+            Sérião resultado = éPar(8) grudado éÍmpar(7);
             """);
 
         Assert.Empty(retorno.Diagnósticos);

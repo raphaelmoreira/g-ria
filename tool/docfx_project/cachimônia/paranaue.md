@@ -71,7 +71,7 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 14–19 | `Igual`, `Diferente`, `Menor`, `MenorOuIgual`, `Maior`, `MaiorOuIgual` | Consomem direita e esquerda, e empilham um Sérião. Igualdade exige tipos iguais, comparando Mimimis ordinalmente; ordenação exige Pingados. |
 | 20 | `Pule` | Vai pro destino. |
 | 21 | `PuleSeFalso` | Consome um Sérião; vai pro destino se `migué`. |
-| 22–23 | `E`, `Ou` | Conferem Sérião no topo. `E` salta se for `migué`; `Ou` salta se for `éVera`. Se o salto for tomado, preservam o topo; se não, consomem o topo e seguem pra expressão da direita. |
+| 22–23 | `Grudado`, `TantoFaz` | Conferem Sérião no topo. `Grudado` salta se for `migué`; `TantoFaz` salta se for `éVera`. Se o salto for tomado, preservam o topo; se não, consomem o topo e seguem pra expressão da direita. |
 | 24 | `ConfiraSérião` | Exige Sérião no topo, sem consumir. |
 | 25–29 | `CarregueLocal`, `GuardeLocal`, `GuardeMimimiLocal`, `GuardePingadoLocal`, `GuardeSériãoLocal` | Como as ordens 2–6, mas no quadro da chamada atual. |
 | 30–31 | `Chame`, `ChameEDescarte` | O operando indexa a tabela de funções. Retiram os argumentos da pilha, preenchem os parâmetros e entram num quadro novo. A segunda ordem não empilha o retorno. |

@@ -12,14 +12,14 @@ tocaOBarco (i < 13) {
     }
     // O continue do original era a última ação; chegar ao fim do bloco já repete.
 }
-sepá (i == 4 e soma == 20) { Blá("tocaOBarco acabou"); }
+sepá (i == 4 grudado soma == 20) { Blá("tocaOBarco acabou"); }
 
 Sérião n = migué;
 Sérião y = éVera;
-Sérião primeiro = não não não n e não não y;
-Sérião segundo = não primeiro ou não y ou n;
-Sérião terceiro = não não (não y ou não n e y);
-sepá (primeiro e não segundo e terceiro) { Blá("booleanos conferem"); }
+Sérião primeiro = não não não n grudado não não y;
+Sérião segundo = não primeiro tantoFaz não y tantoFaz n;
+Sérião terceiro = não não (não y tantoFaz não n grudado y);
+sepá (primeiro grudado não segundo grudado terceiro) { Blá("booleanos conferem"); }
 
 Pingado maior = 23;
 Pingado menor = 22;

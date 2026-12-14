@@ -25,9 +25,9 @@ public class MaquinaTestes
     [InlineData("")]
     [InlineData("Mimimi x = (\"ó\" + \"lá\") + \"\";")]
     [InlineData("Pingado x = -8 / 2;")]
-    [InlineData("Sérião x = não (3 > 5) e (\"o\" + \"i\") == \"oi\";")]
-    [InlineData("x = migué e (1 / 0 == 0);")]
-    [InlineData("x = éVera ou (1 / 0 == 0);")]
+    [InlineData("Sérião x = não (3 > 5) grudado (\"o\" + \"i\") == \"oi\";")]
+    [InlineData("x = migué grudado (1 / 0 == 0);")]
+    [InlineData("x = éVera tantoFaz (1 / 0 == 0);")]
     public void PreservaResultadoInclusiveAoPularExpressão(string fonte) => ConfiraParidade(fonte);
 
     [Theory]
@@ -57,8 +57,8 @@ public class MaquinaTestes
         resultado = ache();
         """, 2L)]
     [InlineData("""
-        puxadinho par(n) { sepá (n == 0 ou ímpar(n - 1) == 1) { vaza 1; } vaza 0; }
-        puxadinho ímpar(n) { sepá (n != 0 e par(n - 1) == 1) { vaza 1; } vaza 0; }
+        puxadinho par(n) { sepá (n == 0 tantoFaz ímpar(n - 1) == 1) { vaza 1; } vaza 0; }
+        puxadinho ímpar(n) { sepá (n != 0 grudado par(n - 1) == 1) { vaza 1; } vaza 0; }
         resultado = ímpar(31);
         """, 1L)]
     public void PreservaResultadoComQuadrosDeChamada(string fonte, long esperado)
@@ -117,8 +117,8 @@ public class MaquinaTestes
     [InlineData("Mimimi x = \"oi\" + 2;", "GR303")]
     [InlineData("Blá(1);", "GR303")]
     [InlineData("sepá (1) {}", "GR303")]
-    [InlineData("x = éVera e 1;", "GR303")]
-    [InlineData("x = migué ou (1 / 0 == 0);", "GR301")]
+    [InlineData("x = éVera grudado 1;", "GR303")]
+    [InlineData("x = migué tantoFaz (1 / 0 == 0);", "GR301")]
     public void FalhasDeExecuçãoPreservamDiagnósticoESaídaAnterior(string instrução, string código)
     {
         var fonte = "outro = 5; Blá(\"antes\"); " + instrução + " Blá(\"depois\");";

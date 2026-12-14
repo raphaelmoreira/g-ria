@@ -78,18 +78,18 @@ public enum TipoToken
     /// </completion>
     /// <example><code>tocaOBarco (éVera) { bréca; }</code></example>
     Bréca,
-    /// <summary>O <b>e</b> é arroz com fejãozin: só dá <b>éVera</b> se os dois lados derem <b>éVera</b>. Deu <b>migué</b> à esquerda? A G-RIA nem avalia o lado direito. Tá sentindo a sinergia, véi?</summary>
-    /// <completion nome="e" categoria="Operador" ordem="16">
-    /// <assinatura>condição e condição</assinatura><insercao>e |</insercao>
+    /// <summary>O <b>grudado</b> é arroz grudado no fejãozin: só dá <b>éVera</b> se os dois lados derem <b>éVera</b>. Deu <b>migué</b> à esquerda? A G-RIA nem avalia o lado direito. Tá sentindo a sinergia, véi?</summary>
+    /// <completion nome="grudado" categoria="Operador" ordem="16">
+    /// <assinatura>condição grudado condição</assinatura><insercao>grudado |</insercao>
     /// </completion>
-    /// <example><code>temCafé e temBolo</code></example>
-    E,
-    /// <summary>Com <b>ou</b>, serve pão de queijo, serve proteína de soja, servem os dois: um lado <b>éVera</b> já resolve. Deu <b>éVera</b> à esquerda? Nem avalia o que sobrou na marmita, ali do lado direito.</summary>
-    /// <completion nome="ou" categoria="Operador" ordem="17">
-    /// <assinatura>condição ou condição</assinatura><insercao>ou |</insercao>
+    /// <example><code>temCafé grudado temBolo</code></example>
+    Grudado,
+    /// <summary>Com <b>tantoFaz</b>, serve pão de queijo, serve proteína de soja, servem os dois: um lado <b>éVera</b> já resolve. Deu <b>éVera</b> à esquerda? Nem avalia o que sobrou na marmita, ali do lado direito.</summary>
+    /// <completion nome="tantoFaz" categoria="Operador" ordem="17">
+    /// <assinatura>condição tantoFaz condição</assinatura><insercao>tantoFaz |</insercao>
     /// </completion>
-    /// <example><code>temCafé ou temChá</code></example>
-    Ou,
+    /// <example><code>temCafé tantoFaz temChá</code></example>
+    TantoFaz,
     /// <summary>O <b>não</b> é a botinada lógica da G-RIA: pega um <b>Sérião</b> e troca <b>éVera</b> por <b>migué</b>, ou <b>migué</b> por <b>éVera</b>. Tudo pelo avesso, pra manter a sanidade suave na nave.</summary>
     /// <completion nome="não" categoria="Operador" ordem="18">
     /// <assinatura>não condição</assinatura><insercao>não |</insercao>
@@ -213,8 +213,8 @@ public static class Lexador
                         "caiDentro" => TipoToken.CaiDentro,
                         "deuRuim" => TipoToken.DeuRuim,
                         "celoko" => TipoToken.Celoko,
-                        "e" => TipoToken.E,
-                        "ou" => TipoToken.Ou,
+                        "grudado" => TipoToken.Grudado,
+                        "tantoFaz" => TipoToken.TantoFaz,
                         "não" => TipoToken.Não,
                         _ => TipoToken.Nome
                     };

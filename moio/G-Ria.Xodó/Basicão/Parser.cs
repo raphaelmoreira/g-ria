@@ -262,8 +262,8 @@ public static class Parser
 
         private static int Precedência(TipoToken tipo) => tipo switch
         {
-            TipoToken.Ou => 1,
-            TipoToken.E => 2,
+            TipoToken.TantoFaz => 1,
+            TipoToken.Grudado => 2,
             TipoToken.IgualIgual or TipoToken.Diferente => 3,
             TipoToken.Menor or TipoToken.MenorOuIgual or TipoToken.Maior or TipoToken.MaiorOuIgual => 4,
             TipoToken.Mais or TipoToken.Menos => 5,

@@ -73,6 +73,13 @@ public class InteligênciaTestes
         Assert.Contains(consulta.Sugestões, s => s.Nome == "caiDentro");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "deuRuim");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "celoko");
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "e" or "ou");
+        foreach (var nome in new[] { "grudado", "tantoFaz" })
+        {
+            var operador = Assert.Single(consulta.Sugestões, s => s.Nome == nome);
+            Assert.Equal($"condição {nome} condição", operador.Assinatura);
+            Assert.Contains(nome, operador.Negritos.Select(n => operador.Descrição.Substring(n.Início, n.Comprimento)));
+        }
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "Bão" or "verdadeiro" or "falso");
         var tipoBooleano = Assert.Single(consulta.Sugestões, s => s.Nome == "Sérião");
         Assert.Equal("Sérião nome = condição;", tipoBooleano.Assinatura);
@@ -127,6 +134,9 @@ public class InteligênciaTestes
     [InlineData("ev|", "éVera")]
     [InlineData("eve|", "éVera")]
     [InlineData("migu|", "migué")]
+    [InlineData("e|", "éVera")]
+    [InlineData("gru|", "grudado")]
+    [InlineData("tantof|", "tantoFaz")]
     [InlineData("sepa|", "sepá")]
     [InlineData("puxa|", "puxadinho")]
     [InlineData("Bla\u0301|", "Blá")]
@@ -136,9 +146,9 @@ public class InteligênciaTestes
     [Fact]
     public void PriorizaGrafiaDigitadaSemDescartarSugestõesComAcento()
     {
-        var sugestão = NoCursor("e|").Sugestões;
-        Assert.Equal(new[] { "e", "éVera" }, sugestão.Select(s => s.Nome));
-        Assert.Equal("e ", sugestão[0].Inserção);
+        var sugestão = NoCursor("gru|\npuxadinho grú() {}\npuxadinho gru() {}").Sugestões;
+        Assert.Equal(new[] { "gru", "grudado", "grú" }, sugestão.Select(s => s.Nome));
+        Assert.Equal("gru()", sugestão[0].Inserção);
         Assert.Equal(new[] { "sepá", "Sérião" }, NoCursor("Se|").Sugestões.Select(s => s.Nome));
     }
 
@@ -218,6 +228,8 @@ public class InteligênciaTestes
     [InlineData("celo| ;", "celoko")]
     [InlineData("puxa| somar(a, b) { }", "puxadinho")]
     [InlineData("va| 42;", "vaza")]
+    [InlineData("éVera gru| migué;", "grudado")]
+    [InlineData("migué tantoF| éVera;", "tantoFaz")]
     [InlineData("bre|;", "bréca")]
     [InlineData("Mi| nome = \"oi\";", "Mimimi")]
     [InlineData("Bl| (\"oi\");", "Blá")]

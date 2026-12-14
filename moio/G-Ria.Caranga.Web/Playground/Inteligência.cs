@@ -116,11 +116,11 @@ public static class Inteligência
                 "vaza" => expressão || próximo == TipoToken.PontoEVírgula,
                 "celoko" => expressão || próximo == TipoToken.PontoEVírgula,
                 "bréca" => próximo == TipoToken.PontoEVírgula,
-                "e" or "ou" or "não" => expressão,
+                "grudado" or "tantoFaz" or "não" => expressão,
                 _ => false
             };
         if (!preservar) return item;
-        var separar = item.Nome is "Mimimi" or "Pingado" or "Sérião" or "puxadinho" or "e" or "ou" or "não" or "celoko" ||
+        var separar = item.Nome is "Mimimi" or "Pingado" or "Sérião" or "puxadinho" or "grudado" or "tantoFaz" or "não" or "celoko" ||
             item.Nome == "vaza" && expressão;
         var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
         return item with { Inserção = inserção, Cursor = inserção.Length };

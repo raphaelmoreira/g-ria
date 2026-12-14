@@ -165,9 +165,9 @@ public static class Máquina
                                 if (!Booleano(Retirar()))
                                     posição = operando;
                                 break;
-                            case OpCódigo.E:
-                            case OpCódigo.Ou:
-                                if (Booleano(Espiar()) == (código == OpCódigo.Ou))
+                            case OpCódigo.Grudado:
+                            case OpCódigo.TantoFaz:
+                                if (Booleano(Espiar()) == (código == OpCódigo.TantoFaz))
                                     posição = operando;
                                 else
                                     _pilha.Pop();
