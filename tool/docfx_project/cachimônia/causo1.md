@@ -7,8 +7,8 @@ mando ver na lataria, sacou? Mesmo que seja de papelão (não sem antes ter desc
 Pode parecer brisado, e de fato é mesmo. Mais loko que o Batman, capaz de deixar [a galera dos padrões de projetos](https://balta.io/blog/clean-code) 
 comendo o elástico da cueca. Na real, [martelinho de ouro](https://www.devmedia.com.br/introducao-a-refatoracao/21377) faz 
 parte do corre, então deixemos isso pro _nóis do futuro_. Não vamos nos prender no fato de o pato ser macho ou fêmea: nóis 
-tá na pista pelo zoião estalado, beleza? Portanto, nessa fita inicial, nossa [lataria](https://www.alura.com.br/artigos/o-que-e-uma-ide), 
-a qual apelidei carinhosamente de `Caranga Studio`, será o ponto de partida, junto com alguns rabiscos do capeta de 
+tá na pista pelo zoião estalado, beleza? Portanto, nessa fita inicial, nossa lataria, a
+[Caranga Web](https://raphaelmoreira.github.io/g-ria/), será o ponto de partida, junto com alguns rabiscos do capeta de
 estruturas que vão nortear o caminho das predas.
 
 ## Compila a dor?
@@ -135,4 +135,4 @@ nosso propósito, a sintaxe, declaração e objetivo condizente será:
 Blá("Olar Mundice!");
 ```
 
-Mas antes disso, vamos engatar as bobinas para dar a partida na nossa `Caranga Studio`!
+Mas antes disso, vamos engatar as bobinas para dar a partida na nossa [Caranga Web](https://raphaelmoreira.github.io/g-ria/)!

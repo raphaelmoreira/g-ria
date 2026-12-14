@@ -14,7 +14,7 @@ Todo pitaco serve!
 ## Brincar agora, sem instalar nada
 
 Abra o **[Caranga Web](https://raphaelmoreira.github.io/g-ria/)**, escolha um causo e clique em **Dar partida** (ou `Ctrl+Enter` / `⌘+Enter`).
-O g-RIA roda inteiro no navegador: escolha **Interpretador** ou **Compilador + VM** para usar o mesmo núcleo do CLI e da IDE.
+O g-RIA roda inteiro no navegador: escolha **Interpretador** ou **Compilador + VM** para usar o mesmo núcleo do CLI.
 Os diagnósticos são clicáveis e selecionam o trecho do código. Nenhum rabisco é enviado a um servidor.
 
 O **Soprar ideias** sugere funções e comandos, como `tocaOBarco`, `contaNoDedo`, `bréca` e `vaza`, com assinatura, explicação e exemplo durante a digitação.
@@ -54,7 +54,6 @@ O workflow ajusta o `<base href>` para `/g-ria/`; não precisa de backend, banco
 ## Dependências
 
 - [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (único requisito; sem dependências externas no runtime).
-- **Windows** apenas para a IDE **Caranga Studio** (WPF). O CLI **Corre**, o interpretador e os testes rodam em Linux, macOS e Windows.
 
 ## Rodar localmente
 
@@ -72,15 +71,11 @@ dotnet run --project moio/G-Ria.Corre -- proseie
 dotnet run --project moio/G-Ria.Corre -- compile funfa/G-Ria.Paranauê.Funfa/ola-do-manual.gria ola.griac
 dotnet run --project moio/G-Ria.Corre -- rode ola.griac
 
-# Abrir a IDE Caranga Studio (somente Windows)
-dotnet run --project moio/G-Ria.Caranga
-
 # Rodar os testes
-dotnet test G-Ria.slnx                                  # Windows
-dotnet test G-Ria.slnx -p:EnableWindowsTargeting=true   # Linux / macOS
+dotnet test G-Ria.slnx
 ```
 
-Guias completos: [Corre (CLI e REPL)](tool/docfx_project/cachimônia/corre.md), [Caranga Studio (IDE)](tool/docfx_project/cachimônia/caranga.md) e [gramática](tool/docfx_project/cachimônia/gramatica.md).
+Guias completos: [Corre (CLI e REPL)](tool/docfx_project/cachimônia/corre.md), [Caranga Web](tool/docfx_project/cachimônia/caranga.md) e [gramática](tool/docfx_project/cachimônia/gramatica.md).
 
 # Dicionário
 Aqui vão ficar o significado de cada gíria usada no sistema, a título de conhecimento cultural desnecessário
