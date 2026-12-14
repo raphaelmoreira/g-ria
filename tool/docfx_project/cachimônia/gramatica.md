@@ -76,4 +76,4 @@ sepá (soma == 10 grudado não migué) {
 
 Por padrão, o Xodó para depois de 100.000 instruções (cada teste de condição de um laço e cada chamada de função do usuário também contam) ou se um texto passar de 1.000.000 de unidades UTF-16. Os dois motores também param com `GR311` se esgotarem o orçamento de memória das listas (64 MiB por execução, ou 1 MiB na Caranga Web). A conta é aproximada e soma cada lista criada, cada espaço novo e cada texto guardado, mesmo que o texto seja compartilhado ou que a lista já tenha sido descartada. O host pode ajustar esses limites em `OpçõesDeExecução` e cancelar a execução pelo `Pasquale`. A pilha tem espaço pra até 32 chamadas de funções do usuário ao mesmo tempo.
 
-Já dá pra [rodar arquivos, prosear e compilar com o Corre](corre.md) ou [mexer no rabisco pela Caranga](caranga.md).
+Já dá pra [rodar arquivos, prosear e compilar com o Corre](corre.md) ou [mexer no rabisco pela Caranga Web](caranga.md).

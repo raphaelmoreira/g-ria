@@ -6,13 +6,13 @@ e o tratamento de exceções (`caiDentro`, `deuRuim` e `celoko`). Ele pega o pro
 diagnóstico de fonte, não entrega artefato.
 
 A biblioteca oferece `Compilador.Compile(fonte)`; só com um `Artefato` no
-resultado é que o Corre e a Caranga chamam `Griac.GraveAtomicamente(artefato, caminho)`.
+resultado é que o Corre chama `Griac.GraveAtomicamente(artefato, caminho)`.
 Pra gravar num stream do chamador, use `Griac.Grave(artefato, destino)`.
 `Griac.Leia(origem)` lê o mesmo formato e `Máquina.Rode(artefato)` roda o
 bytecode. Nem a gravação nem a leitura fecham o stream do chamador. No Corre,
 é só chamar `compile arquivo.gria` e depois `rode arquivo.griac`; pra rodar
-o artefato, nem precisa mais do fonte. Veja o [passo a passo no Corre](corre.md#compila-e-roda-na-máquina-virtual)
-ou [na Caranga Studio](caranga.md).
+o artefato, nem precisa mais do fonte. Veja o [passo a passo no Corre](corre.md#compila-e-roda-na-máquina-virtual).
+A [Caranga Web](caranga.md) compila e roda o bytecode em memória, sem gravar um arquivo.
 
 Cada chamada ganha seus próprios slots de parâmetros e variáveis locais. Os
 slots globais são compartilhados com o resto do programa. `vaza` sai da

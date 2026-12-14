@@ -18,7 +18,7 @@ Blá(saúda("sô"));
 | `rode arquivo.gria` | O Xodó interpreta o fonte em uma execução nova, sem gerar bytecode. |
 | `proseie` | O Xodó interpreta trechos numa sessão que guarda variáveis e funções entre comandos. |
 | `compile arquivo.gria` / `rode arquivo.griac` | O Paranauê gera bytecode versionado; a máquina virtual roda o artefato sem o fonte. Não é um executável nativo. |
-| [Caranga Studio](caranga.md) | No Windows, edita fontes, interpreta pelo Xodó ou gera `.griac` pelo Paranauê. Não roda o bytecode pela IDE. |
+| [Caranga Web](caranga.md) | No navegador, edita fontes e roda pelo interpretador ou pela máquina virtual, sem gravar `.griac`. |
 
 Os dois motores cobrem a [gramática atual](gramatica.md): texto, números, booleanos, variáveis, decisões, laços e funções (inclusive recursão). Os dois limitam texto e profundidade das chamadas. O orçamento de instruções conta passos do interpretador de um lado e ordens do bytecode do outro, então programas compridos podem bater no limite em pontos diferentes.
 
