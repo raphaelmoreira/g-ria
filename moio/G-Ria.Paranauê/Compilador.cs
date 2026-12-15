@@ -230,6 +230,9 @@ public static class Compilador
                     case Tentos tentos:
                         Emitir(OpCódigo.Tentos, tentos.DescartaResultado ? 1 : 0, operação.Trecho);
                         break;
+                    case Desembucha desembucha:
+                        Emitir(OpCódigo.Desembucha, desembucha.DescartaResultado ? 1 : 0, operação.Trecho);
+                        break;
                     case BotaMais:
                         Emitir(OpCódigo.BotaMais, trecho: operação.Trecho);
                         break;

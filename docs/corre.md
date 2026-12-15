@@ -37,6 +37,8 @@ dotnet run --project moio/G-Ria.Corre -- rode funfa/G-Ria.Paranauê.Funfa/functi
 
 A saída do programa vai pra saída padrão. Se der ruim, os diagnósticos vão pra saída de erro com código e posição (linha:coluna), e o Corre termina com código diferente de zero.
 
+`Desembucha("Qual seu nome?")` imprime a pergunta na saída padrão antes de ler uma linha da entrada padrão. Vale pra `rode` com fonte ou `.griac` e também pra `proseie`. Se a entrada acabar, a resposta é um `Mimimi` vazio.
+
 ## Proseia sem arquivo
 
 Pra prosear sem arquivo:

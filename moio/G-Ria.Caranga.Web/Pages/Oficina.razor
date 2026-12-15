@@ -154,7 +154,7 @@
         StateHasChanged();
         await Task.Delay(30); // Deixa o navegador pintar o estado ocupado antes do trabalho limitado.
         var relógio = System.Diagnostics.Stopwatch.StartNew();
-        try { _volta = Motor.Rode(_código, _caminho); }
+        try { _volta = Motor.Rode(_código, _caminho, new EntradaDoNavegador((IJSInProcessRuntime)JS)); }
         catch (Exception) { _volta = new([], [new("GRW999", "A Caranga engasgou. Tente um rabisco menor ou restaure um exemplo.", new(new(0, 1, 1), new(0, 1, 1)))]); }
         finally { _tempo = relógio.ElapsedMilliseconds; _rodando = false; }
         StateHasChanged();
@@ -162,4 +162,9 @@
 
     private async Task Pular(Diagnóstico diagnóstico) =>
         await JS.InvokeVoidAsync("caranga.pular", _editor, diagnóstico.Trecho.Início.Deslocamento, diagnóstico.Trecho.Comprimento);
+
+    private sealed class EntradaDoNavegador(IJSInProcessRuntime js) : IEntrada
+    {
+        public string? LerLinha(string pergunta) => js.Invoke<string?>("prompt", pergunta);
+    }
 }

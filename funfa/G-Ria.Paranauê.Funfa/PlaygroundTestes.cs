@@ -1,4 +1,5 @@
 using G_Ria.Caranga.Web.Playground;
+using G_ria.Xodó.Basicão;
 using Xunit;
 
 namespace G_Ria.Paranauê.Funfa;
@@ -44,6 +45,62 @@ public class PlaygroundTestes
         var erro = Assert.Single(Motor.Rode(Exemplos.Todos[^1].Código, caminho).Diagnósticos);
         Assert.Equal(3, erro.Trecho.Início.Linha);
         Assert.Equal("apelido", Exemplos.Todos[^1].Código.Substring(erro.Trecho.Início.Deslocamento, erro.Trecho.Comprimento));
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador)]
+    [InlineData(Caminho.Bytecode)]
+    public void DesembuchaLêOQueAEntradaDevolve(Caminho caminho)
+    {
+        var exemplo = Assert.Single(Exemplos.Todos, causo => causo.Arquivo == "desembucha.gria");
+        var entrada = new EntradaDeTeste("  Zé  ", null, null);
+        var volta = Motor.Rode(exemplo.Código + """
+
+            Blá("Mais um recado.");
+            Desembucha("Pode ignorar a resposta?");
+            Desembucha("Já acabou?");
+            """, caminho, entrada);
+
+        Assert.Empty(volta.Diagnósticos);
+        Assert.Equal(["Qual seu nome?", "Ô,   Zé  !\nMais um recado.\n\nPode ignorar a resposta?", "Já acabou?"],
+            entrada.Perguntas);
+        Assert.Equal(["Ô,   Zé  !", "Mais um recado."], volta.Saída);
+    }
+
+    [Theory]
+    [InlineData(Caminho.Interpretador, "Blá(Desembucha(\"?\"));", null, "")]
+    [InlineData(Caminho.Bytecode, "Blá(Desembucha(\"?\"));", null, "")]
+    [InlineData(Caminho.Interpretador, "Desembucha();", null, "GR203")]
+    [InlineData(Caminho.Bytecode, "Desembucha();", null, "GR203")]
+    [InlineData(Caminho.Interpretador, "Desembucha(42);", null, "GR303")]
+    [InlineData(Caminho.Bytecode, "Desembucha(42);", null, "GR303")]
+    public void DesembuchaDistingueEntradaVaziaDeChamadaInválida(
+        Caminho caminho, string fonte, string? resposta, string esperado)
+    {
+        var entrada = new EntradaDeTeste(resposta);
+        var volta = Motor.Rode(fonte, caminho, entrada);
+        if (esperado == "")
+        {
+            Assert.Empty(volta.Diagnósticos);
+            Assert.Equal("?", Assert.Single(entrada.Perguntas));
+            Assert.Equal("", Assert.Single(volta.Saída));
+        }
+        else
+        {
+            Assert.Equal(esperado, Assert.Single(volta.Diagnósticos).Código);
+            Assert.Empty(entrada.Perguntas);
+        }
+    }
+
+    private sealed class EntradaDeTeste(params string?[] respostas) : IEntrada
+    {
+        public List<string> Perguntas { get; } = [];
+
+        public string? LerLinha(string pergunta)
+        {
+            Perguntas.Add(pergunta);
+            return respostas[Perguntas.Count - 1];
+        }
     }
 
     [Theory]

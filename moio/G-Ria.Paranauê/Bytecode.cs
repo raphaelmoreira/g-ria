@@ -48,7 +48,8 @@ public enum OpCódigo : byte
     LeiaItem = 41,
     TroqueItem = 42,
     Tentos = 43,
-    BotaMais = 44
+    BotaMais = 44,
+    Desembucha = 45
 }
 
 public readonly record struct Ordem(OpCódigo Código, int Operando = 0);

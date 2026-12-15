@@ -3,7 +3,7 @@ using System.Text;
 namespace G_ria.Xodó.Basicão;
 
 internal sealed class Interpretador(
-    ProgramaResolvido programa, ISaída saída, OpçõesDeExecução opções, CancellationToken cancelamento,
+    ProgramaResolvido programa, ISaída saída, IEntrada? entrada, OpçõesDeExecução opções, CancellationToken cancelamento,
     object?[] globais, IReadOnlyDictionary<int, TipoAssim>? tiposGlobais)
 {
     internal const int LimiteDeChamadas = 32;
@@ -238,6 +238,15 @@ internal sealed class Interpretador(
                         var quantidade = Lista(_valores.Pop(), operação.Trecho).Count;
                         if (!tentos.DescartaResultado)
                             _valores.Push((long)quantidade);
+                        break;
+                    case Desembucha desembucha:
+                        var pergunta = _valores.Pop();
+                        ExigirTipo(pergunta, TipoAssim.Mimimi, operação.Trecho);
+                        var resposta = entrada?.LerLinha(Texto(pergunta, operação.Trecho)) ?? "";
+                        ConferirCancelamento(operação.Trecho);
+                        ConferirTamanhoDoTexto(resposta.Length, operação.Trecho);
+                        if (!desembucha.DescartaResultado)
+                            _valores.Push(resposta);
                         break;
                     case BotaMais:
                         var extra = _valores.Pop();

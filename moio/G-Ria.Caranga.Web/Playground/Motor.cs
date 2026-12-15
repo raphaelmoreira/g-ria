@@ -18,9 +18,9 @@ public static class Motor
         LimiteDeAlocaçãoDePencas = 1024 * 1024
     };
 
-    public static Volta Rode(string fonte, Caminho caminho)
+    public static Volta Rode(string fonte, Caminho caminho, IEntrada? entrada = null)
     {
-        var matraca = new Matraca();
+        var matraca = new Matraca(entrada);
         int? instruções = null;
         if (fonte.Length > LimiteDeFonte)
             return new([], [Recado("GRW001", $"Esse rabisco tá grande demais, sô. O terreiro aceita até {LimiteDeFonte:N0} caracteres.")]);
@@ -33,10 +33,10 @@ public static class Motor
                 if (compilação.Artefato is not { } bytecode)
                     return new([], compilação.Diagnósticos);
                 instruções = bytecode.Código.Count;
-                resultado = Máquina.Rode(bytecode, matraca, Opções);
+                resultado = Máquina.Rode(bytecode, matraca, Opções, entrada: matraca);
             }
             else
-                resultado = Pasquale.Vai.DaALetra(fonte, matraca, Opções);
+                resultado = Pasquale.Vai.DaALetra(fonte, matraca, Opções, entrada: matraca);
             return new(resultado.Saída, resultado.Diagnósticos, instruções);
         }
         catch (MatracaCheia)
@@ -49,9 +49,10 @@ public static class Motor
         new(código, mensagem, new(new(0, 1, 1), new(0, 1, 1)));
 
     private sealed class MatracaCheia : Exception;
-    private sealed class Matraca : ISaída
+    private sealed class Matraca(IEntrada? entrada) : ISaída, IEntrada
     {
         private int _tamanho;
+        private int _linhasJáMostradas;
         public List<string> Linhas { get; } = [];
         public void EscreverLinha(string linha)
         {
@@ -59,6 +60,18 @@ public static class Motor
                 throw new MatracaCheia();
             _tamanho += linha.Length + 1;
             Linhas.Add(linha);
+        }
+
+        public string? LerLinha(string pergunta)
+        {
+            if (entrada is null)
+                return null;
+            if (_linhasJáMostradas < Linhas.Count)
+            {
+                pergunta = string.Join("\n", Linhas.Skip(_linhasJáMostradas)) + "\n\n" + pergunta;
+                _linhasJáMostradas = Linhas.Count;
+            }
+            return entrada.LerLinha(pergunta);
         }
     }
 }

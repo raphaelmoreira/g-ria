@@ -72,6 +72,10 @@ public static class Exemplos
                 Blá("Tem " + quitutes[i] + " na mesa, sô!");
             }
             """),
+        new("Desembucha, sô!", "Leitura de teclado", "desembucha.gria", """
+            Mimimi nome = Desembucha("Qual seu nome?");
+            Blá("Ô, " + nome + "!");
+            """),
         new("Um tropeço de propósito", "Encontre e corrija o erro", "tropeco.gria", """
             // Rode e clique no diagnóstico pra achar o tropeço.
             Mimimi nome = "Zé";
