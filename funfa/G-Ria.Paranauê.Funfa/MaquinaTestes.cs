@@ -9,6 +9,7 @@ public class MaquinaTestes
     [Theory]
     [InlineData(""" "5" """, 5L)]
     [InlineData(""" " " + "+42 " """, 42L)]
+    [InlineData("\"\u00a05\u00a0\"", 5L)]
     [InlineData(""" "-9223372036854775808" """, long.MinValue)]
     [InlineData(""" "9223372036854775807" """, long.MaxValue)]
     public void ViraPingadoDevolveInteiroNosDoisMotores(string expressão, long número)
@@ -28,6 +29,7 @@ public class MaquinaTestes
     [InlineData("")]
     [InlineData("1.5")]
     [InlineData("5\0")]
+    [InlineData("5\0\u00a0")]
     [InlineData("9223372036854775808")]
     public void ViraPingadoRejeitaTextoInválidoMesmoSemUsarOResultado(string texto)
     {

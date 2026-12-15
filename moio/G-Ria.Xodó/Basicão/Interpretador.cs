@@ -333,7 +333,8 @@ internal sealed class Interpretador(
 
     internal static Diagnóstico? ConverterEmPingado(string texto, Trecho trecho, int limite, out long valor)
     {
-        if (long.TryParse(texto, NumberStyles.Integer, CultureInfo.InvariantCulture, out valor) && !texto.EndsWith('\0'))
+        var semEspaços = texto.AsSpan().Trim();
+        if (long.TryParse(semEspaços, NumberStyles.Integer, CultureInfo.InvariantCulture, out valor) && semEspaços[^1] != '\0')
             return null;
 
         const string abertura = "Ô loco, \"";
