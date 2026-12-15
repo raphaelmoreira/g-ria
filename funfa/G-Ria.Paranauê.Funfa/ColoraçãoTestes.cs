@@ -8,10 +8,11 @@ public sealed class ColoraçãoTestes
     [Fact]
     public void PencaTemCorDeTipoEFunçõesNativasTêmCorDeNativa()
     {
-        var segmentos = Coloração.Colorir("Penca feira = []; botaMais(feira, quantos(feira));");
+        var segmentos = Coloração.Colorir("Penca feira = []; botaMais(feira, tentos(feira)); quantos(feira);");
         Assert.Equal("tok-tipo", Assert.Single(segmentos, s => s.Texto == "Penca").Classe);
-        Assert.Equal("tok-nativa", Assert.Single(segmentos, s => s.Texto == "quantos").Classe);
+        Assert.Equal("tok-nativa", Assert.Single(segmentos, s => s.Texto == "tentos").Classe);
         Assert.Equal("tok-nativa", Assert.Single(segmentos, s => s.Texto == "botaMais").Classe);
+        Assert.Null(Assert.Single(segmentos, s => s.Texto == "quantos").Classe);
     }
 
     [Fact]

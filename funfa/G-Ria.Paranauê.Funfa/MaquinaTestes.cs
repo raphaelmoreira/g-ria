@@ -36,7 +36,7 @@ public class MaquinaTestes
                 vaza lista;
             }
             Penca vazia = [];
-            Penca feira = [[0, quantos(vazia)], éVera];
+            Penca feira = [[0, tentos(vazia)], éVera];
             Penca deVolta = mexe(feira);
             Penca resultado = [feira[0][1], feira[1], deVolta[2], -[3][0], feira == deVolta];
             """;
@@ -55,7 +55,7 @@ public class MaquinaTestes
     [InlineData("x = [1][migué];", "GR303")]
     [InlineData("x = 1; x[0] = 0;", "GR303")]
     [InlineData("Penca feira = 1;", "GR303")]
-    [InlineData("x = quantos(1);", "GR303")]
+    [InlineData("x = tentos(1);", "GR303")]
     [InlineData("botaMais(1, 2);", "GR303")]
     public void PencaPreservaDiagnósticosNosDoisMotores(string fonte, string código)
     {
@@ -68,7 +68,7 @@ public class MaquinaTestes
     [Theory]
     [InlineData("Trem lista = [];")]
     [InlineData("penca lista = [];")]
-    [InlineData("quantos();")]
+    [InlineData("tentos();")]
     [InlineData("botaMais([]);")]
     [InlineData("x = botaMais([], 1);")]
     public void PencaNãoTemApelidoENativasRespeitamAssinatura(string fonte)
@@ -76,6 +76,18 @@ public class MaquinaTestes
         var interpretado = Pasquale.Vai.DaALetra(fonte);
         var compilado = Compilador.Compile(fonte);
         Assert.NotEmpty(interpretado.Diagnósticos);
+        Assert.Equal(interpretado.Diagnósticos.ToArray(), compilado.Diagnósticos.ToArray());
+    }
+
+    [Theory]
+    [InlineData("x = quantos([]);")]
+    [InlineData("quantos([]);")]
+    [InlineData("x = tento([]);")]
+    public void NomeAntigoOuSingularDeTentosÉFunçãoDesconhecida(string fonte)
+    {
+        var interpretado = Pasquale.Vai.DaALetra(fonte);
+        var compilado = Compilador.Compile(fonte);
+        Assert.Equal("GR202", Assert.Single(interpretado.Diagnósticos).Código);
         Assert.Equal(interpretado.Diagnósticos.ToArray(), compilado.Diagnósticos.ToArray());
     }
 

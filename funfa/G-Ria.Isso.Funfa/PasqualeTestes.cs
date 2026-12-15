@@ -15,7 +15,7 @@ public class PasqualeTestes
         var volta = sessão.DaALetra("Blá(feira[1][0]);");
         Assert.Empty(volta.Diagnósticos);
         Assert.Equal("café", Assert.Single(volta.Saída));
-        Assert.Equal(2L, sessão.DaALetra("x = quantos(feira);").Resultado?.Pingado);
+        Assert.Equal(2L, sessão.DaALetra("x = tentos(feira);").Resultado?.Pingado);
         Assert.Empty(sessão.DaALetra("apelido[0] = \"bolo\";").Diagnósticos);
         Assert.Equal("bolo", Assert.Single(sessão.DaALetra("Blá(feira[0]);").Saída));
     }

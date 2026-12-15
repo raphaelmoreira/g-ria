@@ -227,8 +227,8 @@ public static class Compilador
                     case TrocaItem:
                         Emitir(OpCódigo.TroqueItem, trecho: operação.Trecho);
                         break;
-                    case Quantos quantos:
-                        Emitir(OpCódigo.Quantos, quantos.DescartaResultado ? 1 : 0, operação.Trecho);
+                    case Tentos tentos:
+                        Emitir(OpCódigo.Tentos, tentos.DescartaResultado ? 1 : 0, operação.Trecho);
                         break;
                     case BotaMais:
                         Emitir(OpCódigo.BotaMais, trecho: operação.Trecho);

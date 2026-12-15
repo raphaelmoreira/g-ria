@@ -73,12 +73,13 @@ public class InteligênciaTestes
         Assert.Contains(consulta.Sugestões, s => s.Nome == "caiDentro");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "deuRuim");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "celoko");
-        foreach (var nome in new[] { "Penca", "quantos", "botaMais" })
+        foreach (var nome in new[] { "Penca", "tentos", "botaMais" })
         {
             var item = Assert.Single(consulta.Sugestões, s => s.Nome == nome);
             Assert.Contains(nome, item.Negritos.Select(n => item.Descrição.Substring(n.Início, n.Comprimento)));
         }
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "Trem");
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "quantos");
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "e" or "ou");
         foreach (var nome in new[] { "grudado", "tantoFaz" })
         {
@@ -313,6 +314,7 @@ public class InteligênciaTestes
     [Theory]
     [InlineData("puxa|\ndobro(n) { vaza n * 2; }", "puxadinho")]
     [InlineData("puxadinho resposta() { va|\n42; }", "vaza")]
+    [InlineData("puxadinho resposta() { va|\ntentos([]); }", "vaza")]
     [InlineData("puxadinho resposta() { va|\n(42); }", "vaza")]
     [InlineData("puxadinho resposta(n) { va|\nn + 1; }", "vaza")]
     [InlineData("puxadinho resposta() { va|\n\"Blá\"; }", "vaza")]

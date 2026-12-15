@@ -68,7 +68,7 @@ public static class Exemplos
             Penca quitutes = ["café", "bolo"];
             quitutes[1] = "bolo de fubá";
             botaMais(quitutes, "pão de queijo");
-            contaNoDedo (i = 0; i < quantos(quitutes); i = i + 1) {
+            contaNoDedo (i = 0; i < tentos(quitutes); i = i + 1) {
                 Blá("Tem " + quitutes[i] + " na mesa, sô!");
             }
             """),
