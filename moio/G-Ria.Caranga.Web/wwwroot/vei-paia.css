@@ -1,0 +1,283 @@
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap');
+
+/* Véi paia: oficina de fundo de quintal, com cobre, canos, saca de café e máquina de escrever. */
+:root[data-tema="vei-paia"] {
+    color-scheme: dark;
+    --bg: #211a15;
+    --line: #5c412b;
+    --text: #efe2c8;
+    --muted: #b8a384;
+    --accent: #d8854a;
+    --green: #8fb9a0;
+    --cobre: linear-gradient(180deg, #4a2410 0%, #9c5a2c 18%, #f0b07a 38%, #c27a42 55%, #7a3e1a 80%, #3d1d0b 100%);
+    --cobre-em-pe: linear-gradient(90deg, #4a2410 0%, #9c5a2c 18%, #f0b07a 38%, #c27a42 55%, #7a3e1a 80%, #3d1d0b 100%);
+    --latao: linear-gradient(180deg, #f3c98f 0%, #c88a4c 50%, #8a5326 100%);
+    --papel: #efe4c9;
+    --tinta: #2a1f17;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    background: var(--bg);
+}
+
+[data-tema="vei-paia"] ::selection { background: #8a4a22; color: #fff6e6; }
+[data-tema="vei-paia"] h1,
+[data-tema="vei-paia"] .sidebar h2,
+[data-tema="vei-paia"] .pocket-note p,
+[data-tema="vei-paia"] .eyebrow,
+[data-tema="vei-paia"] .wordmark,
+[data-tema="vei-paia"] .brand-mark,
+[data-tema="vei-paia"] .panel-bar h2,
+[data-tema="vei-paia"] .file-tab,
+[data-tema="vei-paia"] .run-button,
+[data-tema="vei-paia"] .theme-switch button,
+[data-tema="vei-paia"] .boot h1 { font-family: 'Special Elite', 'Courier New', monospace; letter-spacing: 0; }
+[data-tema="vei-paia"] .small-badge,
+[data-tema="vei-paia"] .example-index,
+[data-tema="vei-paia"] .edition,
+[data-tema="vei-paia"] .editor-footer,
+[data-tema="vei-paia"] .output-meta,
+[data-tema="vei-paia"] .terminal-icon,
+[data-tema="vei-paia"] .completion-option,
+[data-tema="vei-paia"] .completion-option small,
+[data-tema="vei-paia"] .completion-detail strong,
+[data-tema="vei-paia"] .signature-help,
+[data-tema="vei-paia"] .signature-help small,
+[data-tema="vei-paia"] .success,
+[data-tema="vei-paia"] .console pre { font-family: 'Courier Prime', 'Courier New', monospace; }
+
+/* Cano de cobre com luvas de emenda debaixo da barra do topo. */
+[data-tema="vei-paia"] .topbar {
+    position: relative;
+    border-bottom: 0;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 6px), #2a211b;
+}
+[data-tema="vei-paia"] .topbar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 12px;
+    z-index: 2;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 260px, rgba(30, 12, 4, 0.55) 260px 263px, transparent 263px 277px, rgba(30, 12, 4, 0.55) 277px 280px),
+        var(--cobre);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+[data-tema="vei-paia"] .wordmark strong { color: var(--muted); }
+[data-tema="vei-paia"] .brand-mark {
+    background: var(--latao);
+    color: #24140a;
+    border: 2px solid #4a2410;
+    border-radius: 3px;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.55), 0 2px 0 #1a0d05;
+    text-shadow: 0 1px rgba(255, 230, 190, 0.6);
+}
+[data-tema="vei-paia"] .theme-switch {
+    border: 2px solid #8a4f26;
+    border-radius: 4px;
+    background: #1a140f;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+[data-tema="vei-paia"] .theme-switch button { border-radius: 2px; color: var(--muted); font-size: 12px; }
+[data-tema="vei-paia"] .theme-switch button:hover { color: var(--text); background: #2e241c; }
+[data-tema="vei-paia"] .theme-switch button[aria-pressed="true"] {
+    color: #24140a;
+    background: var(--latao);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.5), 0 1px 0 #1a0d05;
+}
+
+/* Saca de café: estopa trançada, costura e letras de carimbo. */
+[data-tema="vei-paia"] .sidebar {
+    --text: #2b1f14;
+    --muted: #4a3520;
+    --accent: #7a3410;
+    --line: rgba(43, 31, 20, 0.35);
+    --green: #2f6a3d;
+    position: relative;
+    color: var(--text);
+    border-right: 0;
+    background:
+        repeating-linear-gradient(0deg, rgba(60, 40, 15, 0.13) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(90deg, rgba(255, 245, 220, 0.12) 0 1px, transparent 1px 4px),
+        radial-gradient(ellipse at 30% 20%, #d3b886, #c4a877 55%, #b0925f);
+    box-shadow: inset -18px 0 22px -18px rgba(40, 25, 10, 0.55);
+}
+[data-tema="vei-paia"] .sidebar::before {
+    content: '';
+    position: absolute;
+    inset: 8px 18px 8px 8px;
+    border: 2px dashed rgba(60, 40, 18, 0.45);
+    pointer-events: none;
+}
+[data-tema="vei-paia"] .sidebar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -7px;
+    width: 14px;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(180deg, transparent 0 300px, rgba(30, 12, 4, 0.55) 300px 303px, transparent 303px 317px, rgba(30, 12, 4, 0.55) 317px 320px),
+        var(--cobre-em-pe);
+    box-shadow: 3px 0 6px rgba(0, 0, 0, 0.5);
+}
+[data-tema="vei-paia"] .sidebar h2 { font-size: 23px; text-transform: uppercase; }
+[data-tema="vei-paia"] .sidebar .eyebrow { color: var(--accent); font-size: 11px; letter-spacing: 1px; }
+[data-tema="vei-paia"] .small-badge { color: var(--text); border: 2px solid var(--text); border-radius: 50%; padding: 2px 7px; }
+[data-tema="vei-paia"] .example { color: var(--text); border-radius: 2px; }
+[data-tema="vei-paia"] .example:hover { background: rgba(60, 40, 15, 0.12); }
+[data-tema="vei-paia"] .example.selected {
+    background: rgba(255, 244, 214, 0.45);
+    border: 2px solid #5a3a1c;
+    box-shadow: 2px 2px 0 rgba(60, 40, 15, 0.35);
+}
+[data-tema="vei-paia"] .example strong { font-weight: 700; }
+[data-tema="vei-paia"] .example-index { color: var(--muted); }
+[data-tema="vei-paia"] .selected .example-index { color: var(--accent); }
+[data-tema="vei-paia"] .example-dot { background: var(--accent); width: 7px; height: 7px; }
+[data-tema="vei-paia"] .pocket-note { border-top: 2px dashed rgba(60, 40, 18, 0.45); }
+[data-tema="vei-paia"] .pocket-note a { font-weight: 700; }
+
+/* Chapa de ferro rebitada como bancada. */
+[data-tema="vei-paia"] .workbench {
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 5px),
+        radial-gradient(ellipse at 70% 0%, #33281f, #211a15 70%);
+}
+[data-tema="vei-paia"] main { padding-left: 52px; }
+[data-tema="vei-paia"] .welcome .eyebrow,
+[data-tema="vei-paia"] h1 > span { color: var(--accent); }
+[data-tema="vei-paia"] h1 { font-weight: 400; }
+[data-tema="vei-paia"] .edition { color: var(--muted); }
+[data-tema="vei-paia"] .edition strong { color: var(--text); }
+[data-tema="vei-paia"] .editor-panel,
+[data-tema="vei-paia"] .output-panel {
+    background: #2b221b;
+    border: 3px solid #b8723c;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px #3d1d0b, inset 0 0 0 1px #f0b07a, 0 8px 18px rgba(0, 0, 0, 0.55);
+}
+[data-tema="vei-paia"] .panel-bar {
+    border-bottom: 2px solid #5c3418;
+    padding: 0 26px;
+    background:
+        radial-gradient(circle at 11px 50%, #f3c98f 0 2px, #7a3e1a 2.5px 4px, transparent 4.5px),
+        radial-gradient(circle at calc(100% - 11px) 50%, #f3c98f 0 2px, #7a3e1a 2.5px 4px, transparent 4.5px),
+        linear-gradient(180deg, #4a3a2c, #2e241c);
+}
+[data-tema="vei-paia"] .file-tab,
+[data-tema="vei-paia"] .panel-bar h2 { font-size: 13px; }
+[data-tema="vei-paia"] .text-button { font-size: 11px; }
+[data-tema="vei-paia"] .text-button:hover { color: var(--accent); }
+
+/* Papel na máquina de escrever: tinta escura com margem vermelha. */
+[data-tema="vei-paia"] .editor-wrap,
+[data-tema="vei-paia"] .console {
+    --text: var(--tinta);
+    --muted: #6b5a44;
+    --accent: #8b3a0e;
+    --green: #2e6b3a;
+    color: var(--tinta);
+    background: radial-gradient(ellipse at 50% 0%, #f6edd6, var(--papel) 60%, #e3d4b0);
+    box-shadow: inset 0 0 18px rgba(120, 85, 40, 0.28);
+}
+[data-tema="vei-paia"] .editor-wrap:focus-within { box-shadow: inset 0 0 18px rgba(120, 85, 40, 0.28), inset 3px 0 var(--accent); }
+[data-tema="vei-paia"] .line-numbers {
+    color: #9a8462;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    border-right: 1px solid rgba(170, 50, 30, 0.5);
+    margin-right: 12px;
+}
+[data-tema="vei-paia"] .editor-highlight,
+[data-tema="vei-paia"] .editor-stage textarea { font-family: 'Courier Prime', 'Courier New', monospace; font-size: 13px; }
+[data-tema="vei-paia"] .editor-highlight { color: var(--tinta); }
+[data-tema="vei-paia"] .editor-stage textarea { caret-color: var(--tinta); }
+[data-tema="vei-paia"] .editor-stage textarea::selection { background: rgba(184, 115, 51, 0.3); color: transparent; -webkit-text-fill-color: transparent; }
+[data-tema="vei-paia"] .tok-palavra { color: #8b3a0e; font-weight: 700; }
+[data-tema="vei-paia"] .tok-operador { color: #6b4a2f; }
+[data-tema="vei-paia"] .tok-tipo { color: #2f5d62; font-weight: 700; }
+[data-tema="vei-paia"] .tok-valor,
+[data-tema="vei-paia"] .tok-numero { color: #5b2a6e; }
+[data-tema="vei-paia"] .tok-nativa { color: #7a5200; }
+[data-tema="vei-paia"] .tok-texto { color: #2e6b3a; }
+[data-tema="vei-paia"] .tok-comentario { color: #7a6a52; }
+[data-tema="vei-paia"] .editor-footer { border-top: 2px solid #5c3418; }
+[data-tema="vei-paia"] .console pre { color: var(--tinta); font-size: 13px; }
+[data-tema="vei-paia"] .empty-output,
+[data-tema="vei-paia"] .empty-output > span,
+[data-tema="vei-paia"] .empty-output small { color: #6b5a44; }
+[data-tema="vei-paia"] .success { font-weight: 700; font-size: 11px; }
+[data-tema="vei-paia"] .diagnostic,
+[data-tema="vei-paia"] .diagnostic:hover {
+    color: #8b1e10;
+    background: rgba(139, 30, 16, 0.06);
+    border: 2px dashed #8b1e10;
+    border-radius: 2px;
+}
+[data-tema="vei-paia"] .diagnostic:hover { background: rgba(139, 30, 16, 0.12); }
+[data-tema="vei-paia"] .diagnostic strong span { color: #8b1e10; }
+
+/* Painel de controle: válvula de latão e mostrador de ferro. */
+[data-tema="vei-paia"] select {
+    color: var(--text);
+    background: #1a140f;
+    border: 2px solid #8a4f26;
+    border-radius: 3px;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+}
+[data-tema="vei-paia"] .engine-control label { font-family: 'Special Elite', 'Courier New', monospace; font-size: 11px; color: var(--accent); }
+[data-tema="vei-paia"] .run-button {
+    color: #24140a;
+    background: var(--latao);
+    border: 2px solid #4a2410;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 400;
+    text-transform: uppercase;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.55), 0 3px 0 #2a1307, 0 5px 10px rgba(0, 0, 0, 0.45);
+}
+[data-tema="vei-paia"] .run-button:hover { background: linear-gradient(180deg, #f8d6a6 0%, #d89a5c 50%, #9a6030 100%); }
+[data-tema="vei-paia"] .run-button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px rgba(255, 255, 255, 0.4), 0 1px 0 #2a1307; }
+
+[data-tema="vei-paia"] .intellisense { background: #2b221b; border-top: 2px solid #8a4f26; }
+[data-tema="vei-paia"] .completion-option { border-radius: 2px; }
+[data-tema="vei-paia"] .completion-option:hover,
+[data-tema="vei-paia"] .completion-option[aria-selected="true"] { color: #24140a; background: var(--latao); }
+[data-tema="vei-paia"] .completion-option[aria-selected="true"] small,
+[data-tema="vei-paia"] .completion-option:hover small { color: #3d2614; }
+[data-tema="vei-paia"] .signature-help strong { color: #24140a; background: var(--latao); }
+
+[data-tema="vei-paia"] .limits { color: var(--muted); }
+[data-tema="vei-paia"] .boot {
+    border: 4px double #b8723c;
+    border-radius: 4px;
+    background: #2b221b;
+}
+[data-tema="vei-paia"] progress { accent-color: #c27a42; }
+[data-tema="vei-paia"] #blazor-error-ui { background: #6e2a12; }
+[data-tema="vei-paia"] ::-webkit-scrollbar { width: 10px; height: 10px; background: #1a140f; }
+[data-tema="vei-paia"] ::-webkit-scrollbar-thumb { border-radius: 5px; background: var(--cobre-em-pe); }
+[data-tema="vei-paia"] ::-webkit-scrollbar-thumb:horizontal { background: var(--cobre); }
+
+@media (max-width: 1100px) {
+    [data-tema="vei-paia"] main { padding-left: 32px; }
+}
+@media (max-width: 760px) {
+    [data-tema="vei-paia"] .sidebar::before { inset: 6px; }
+    [data-tema="vei-paia"] .sidebar::after {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: -6px;
+        width: auto;
+        height: 12px;
+        background:
+            repeating-linear-gradient(90deg, transparent 0 260px, rgba(30, 12, 4, 0.55) 260px 263px, transparent 263px 277px, rgba(30, 12, 4, 0.55) 277px 280px),
+            var(--cobre);
+    }
+    [data-tema="vei-paia"] main { padding: 30px 16px 20px; }
+    [data-tema="vei-paia"] .panel-bar { padding: 0 20px; }
+}
