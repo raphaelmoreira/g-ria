@@ -146,7 +146,7 @@ public enum TipoToken
     /// <example><code>celoko "Faltou café!";</code></example>
     Celoko,
     /// <summary>Uma <b>Penca</b> junta uma porção de valores num lugar só. Bote a turma entre colchetes, separada por vírgulas. O primeiro da fila é o zero, sô!</summary>
-    /// <remarks>Leia ou troque um item com <c>lista[índice]</c>. Pra contar a turma, use <b>quantos</b>; pra botar mais um no fim, chame <b>botaMais</b>.</remarks>
+    /// <remarks>Leia ou troque um item com <c>lista[índice]</c>. Pra contar a turma, use <b>tentos</b>; pra botar mais um no fim, chame <b>botaMais</b>.</remarks>
     /// <completion nome="Penca" categoria="Tipo" ordem="20">
     /// <assinatura>Penca nome = [valores];</assinatura><insercao>Penca |</insercao>
     /// </completion>

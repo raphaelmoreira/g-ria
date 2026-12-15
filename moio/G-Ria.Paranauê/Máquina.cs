@@ -156,7 +156,7 @@ public static class Máquina
                                 if (_chamadas.Count == 0)
                                     _resultado = null;
                                 break;
-                            case OpCódigo.Quantos:
+                            case OpCódigo.Tentos:
                                 var quantidade = Lista(Retirar()).Count;
                                 if (operando == 0)
                                     _pilha.Push((long)quantidade);

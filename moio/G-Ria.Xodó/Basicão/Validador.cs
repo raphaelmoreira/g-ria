@@ -42,12 +42,12 @@ internal sealed record ConfereSérião(Trecho Trecho) : Operação(Trecho);
 internal sealed record MontaPenca(int Quantidade, Trecho Trecho) : Operação(Trecho);
 internal sealed record LêItem(Trecho Trecho) : Operação(Trecho);
 internal sealed record TrocaItem(Trecho Trecho) : Operação(Trecho);
-/// <summary><b>quantos</b> conta a turma da <b>Penca</b> e devolve um <b>Pingado</b>. <b>Penca</b> vazia? Dá zero, sem caô.</summary>
-/// <completion nome="quantos" categoria="Função nativa" ordem="21">
-/// <assinatura>quantos(lista)</assinatura><insercao>quantos(|)</insercao>
+/// <summary><b>tentos</b> conta a turma da <b>Penca</b> e devolve um <b>Pingado</b>. <b>Penca</b> vazia? Dá zero, sem caô.</summary>
+/// <completion nome="tentos" categoria="Função nativa" ordem="21">
+/// <assinatura>tentos(lista)</assinatura><insercao>tentos(|)</insercao>
 /// </completion>
-/// <example><code>Pingado total = quantos(["café", "bolo"]);</code></example>
-internal sealed record Quantos(bool DescartaResultado, Trecho Trecho) : Operação(Trecho);
+/// <example><code>Pingado total = tentos(["café", "bolo"]);</code></example>
+internal sealed record Tentos(bool DescartaResultado, Trecho Trecho) : Operação(Trecho);
 /// <summary><b>botaMais</b> encaixa mais um valor no fim da <b>Penca</b>. A lista cresce, mas a função sai de mãos abanando: não devolve valor.</summary>
 /// <completion nome="botaMais" categoria="Função nativa" ordem="22">
 /// <assinatura>botaMais(lista, valor)</assinatura><insercao>botaMais(|, )</insercao>
@@ -360,7 +360,7 @@ internal sealed class Validador(Validador? anterior = null)
                     operações.Add(new Calcula(binária.Operador.Tipo, binária.Operador.Trecho));
                     break;
                 case Chamada chamada when etapa == 0:
-                    if (chamada.Nome.Valor == "quantos")
+                    if (chamada.Nome.Valor == "tentos")
                     {
                         if (ConfereArgumentos(chamada, 1))
                             EnfileirarOperandos(chamada.Argumentos);
@@ -384,8 +384,8 @@ internal sealed class Validador(Validador? anterior = null)
                         EnfileirarOperandos(chamada.Argumentos, função.Índice);
                     }
                     break;
-                case Chamada { Nome.Valor: "quantos" }:
-                    operações.Add(new Quantos(descartarResultado && ReferenceEquals(nó, expressão), nó.Trecho));
+                case Chamada { Nome.Valor: "tentos" }:
+                    operações.Add(new Tentos(descartarResultado && ReferenceEquals(nó, expressão), nó.Trecho));
                     break;
                 case Chamada chamada:
                     operações.Add(new Invoca(salto, chamada.Argumentos.Count, chamada.Nome.Grafia,
@@ -409,7 +409,7 @@ internal sealed class Validador(Validador? anterior = null)
         }
     }
 
-    private static bool ÉNativa(Token nome) => nome.Valor is "Blá" or "quantos" or "botaMais";
+    private static bool ÉNativa(Token nome) => nome.Valor is "Blá" or "tentos" or "botaMais";
 
     private bool ConfereArgumentos(Chamada chamada, int aridade, bool texto = false)
     {

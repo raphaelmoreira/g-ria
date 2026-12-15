@@ -27,13 +27,13 @@ Para booleanos, use `Sérião` com `éVera` ou `migué`: `Sérião temCor = migu
 Use `grudado` quando as duas condições precisam valer e `tantoFaz` quando basta uma.
 Ao abrir uma chamada, mostra os parâmetros e destaca o argumento atual. Não oferece sugestões dentro de textos ou comentários.
 
-Pra juntar uma porção de valores, use `Penca`. Os índices começam no zero; `quantos` conta os itens e `botaMais` põe mais um no fim. Rode o causo **Uma Penca de quitutes** em qualquer um dos dois motores:
+Pra juntar uma porção de valores, use `Penca`. Os índices começam no zero; `tentos` conta os itens e `botaMais` põe mais um no fim. Rode o causo **Uma Penca de quitutes** em qualquer um dos dois motores:
 
 ```text
 Penca quitutes = ["café", "bolo"];
 quitutes[1] = "bolo de fubá";
 botaMais(quitutes, "pão de queijo");
-contaNoDedo (i = 0; i < quantos(quitutes); i = i + 1) {
+contaNoDedo (i = 0; i < tentos(quitutes); i = i + 1) {
     Blá(quitutes[i]);
 }
 ```

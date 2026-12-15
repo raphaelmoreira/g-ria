@@ -234,9 +234,9 @@ internal sealed class Interpretador(
                         var alterada = Lista(_valores.Pop(), operação.Trecho);
                         alterada.Trocar(Índice(alterada, índiceTrocado, operação.Trecho), MaterializarItem(novo, operação.Trecho));
                         break;
-                    case Quantos quantos:
+                    case Tentos tentos:
                         var quantidade = Lista(_valores.Pop(), operação.Trecho).Count;
-                        if (!quantos.DescartaResultado)
+                        if (!tentos.DescartaResultado)
                             _valores.Push((long)quantidade);
                         break;
                     case BotaMais:

@@ -47,7 +47,7 @@ public enum OpCódigo : byte
     MontePenca = 40,
     LeiaItem = 41,
     TroqueItem = 42,
-    Quantos = 43,
+    Tentos = 43,
     BotaMais = 44
 }
 
