@@ -13,5 +13,7 @@ dotnet run --project moio/G-Ria.Caranga.Web
 
 No causo **Desembucha, sô!**, os dois motores abrem uma caixinha quando chegam a `Desembucha`. Digite seu nome e confirme pra ver a saudação na Matraca. Cancelar devolve um `Mimimi` vazio.
 
+No causo **Vira número, sô!**, digite uma idade inteira pra ver `viraPingado` converter a resposta. Digite `abacate` pra ver o recado que `deuRuim` captura e mostra na Matraca.
+
 Clique num diagnóstico na Matraca para selecionar o trecho correspondente no editor.
 Pra gravar ou rodar um arquivo `.griac`, [use o Corre](corre.md#compila-e-roda-na-máquina-virtual).

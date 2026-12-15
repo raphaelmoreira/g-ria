@@ -93,6 +93,8 @@ public class CompiladorTestes
     [InlineData("Blá(@);", "GR001")]
     [InlineData("Blá(\"oi\")", "GR101")]
     [InlineData("Blá(cadê);", "GR201")]
+    [InlineData("viraPingado();", "GR203")]
+    [InlineData("Pingado x = viraPingado(\"1\", \"2\");", "GR203")]
     [InlineData("vaza 1;", "GR207")]
     [InlineData("puxadinho id(a) { vaza a; }\nid();", "GR203")]
     [InlineData("puxadinho id(a) { vaza a; }\nx = id(1, 2);", "GR203")]

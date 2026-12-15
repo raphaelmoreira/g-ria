@@ -76,6 +76,14 @@ public static class Exemplos
             Mimimi nome = Desembucha("Qual seu nome?");
             Blá("Ô, " + nome + "!");
             """),
+        new("Vira número, sô!", "Converte texto em Pingado", "vira-pingado.gria", """
+            caiDentro {
+                Pingado idade = viraPingado(Desembucha("Idade?"));
+                Blá("Idade anotada, sô!");
+            } deuRuim (erro) {
+                Blá(erro);
+            }
+            """),
         new("Um tropeço de propósito", "Encontre e corrija o erro", "tropeco.gria", """
             // Rode e clique no diagnóstico pra achar o tropeço.
             Mimimi nome = "Zé";

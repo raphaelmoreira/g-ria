@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace G_ria.Xodó.Basicão;
@@ -248,6 +249,14 @@ internal sealed class Interpretador(
                         if (!desembucha.DescartaResultado)
                             _valores.Push(resposta);
                         break;
+                    case ViraPingado viraPingado:
+                        var mimimi = _valores.Pop();
+                        ExigirTipo(mimimi, TipoAssim.Mimimi, operação.Trecho);
+                        if (ConverterEmPingado(Texto(mimimi, operação.Trecho), operação.Trecho, out var pingado) is { } falha)
+                            throw new Falha(falha);
+                        if (!viraPingado.DescartaResultado)
+                            _valores.Push(pingado);
+                        break;
                     case BotaMais:
                         var extra = _valores.Pop();
                         var destino = Lista(_valores.Pop(), operação.Trecho);
@@ -320,6 +329,11 @@ internal sealed class Interpretador(
 
     internal static Diagnóstico Exceção(string mensagem, Trecho trecho) => new("GR309",
         string.IsNullOrEmpty(mensagem) ? "Celoko!" : $"Celoko! {mensagem}", trecho);
+
+    internal static Diagnóstico? ConverterEmPingado(string texto, Trecho trecho, out long valor) =>
+        long.TryParse(texto, NumberStyles.Integer, CultureInfo.InvariantCulture, out valor) && !texto.EndsWith('\0')
+            ? null
+            : new("GR312", $"Ô loco, \"{texto}\" não é número nem aqui nem na China, sô!", trecho);
 
     private object Calcular(Calcula operação, object esquerda, object direita)
     {

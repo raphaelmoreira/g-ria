@@ -92,6 +92,22 @@ public class PlaygroundTestes
         }
     }
 
+    [Theory]
+    [InlineData(Caminho.Interpretador, "5", "Idade anotada, sô!")]
+    [InlineData(Caminho.Bytecode, "5", "Idade anotada, sô!")]
+    [InlineData(Caminho.Interpretador, "abacate", """Ô loco, "abacate" não é número nem aqui nem na China, sô!""")]
+    [InlineData(Caminho.Bytecode, "abacate", """Ô loco, "abacate" não é número nem aqui nem na China, sô!""")]
+    public void CausoViraPingadoConverteEntradaOuCapturaFalha(Caminho caminho, string resposta, string saída)
+    {
+        var exemplo = Assert.Single(Exemplos.Todos, causo => causo.Arquivo == "vira-pingado.gria");
+        var entrada = new EntradaDeTeste(resposta);
+        var volta = Motor.Rode(exemplo.Código, caminho, entrada);
+
+        Assert.Empty(volta.Diagnósticos);
+        Assert.Equal("Idade?", Assert.Single(entrada.Perguntas));
+        Assert.Equal(saída, Assert.Single(volta.Saída));
+    }
+
     private sealed class EntradaDeTeste(params string?[] respostas) : IEntrada
     {
         public List<string> Perguntas { get; } = [];
