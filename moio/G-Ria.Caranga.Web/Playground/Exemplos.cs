@@ -21,10 +21,14 @@ public static class Exemplos
             }
             Blá("Passa o bolo de fubá!");
             """),
-        new("Pão de queijo na conta", "Laço com contaNoDedo e bréca", "pao-de-queijo.gria", """
+        new("Pão de queijo na conta", "Laço com contaNoDedo, pulaEssa e bréca", "pao-de-queijo.gria", """
             contaNoDedo (fornada = 1; fornada <= 5; fornada = fornada + 1) {
+                sepá (fornada == 2) {
+                    Blá("Essa fornada queimou. Pula essa!");
+                    pulaEssa;
+                }
                 Blá("Saiu uma fornada de pão de queijo!");
-                sepá (fornada == 3) { bréca; }
+                sepá (fornada == 4) { bréca; }
             }
             Blá("Agora pode apagar o forno, sô.");
             """),

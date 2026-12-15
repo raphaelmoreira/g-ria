@@ -36,13 +36,13 @@ public enum TipoToken
     Sérião,
     Inteiro,
     /// <summary><b>éVera</b> é o «sim, rapá, é isso mermo» do tipo <b>Sérião</b>. Se o teste do <b>sepá</b> der <b>éVera</b>, o bloco roda, zoião estalado e tudo. Não confunda com <b>migué</b>, que é caô.</summary>
-    /// <completion nome="éVera" categoria="Valor" ordem="14">
+    /// <completion nome="éVera" categoria="Valor" ordem="15">
     /// <assinatura>éVera</assinatura><insercao>éVera|</insercao>
     /// </completion>
     /// <example><code>Sérião pronto = éVera;</code></example>
     ÉVera,
     /// <summary><b>migué</b> é o valor falso do tipo <b>Sérião</b>, o avesso de <b>éVera</b>. Se o teste do <b>sepá</b> vier com esse caô, o bloco nem sai do caixote. Quem roda é o <b>dalinha</b>, se houver.</summary>
-    /// <completion nome="migué" categoria="Valor" ordem="15">
+    /// <completion nome="migué" categoria="Valor" ordem="16">
     /// <assinatura>migué</assinatura><insercao>migué|</insercao>
     /// </completion>
     /// <example><code>Sérião pronto = migué;</code></example>
@@ -78,20 +78,26 @@ public enum TipoToken
     /// </completion>
     /// <example><code>tocaOBarco (éVera) { bréca; }</code></example>
     Bréca,
+    /// <summary>Com <b>pulaEssa</b>, deixa o resto desta volta pra lá e vai pra próxima do laço mais de dentro. Num <b>contaNoDedo</b>, o passo roda antes do teste; no <b>tocaOBarco</b>, vai direto pro teste. Essa num conta, sô.</summary>
+    /// <completion nome="pulaEssa" categoria="Controle" ordem="9">
+    /// <assinatura>pulaEssa;</assinatura><insercao>pulaEssa;|</insercao>
+    /// </completion>
+    /// <example><code>contaNoDedo (i = 0; i &lt; 5; i = i + 1) { sepá (i == 2) { pulaEssa; } Blá("Oi!"); }</code></example>
+    PulaEssa,
     /// <summary>O <b>grudado</b> é arroz grudado no fejãozin: só dá <b>éVera</b> se os dois lados derem <b>éVera</b>. Deu <b>migué</b> à esquerda? A G-RIA nem avalia o lado direito. Tá sentindo a sinergia, véi?</summary>
-    /// <completion nome="grudado" categoria="Operador" ordem="16">
+    /// <completion nome="grudado" categoria="Operador" ordem="17">
     /// <assinatura>condição grudado condição</assinatura><insercao>grudado |</insercao>
     /// </completion>
     /// <example><code>temCafé grudado temBolo</code></example>
     Grudado,
     /// <summary>Com <b>tantoFaz</b>, serve pão de queijo, serve proteína de soja, servem os dois: um lado <b>éVera</b> já resolve. Deu <b>éVera</b> à esquerda? Nem avalia o que sobrou na marmita, ali do lado direito.</summary>
-    /// <completion nome="tantoFaz" categoria="Operador" ordem="17">
+    /// <completion nome="tantoFaz" categoria="Operador" ordem="18">
     /// <assinatura>condição tantoFaz condição</assinatura><insercao>tantoFaz |</insercao>
     /// </completion>
     /// <example><code>temCafé tantoFaz temChá</code></example>
     TantoFaz,
     /// <summary>O <b>não</b> é a botinada lógica da G-RIA: pega um <b>Sérião</b> e troca <b>éVera</b> por <b>migué</b>, ou <b>migué</b> por <b>éVera</b>. Tudo pelo avesso, pra manter a sanidade suave na nave.</summary>
-    /// <completion nome="não" categoria="Operador" ordem="18">
+    /// <completion nome="não" categoria="Operador" ordem="19">
     /// <assinatura>não condição</assinatura><insercao>não |</insercao>
     /// </completion>
     /// <example><code>não temCafé</code></example>
@@ -108,40 +114,40 @@ public enum TipoToken
     AbreChave,
     FechaChave,
     /// <summary>Com <b>puxadinho</b>, cê dá um cantinho pra uma função: bota nome, parâmetros e corpo, fora de qualquer bloco. Pode chamar antes de declarar, que nessa fita até o protocolo é relapso.</summary>
-    /// <completion nome="puxadinho" categoria="Declaração" ordem="9">
+    /// <completion nome="puxadinho" categoria="Declaração" ordem="10">
     /// <assinatura>puxadinho nome(parâmetros) { ... }</assinatura><insercao>puxadinho |() {&#10;    &#10;}</insercao>
     /// <descricaoChamada>Essa joça foi declarada neste rabisco com <b>puxadinho</b>. Passe um argumento por parâmetro, na ordem: o sábio do platô que me desculpe, mas aqui a ordem dos fatores muda o rolê.</descricaoChamada>
     /// </completion>
     /// <example><code>puxadinho dobro(n) { vaza n * 2; }</code></example>
     Puxadinho,
     /// <summary>Com <b>vaza</b>, cê puxa o carro da função declarada com <b>puxadinho</b>, mesmo de dentro de um laço. Se tiver valor, manda o dito-cujo pra quem chamou. Com <c><b>vaza</b>;</c>, sai de mão abanando.</summary>
-    /// <completion nome="vaza" categoria="Controle" ordem="10">
+    /// <completion nome="vaza" categoria="Controle" ordem="11">
     /// <assinatura>vaza valor;</assinatura><insercao>vaza |;</insercao>
     /// </completion>
     /// <example><code>vaza n * 2;</code></example>
     Vaza,
     /// <summary>Tenta rodar o bloco, igual quem desce o barranco de Caranga em dia de chuva. Se pintar um <b>celoko</b> ou erro de execução capturável, o <b>deuRuim</b> assume o volante.</summary>
     /// <remarks>Cancelamento e limite de proteção param a execução sem passar pelo <b>deuRuim</b>. Nem o motor V8 faz milagre, manolo.</remarks>
-    /// <completion nome="caiDentro" categoria="Exceção" ordem="11">
+    /// <completion nome="caiDentro" categoria="Exceção" ordem="12">
     /// <assinatura>caiDentro { ... } deuRuim (erro) { ... }</assinatura><insercao>caiDentro {&#10;    |&#10;} deuRuim (erro) {&#10;    &#10;}</insercao>
     /// </completion>
     /// <example><code>caiDentro { celoko "Faltou café!"; } deuRuim (erro) { Blá(erro); }</code></example>
     CaiDentro,
     /// <summary>O martelinho de ouro do <b>caiDentro</b>: pega <b>celoko</b> e erro de execução capturável. Se quiser o recado, bota um nome entre parênteses: ele recebe a mensagem como <b>Mimimi</b> e só existe nesse bloco.</summary>
-    /// <completion nome="deuRuim" categoria="Exceção" ordem="12">
+    /// <completion nome="deuRuim" categoria="Exceção" ordem="13">
     /// <assinatura>deuRuim (erro) { ... }</assinatura><insercao>deuRuim (erro) {&#10;    |&#10;}</insercao>
     /// </completion>
     /// <example><code>caiDentro { celoko "Acabou o bolo!"; } deuRuim (erro) { Blá(erro); }</code></example>
     DeuRuim,
     /// <summary>Lança uma exceção com um <b>Mimimi</b> de recado. Se nenhum <b>deuRuim</b> catar esse cavaco, a execução para. É o pote da desgraça no final do arco-iro.</summary>
-    /// <completion nome="celoko" categoria="Exceção" ordem="13">
+    /// <completion nome="celoko" categoria="Exceção" ordem="14">
     /// <assinatura>celoko mensagem;</assinatura><insercao>celoko "|";</insercao>
     /// </completion>
     /// <example><code>celoko "Faltou café!";</code></example>
     Celoko,
     /// <summary>Uma <b>Penca</b> junta uma porção de valores num lugar só. Bote a turma entre colchetes, separada por vírgulas. O primeiro da fila é o zero, sô!</summary>
     /// <remarks>Leia ou troque um item com <c>lista[índice]</c>. Pra contar a turma, use <b>quantos</b>; pra botar mais um no fim, chame <b>botaMais</b>.</remarks>
-    /// <completion nome="Penca" categoria="Tipo" ordem="19">
+    /// <completion nome="Penca" categoria="Tipo" ordem="20">
     /// <assinatura>Penca nome = [valores];</assinatura><insercao>Penca |</insercao>
     /// </completion>
     /// <example><code>Penca feira = ["café", "bolo"];</code></example>
@@ -218,6 +224,7 @@ public static class Lexador
                         "tocaOBarco" => TipoToken.TocaOBarco,
                         "contaNoDedo" => TipoToken.ContaNoDedo,
                         "bréca" => TipoToken.Bréca,
+                        "pulaEssa" => TipoToken.PulaEssa,
                         "puxadinho" => TipoToken.Puxadinho,
                         "vaza" => TipoToken.Vaza,
                         "caiDentro" => TipoToken.CaiDentro,

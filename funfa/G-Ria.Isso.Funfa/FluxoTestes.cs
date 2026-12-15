@@ -79,10 +79,35 @@ public class FluxoTestes
         Assert.Equal(6L, retorno.Resultado?.Pingado);
     }
 
+    [Fact]
+    public void PulaEssaVaiPraPróximaVoltaDoLaçoMaisPróximoExecutandoOPasso()
+    {
+        var retorno = Pasquale.Vai.DaALetra("""
+            Pingado total = 0;
+            Pingado voltas = 0;
+            contaNoDedo (i = 0; i < 4; i = i + 1) {
+                sepá (i == 1) { pulaEssa; }
+                Pingado n = 0;
+                tocaOBarco (n < 3) {
+                    n = n + 1;
+                    sepá (n == 2) { pulaEssa; }
+                    total = total + n;
+                }
+                voltas = voltas + 1;
+            }
+            res = total * 100 + voltas;
+            """);
+
+        Assert.Empty(retorno.Diagnósticos);
+        Assert.Equal(1203L, retorno.Resultado?.Pingado);
+    }
+
     [Theory]
     [InlineData("sepá (éVera) { local = 1; } res = local;", "GR201", "local")]
     [InlineData("contaNoDedo (i = 0; i < 1; i = i + 1) {} res = i;", "GR201", "i")]
     [InlineData("sepá (migué) { bréca; }", "GR206", "bréca;")]
+    [InlineData("sepá (migué) { pulaEssa; }", "GR210", "pulaEssa;")]
+    [InlineData("puxadinho f() { pulaEssa; } tocaOBarco (migué) { f(); }", "GR210", "pulaEssa;")]
     [InlineData("Pingado x = 1; x = migué;", "GR303", "migué")]
     [InlineData("Sérião x = 1;", "GR303", "1")]
     [InlineData("Mimimi x = \"Oi\" + 2;", "GR303", "\"Oi\" + 2")]

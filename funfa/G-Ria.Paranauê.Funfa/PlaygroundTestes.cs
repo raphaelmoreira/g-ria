@@ -28,7 +28,7 @@ public class PlaygroundTestes
         {
             new[] { "Ô, mundo!", "A Caranga tá rodando no navegador, sô." },
             new[] { "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Um cafezinho passado na hora!", "Passa o bolo de fubá!" },
-            new[] { "Saiu uma fornada de pão de queijo!", "Saiu uma fornada de pão de queijo!", "Saiu uma fornada de pão de queijo!", "Agora pode apagar o forno, sô." },
+            new[] { "Saiu uma fornada de pão de queijo!", "Essa fornada queimou. Pula essa!", "Saiu uma fornada de pão de queijo!", "Saiu uma fornada de pão de queijo!", "Agora pode apagar o forno, sô." },
             new[] { "Tá quente, mas café nóis aceita." },
             new[] { "Fatorial de 5 deu 120. Certinho, sô!" },
             new[] { "Deu ruim: Acabou o pó de café, sô!" },

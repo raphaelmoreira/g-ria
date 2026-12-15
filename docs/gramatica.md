@@ -20,6 +20,7 @@ instrução  = tipo atribuição ";"
            | "tocaOBarco" "(" expressão ")" bloco
            | "contaNoDedo" "(" atribuição ";" expressão ";" atribuição ")" bloco
            | "bréca" ";"
+           | "pulaEssa" ";"
            | "vaza" [ expressão ] ";"
            | "caiDentro" bloco "deuRuim" [ "(" nome ")" ] bloco
            | "celoko" expressão ";" ;
@@ -48,7 +49,7 @@ chamada    = nome "(" [ expressão { "," expressão } ] ")" ;
 - `Penca` é uma lista mutável. Pode começar vazia (`[]`) ou juntar valores de tipos diferentes, até outras listas. O índice tem que ser um `Pingado`, de zero até um a menos que o tamanho. Fora dessa faixa, dá `GR310`; atribuir a um índice só troca um item que já existe.
 - `quantos(lista)` devolve o número de itens como `Pingado`; `botaMais(lista, valor)` acrescenta no fim e não devolve valor. Atribuir ou passar uma lista pra função não tira cópia. Dois nomes pra mesma lista veem as mesmas alterações; `==` só dá `éVera` se for a mesma lista, não só os mesmos itens.
 - Atribuir a um nome novo cria a variável no escopo atual. Ler antes de definir dá erro. Uma declaração explícita fixa o tipo e, dentro de um bloco, pode esconder um nome de fora. Uma atribuição sem declaração atualiza a variável visível; nomes criados no bloco não saem dele.
-- `contaNoDedo` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `bréca` sai só do laço mais próximo, sem executar o passo.
+- `contaNoDedo` executa a primeira atribuição uma vez, testa a condição antes de cada volta e executa o passo depois do corpo. Nomes novos no cabeçalho não saem do laço. `bréca` sai só do laço mais próximo, sem executar o passo. `pulaEssa` pula o resto da volta do laço mais próximo: no `contaNoDedo` executa o passo e testa de novo; no `tocaOBarco` vai direto pro teste. Fora de um laço, os dois dão erro (`GR206` e `GR210`).
 - `Blá(texto)` aceita um texto, escreve uma linha e não devolve valor. Por isso ela não pode ser usada como valor de outra expressão.
 - Declare funções com `puxadinho` fora dos blocos. Dá pra chamar antes da declaração, inclusive em recursão. Passe um argumento pra cada parâmetro; os argumentos são avaliados da esquerda pra direita antes de entrar na função.
 - Cada chamada tem seus próprios parâmetros e variáveis locais: não enxerga as variáveis locais de quem chamou. Nomes globais continuam visíveis, mas precisam ter recebido um valor pra poder ser lidos.

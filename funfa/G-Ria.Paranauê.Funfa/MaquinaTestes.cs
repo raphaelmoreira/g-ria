@@ -116,6 +116,36 @@ public class MaquinaTestes
 
     [Theory]
     [InlineData("""
+        Pingado total = 0;
+        contaNoDedo (i = 0; i < 4; i = i + 1) {
+            sepá (i == 1) { pulaEssa; }
+            Pingado n = 0;
+            tocaOBarco (n < 3) {
+                n = n + 1;
+                sepá (n == 2) { pulaEssa; }
+                total = total + n;
+            }
+            Blá("volta");
+        }
+        res = total;
+        """)]
+    [InlineData("""
+        Pingado soma = 0;
+        contaNoDedo (i = 0; i < 4; i = i + 1) {
+            caiDentro {
+                sepá (i == 2) { pulaEssa; }
+                soma = soma + i;
+            } deuRuim {
+                Blá("não");
+            }
+        }
+        caiDentro { celoko "fora"; } deuRuim (erro) { Blá(erro); }
+        res = soma;
+        """)]
+    public void PulaEssaPreservaParidadeNoBytecode(string fonte) => ConfiraParidade(fonte);
+
+    [Theory]
+    [InlineData("""
         Pingado ordem = 0;
         Pingado resultado = combina(marca(1), marca(2));
         puxadinho marca(n) { ordem = ordem * 10 + n; vaza ordem; }
@@ -348,6 +378,7 @@ public class MaquinaTestes
     [InlineData("celoko 123;", "GR303")]
     [InlineData("puxadinho explode() { celoko \"na função\"; }\nexplode();", "GR309")]
     [InlineData("contaNoDedo (i = 0; i < 2; i = i + 1) { caiDentro { bréca; } deuRuim { Blá(\"não\"); } }\nceloko \"fora\";", "GR309")]
+    [InlineData("contaNoDedo (i = 0; i < 2; i = i + 1) { caiDentro { pulaEssa; } deuRuim { Blá(\"não\"); } }\nceloko \"fora\";", "GR309")]
     [InlineData("puxadinho sai() { caiDentro { vaza 1; } deuRuim { vaza 0; } }\nx = sai();\nceloko \"fora\";", "GR309")]
     public void ExceçõesNãoCapturadasPreservamDiagnósticoNoBytecode(string trecho, string código)
     {
