@@ -42,6 +42,30 @@ public class MaquinaTestes
     }
 
     [Theory]
+    [InlineData(60)]
+    [InlineData(1)]
+    public void ViraPingadoLimitaORecadoMesmoQuandoCapturado(int limite)
+    {
+        var texto = new string('x', limite);
+        var fonte = $$"""caiDentro { viraPingado("{{texto}}"); } deuRuim (erro) { Blá(erro); }""";
+        var opções = new OpçõesDeExecução { LimiteDeTexto = limite };
+        var interpretado = Pasquale.Vai.DaALetra(fonte, null, opções);
+        var compilado = Máquina.Rode(CompileELê(fonte), null, opções);
+
+        Assert.Empty(interpretado.Diagnósticos);
+        Assert.Empty(compilado.Diagnósticos);
+        var recado = Assert.Single(interpretado.Saída);
+        Assert.Equal(recado, Assert.Single(compilado.Saída));
+        Assert.InRange(recado.Length, 1, limite);
+        Assert.Contains("…", recado);
+        if (limite == 60)
+        {
+            Assert.StartsWith("Ô loco, \"x", recado);
+            Assert.EndsWith("…\" não é número nem aqui nem na China, sô!", recado);
+        }
+    }
+
+    [Theory]
     [InlineData("Penca feira = [1, 2];", false)]
     [InlineData("Penca feira = [1, 2, 3];", true)]
     [InlineData("Penca feira = []; botaMais(feira, 1); botaMais(feira, 2);", false)]

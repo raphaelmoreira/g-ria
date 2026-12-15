@@ -178,7 +178,8 @@ public static class Máquina
                             case OpCódigo.ViraPingado:
                                 var mimimi = Retirar();
                                 ExigirTipo(mimimi, TipoAssim.Mimimi);
-                                if (Interpretador.ConverterEmPingado(Texto(mimimi), trecho, out var pingado) is { } erro)
+                                if (Interpretador.ConverterEmPingado(Texto(mimimi), trecho,
+                                        opções.LimiteDeTexto, out var pingado) is { } erro)
                                     throw new Falha(erro);
                                 if (operando == 0)
                                     _pilha.Push(pingado);
