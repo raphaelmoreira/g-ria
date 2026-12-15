@@ -294,7 +294,7 @@ public static class Parser
             _profundidade++;
             try
             {
-                if (Atual.Tipo is TipoToken.Menos or TipoToken.Não)
+                if (Atual.Tipo is TipoToken.Menos or TipoToken.Nem)
                 {
                     var operador = Avançar();
                     if (operador.Tipo == TipoToken.Menos && Atual.Tipo == TipoToken.Inteiro &&

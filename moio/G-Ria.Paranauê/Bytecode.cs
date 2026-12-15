@@ -17,7 +17,7 @@ public enum OpCódigo : byte
     Multiplique = 10,
     Divida = 11,
     InvertaSinal = 12,
-    Não = 13,
+    Nem = 13,
     Igual = 14,
     Diferente = 15,
     Menor = 16,

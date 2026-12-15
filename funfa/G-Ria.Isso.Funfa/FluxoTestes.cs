@@ -27,7 +27,7 @@ public class FluxoTestes
     [InlineData("éVera tantoFaz migué grudado migué", true)]
     [InlineData("migué grudado (1 / 0 == 0)", false)]
     [InlineData("éVera tantoFaz (1 / 0 == 0)", true)]
-    [InlineData("(migué tantoFaz éVera) grudado não (éVera == migué)", true)]
+    [InlineData("(migué tantoFaz éVera) grudado nem (éVera == migué)", true)]
     [InlineData("(\"a\" + \"b\") == \"ab\" grudado \"a\" != \"A\"", true)]
     public void CalculaSériãoComPrecedênciaECurtoCircuito(string expressão, bool esperado)
     {

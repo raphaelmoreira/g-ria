@@ -185,7 +185,7 @@ public static class Máquina
                             case OpCódigo.InvertaSinal:
                                 _pilha.Push(InverterSinal(Retirar()));
                                 break;
-                            case OpCódigo.Não:
+                            case OpCódigo.Nem:
                                 _pilha.Push(!Booleano(Retirar()));
                                 break;
                             case OpCódigo.Some:

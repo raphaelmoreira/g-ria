@@ -33,7 +33,7 @@ igualdade  = comparação { ( "==" | "!=" ) comparação } ;
 comparação = soma [ ( "<" | "<=" | ">" | ">=" ) soma ] ;
 soma       = produto { ( "+" | "-" ) produto } ;
 produto    = unário { ( "*" | "/" ) unário } ;
-unário     = ( "-" | "não" ) unário | primário { índice } ;
+unário     = ( "-" | "nem" ) unário | primário { índice } ;
 primário   = texto | inteiro | "éVera" | "migué" | nome | chamada | "(" expressão ")" | lista ;
 lista      = "[" [ expressão { "," expressão } ] "]" ;
 índice     = "[" expressão "]" ;
@@ -68,7 +68,7 @@ Pingado soma = 0;
 contaNoDedo (i = 1; i <= 4; i = i + 1) {
     soma = soma + i;
 }
-sepá (soma == 10 grudado não migué) {
+sepá (soma == 10 grudado nem migué) {
     Blá("Deu certinho!");
 } dalinha {
     Blá("Uai, essa conta não bateu.");

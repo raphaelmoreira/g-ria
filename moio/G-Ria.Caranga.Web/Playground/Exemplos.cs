@@ -53,7 +53,7 @@ public static class Exemplos
             """),
         new("Se der ruim, celoko!", "Tratamento de exceções", "excecao.gria", """
             puxadinho passarCafé(temPó) {
-                sepá (não temPó) {
+                sepá (nem temPó) {
                     celoko "Acabou o pó de café, sô!";
                 }
                 vaza "Café passado na hora!";

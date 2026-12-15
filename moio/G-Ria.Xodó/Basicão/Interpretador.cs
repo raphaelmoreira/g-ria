@@ -248,7 +248,7 @@ internal sealed class Interpretador(
                         break;
                     case CalculaUnária unária:
                         var operando = _valores.Pop();
-                        if (unária.Tipo == TipoToken.Não)
+                        if (unária.Tipo == TipoToken.Nem)
                             _valores.Push(!Booleano(operando, operação.Trecho));
                         else
                             _valores.Push(checked(-Inteiro(operando, operação.Trecho)));

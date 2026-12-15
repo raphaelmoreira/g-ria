@@ -111,7 +111,7 @@ public static class Inteligência
             próximos.Count > 1 && próximos[1].Tipo == TipoToken.AbreParêntese;
         var expressão = !atribuição && (!chamadaNativa || próximos[0].Valor == "tentos") &&
             próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or TipoToken.ÉVera or TipoToken.Migué or
-                TipoToken.Menos or TipoToken.Não or TipoToken.AbreParêntese or TipoToken.AbreColchete;
+                TipoToken.Menos or TipoToken.Nem or TipoToken.AbreParêntese or TipoToken.AbreColchete;
         var preservar = item.Categoria is "Função nativa" or "Sua função"
             ? próximo == TipoToken.AbreParêntese
             : item.Nome switch
@@ -124,11 +124,11 @@ public static class Inteligência
                 "vaza" => expressão || próximo == TipoToken.PontoEVírgula,
                 "celoko" => expressão || próximo == TipoToken.PontoEVírgula,
                 "bréca" or "pulaEssa" => próximo == TipoToken.PontoEVírgula,
-                "grudado" or "tantoFaz" or "não" => expressão,
+                "grudado" or "tantoFaz" or "nem" => expressão,
                 _ => false
             };
         if (!preservar) return item;
-        var separar = item.Categoria == "Tipo" || item.Nome is "puxadinho" or "grudado" or "tantoFaz" or "não" or "celoko" ||
+        var separar = item.Categoria == "Tipo" || item.Nome is "puxadinho" or "grudado" or "tantoFaz" or "nem" or "celoko" ||
             item.Nome == "vaza" && expressão;
         var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
         return item with { Inserção = inserção, Cursor = inserção.Length };

@@ -96,12 +96,12 @@ public enum TipoToken
     /// </completion>
     /// <example><code>temCafé tantoFaz temChá</code></example>
     TantoFaz,
-    /// <summary>O <b>não</b> é a botinada lógica da G-RIA: pega um <b>Sérião</b> e troca <b>éVera</b> por <b>migué</b>, ou <b>migué</b> por <b>éVera</b>. Tudo pelo avesso, pra manter a sanidade suave na nave.</summary>
-    /// <completion nome="não" categoria="Operador" ordem="19">
-    /// <assinatura>não condição</assinatura><insercao>não |</insercao>
+    /// <summary>O <b>nem</b> é a botinada lógica da G-RIA: pega um <b>Sérião</b> e troca <b>éVera</b> por <b>migué</b>, ou <b>migué</b> por <b>éVera</b>. Tudo pelo avesso, pra manter a sanidade suave na nave.</summary>
+    /// <completion nome="nem" categoria="Operador" ordem="19">
+    /// <assinatura>nem condição</assinatura><insercao>nem |</insercao>
     /// </completion>
-    /// <example><code>não temCafé</code></example>
-    Não,
+    /// <example><code>nem temCafé</code></example>
+    Nem,
     Menos,
     Vezes,
     Dividido,
@@ -232,7 +232,7 @@ public static class Lexador
                         "celoko" => TipoToken.Celoko,
                         "grudado" => TipoToken.Grudado,
                         "tantoFaz" => TipoToken.TantoFaz,
-                        "não" => TipoToken.Não,
+                        "nem" => TipoToken.Nem,
                         _ => TipoToken.Nome
                     };
                     Adicionar(palavra, início, nome);

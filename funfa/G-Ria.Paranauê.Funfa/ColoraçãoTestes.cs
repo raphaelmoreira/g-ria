@@ -32,7 +32,7 @@ public sealed class ColoraçãoTestes
             // Comentário com sepá
             Mimimi recado = "sepá não colore aqui";
             Sérião ok = éVera;
-            sepá (não migué) {
+            sepá (nem migué) {
                 Blá(recado);
             } dalinha {
                 Pingado n = 42;
@@ -49,7 +49,8 @@ public sealed class ColoraçãoTestes
         Assert.Contains(segmentos, s => s.Texto == "migué" && s.Classe == "tok-valor");
         Assert.Contains(segmentos, s => s.Texto == "sepá" && s.Classe == "tok-palavra");
         Assert.Contains(segmentos, s => s.Texto == "dalinha" && s.Classe == "tok-palavra");
-        Assert.Contains(segmentos, s => s.Texto == "não" && s.Classe == "tok-operador");
+        Assert.Contains(segmentos, s => s.Texto == "nem" && s.Classe == "tok-operador");
+        Assert.Null(Assert.Single(Coloração.Colorir("não")).Classe);
         Assert.Contains(segmentos, s => s.Texto == "Blá" && s.Classe == "tok-nativa");
         Assert.Contains(segmentos, s => s.Texto == "\"sepá não colore aqui\"" && s.Classe == "tok-texto");
         Assert.Contains(segmentos, s => s.Texto == "42" && s.Classe == "tok-numero");

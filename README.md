@@ -24,7 +24,7 @@ O seletor de visual alterna entre **Sou Foda** (o escuro original), **Pé Vermei
 Use **Ctrl+Espaço** (ou o botão) para explorar tudo, **↑/↓** para navegar, **Tab/Enter** para inserir e **Esc** para fechar.
 Reconhece funções nativas como `Blá`, as palavras da linguagem e funções declaradas com `puxadinho` no próprio rabisco, mesmo com código ainda incompleto.
 Para booleanos, use `Sérião` com `éVera` ou `migué`: `Sérião temCor = migué;`.
-Use `grudado` quando as duas condições precisam valer e `tantoFaz` quando basta uma.
+Use `grudado` quando as duas condições precisam valer, `tantoFaz` quando basta uma e `nem` para inverter.
 Ao abrir uma chamada, mostra os parâmetros e destaca o argumento atual. Não oferece sugestões dentro de textos ou comentários.
 
 Pra juntar uma porção de valores, use `Penca`. Os índices começam no zero; `tentos` conta os itens e `botaMais` põe mais um no fim. Rode o causo **Uma Penca de quitutes** em qualquer um dos dois motores:

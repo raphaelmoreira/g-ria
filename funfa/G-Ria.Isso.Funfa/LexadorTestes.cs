@@ -181,11 +181,11 @@ public class LexadorTestes
     [Fact]
     public void ReconheceSóAsGrafiasExatasDosOperadoresLógicos()
     {
-        var léxico = Lexador.Ler(new Fonte("grudado tantoFaz e ou Grudado tantofaz"));
+        var léxico = Lexador.Ler(new Fonte("grudado tantoFaz nem e ou não Grudado tantofaz Nem"));
 
         Assert.Empty(léxico.Diagnósticos);
-        Assert.Equal(new[] { TipoToken.Grudado, TipoToken.TantoFaz, TipoToken.Nome, TipoToken.Nome,
-            TipoToken.Nome, TipoToken.Nome, TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
+        Assert.Equal(new[] { TipoToken.Grudado, TipoToken.TantoFaz, TipoToken.Nem, TipoToken.Nome, TipoToken.Nome,
+            TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
     }
 
     [Fact]
