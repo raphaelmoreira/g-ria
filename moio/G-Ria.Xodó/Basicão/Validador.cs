@@ -54,6 +54,13 @@ internal sealed record Tentos(bool DescartaResultado, Trecho Trecho) : Operaçã
 /// </completion>
 /// <example><code>botaMais(feira, "pão de queijo");</code></example>
 internal sealed record BotaMais(Trecho Trecho) : Operação(Trecho);
+/// <summary><b>Desembucha</b> mostra a pergunta e espera a pessoa soltar o verbo. Devolve o que ela digitou num <b>Mimimi</b>.</summary>
+/// <remarks>Passe um <b>Mimimi</b> como pergunta. Se a entrada acabar ou a pessoa cancelar a caixinha, volta um <b>Mimimi</b> vazio.</remarks>
+/// <completion nome="Desembucha" categoria="Função nativa" ordem="23">
+/// <assinatura>Desembucha(pergunta)</assinatura><insercao>Desembucha("|")</insercao>
+/// </completion>
+/// <example><code>Mimimi nome = Desembucha("Qual seu nome?");</code></example>
+internal sealed record Desembucha(bool DescartaResultado, Trecho Trecho) : Operação(Trecho);
 
 internal sealed class Validador(Validador? anterior = null)
 {
@@ -360,9 +367,9 @@ internal sealed class Validador(Validador? anterior = null)
                     operações.Add(new Calcula(binária.Operador.Tipo, binária.Operador.Trecho));
                     break;
                 case Chamada chamada when etapa == 0:
-                    if (chamada.Nome.Valor == "tentos")
+                    if (chamada.Nome.Valor is "tentos" or "Desembucha")
                     {
-                        if (ConfereArgumentos(chamada, 1))
+                        if (ConfereArgumentos(chamada, 1, texto: chamada.Nome.Valor == "Desembucha"))
                             EnfileirarOperandos(chamada.Argumentos);
                     }
                     else if (ÉNativa(chamada.Nome))
@@ -387,6 +394,9 @@ internal sealed class Validador(Validador? anterior = null)
                 case Chamada { Nome.Valor: "tentos" }:
                     operações.Add(new Tentos(descartarResultado && ReferenceEquals(nó, expressão), nó.Trecho));
                     break;
+                case Chamada { Nome.Valor: "Desembucha" }:
+                    operações.Add(new Desembucha(descartarResultado && ReferenceEquals(nó, expressão), nó.Trecho));
+                    break;
                 case Chamada chamada:
                     operações.Add(new Invoca(salto, chamada.Argumentos.Count, chamada.Nome.Grafia,
                         descartarResultado && ReferenceEquals(chamada, expressão), chamada.Trecho));
@@ -409,7 +419,7 @@ internal sealed class Validador(Validador? anterior = null)
         }
     }
 
-    private static bool ÉNativa(Token nome) => nome.Valor is "Blá" or "tentos" or "botaMais";
+    private static bool ÉNativa(Token nome) => nome.Valor is "Blá" or "tentos" or "botaMais" or "Desembucha";
 
     private bool ConfereArgumentos(Chamada chamada, int aridade, bool texto = false)
     {

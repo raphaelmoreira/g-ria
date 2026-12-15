@@ -11,7 +11,8 @@ public static class Máquina
         Rode(bytecode, saída, new());
 
     public static ResultadoDaLetra Rode(
-        Bytecode bytecode, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default)
+        Bytecode bytecode, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default,
+        IEntrada? entrada = null)
     {
         ArgumentNullException.ThrowIfNull(bytecode);
         ArgumentNullException.ThrowIfNull(opções);
@@ -19,7 +20,7 @@ public static class Máquina
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeTexto);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(opções.LimiteDeAlocaçãoDePencas);
 
-        return new Execução(bytecode, saída, opções, cancelamento).Rodar();
+        return new Execução(bytecode, saída, entrada, opções, cancelamento).Rodar();
     }
 
     private sealed class Falha(string código, string mensagem, Trecho? trecho = null,
@@ -40,7 +41,7 @@ public static class Máquina
     private readonly record struct Tratador(int Destino, int ProfundidadeDeChamadas, int BaseDaPilha);
 
     private sealed class Execução(
-        Bytecode bytecode, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento)
+        Bytecode bytecode, ISaída? saída, IEntrada? entrada, OpçõesDeExecução opções, CancellationToken cancelamento)
     {
         private readonly Stack<object> _pilha = new();
         private readonly OrçamentoDePencas _orçamentoDePencas = new(opções.LimiteDeAlocaçãoDePencas);
@@ -160,6 +161,17 @@ public static class Máquina
                                 var quantidade = Lista(Retirar()).Count;
                                 if (operando == 0)
                                     _pilha.Push((long)quantidade);
+                                else if (_chamadas.Count == 0)
+                                    _resultado = null;
+                                break;
+                            case OpCódigo.Desembucha:
+                                var pergunta = Retirar();
+                                ExigirTipo(pergunta, TipoAssim.Mimimi);
+                                var resposta = entrada?.LerLinha(Texto(pergunta)) ?? "";
+                                ConferirCancelamento();
+                                ConferirTamanhoDoTexto(resposta.Length);
+                                if (operando == 0)
+                                    _pilha.Push(resposta);
                                 else if (_chamadas.Count == 0)
                                     _resultado = null;
                                 break;

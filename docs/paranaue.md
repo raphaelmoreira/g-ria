@@ -1,7 +1,7 @@
 # Paranauê: do rabisco ao `.griac`
 
 O Paranauê compila texto, expressões, variáveis, `sepá`/`dalinha`, `tocaOBarco`,
-`contaNoDedo`, `bréca`, `pulaEssa`, a saída `Blá`, as funções do usuário (`puxadinho` e `vaza`)
+`contaNoDedo`, `bréca`, `pulaEssa`, a saída `Blá`, a entrada `Desembucha`, as funções do usuário (`puxadinho` e `vaza`)
 e o tratamento de exceções (`caiDentro`, `deuRuim` e `celoko`). Ele pega o programa já resolvido pelo Xodó: se houver
 diagnóstico de fonte, não entrega artefato.
 
@@ -84,6 +84,7 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 41–42 | `LeiaItem`, `TroqueItem` | Leem ou trocam um item, usando um índice Pingado a partir de zero; índice fora da Penca dá `GR310`. Para a troca, o valor novo fica no topo, seguido do índice e da lista. |
 | 43 | `Tentos` | Consome uma Penca. Com operando zero, empilha o comprimento como Pingado; com operando um, descarta o resultado. |
 | 44 | `BotaMais` | Consome um valor e uma Penca, e põe o valor no fim da lista. |
+| 45 | `Desembucha` | Consome um Mimimi com a pergunta e lê uma linha pelo host. Com operando zero, empilha a resposta como Mimimi; com operando um, descarta o resultado. |
 
 Ordens sem operando próprio usam zero. Não há conversão
 implícita de tipos. A pilha começa vazia e cada expressão compilada deixa

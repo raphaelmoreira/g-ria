@@ -33,7 +33,7 @@ public static class Program
         {
             ["compile", var arquivo] => Compile(arquivo, Path.ChangeExtension(arquivo, Griac.Extensão), erros),
             ["compile", var arquivo, var destino] => Compile(arquivo, destino, erros),
-            ["rode", var arquivo] => Rode(arquivo, saída, erros),
+            ["rode", var arquivo] => Rode(arquivo, entrada, saída, erros),
             ["proseie"] => Proseie(entrada, saída, erros, interativo),
             _ => MostreUso(erros)
         };
@@ -44,15 +44,16 @@ public static class Program
         return 1;
     }
 
-    private static int Rode(string arquivo, TextWriter saída, TextWriter erros)
+    private static int Rode(string arquivo, TextReader entrada, TextWriter saída, TextWriter erros)
     {
+        var terminal = new Terminal(entrada, saída);
         ResultadoDaLetra retorno;
         if (arquivo.EndsWith(Griac.Extensão, StringComparison.OrdinalIgnoreCase))
         {
             try
             {
                 using var origem = File.OpenRead(arquivo);
-                retorno = Máquina.Rode(Griac.Leia(origem));
+                retorno = Máquina.Rode(Griac.Leia(origem), terminal, new(), entrada: terminal);
             }
             catch (InvalidDataException erro)
             {
@@ -70,10 +71,9 @@ public static class Program
             var fonte = LeiaFonte(arquivo, erros);
             if (fonte is null)
                 return 1;
-            retorno = Pasquale.Vai.DaALetra(fonte);
+            retorno = Pasquale.Vai.DaALetra(fonte, terminal, new(), entrada: terminal);
         }
 
-        EscrevaSaída(saída, retorno.Saída);
         MostreDiagnósticos(erros, retorno.Diagnósticos);
         return retorno.Diagnósticos.Count == 0 ? 0 : 1;
     }
@@ -176,10 +176,11 @@ public static class Program
 
         void Envie(string comando, bool aceiteContinuação)
         {
-            var retorno = sessão.DaALetra(comando);
+            var terminal = new Terminal(entrada, saída, reterSaída: true);
+            var retorno = sessão.DaALetra(comando, terminal, new(), entrada: terminal);
             if (retorno.Diagnósticos.Count == 0)
             {
-                EscrevaSaída(saída, retorno.Saída);
+                terminal.MostreSaída();
             }
             else if (aceiteContinuação && FaltaMaisUmaLinha(comando, retorno.Diagnósticos))
             {
@@ -230,10 +231,32 @@ public static class Program
         });
     }
 
-    private static void EscrevaSaída(TextWriter saída, IEnumerable<string> linhas)
+    private sealed class Terminal(TextReader entrada, TextWriter saída, bool reterSaída = false) : IEntrada, ISaída
     {
-        foreach (var linha in linhas)
-            saída.WriteLine(linha);
+        private readonly List<string> _linhas = [];
+
+        public void EscreverLinha(string linha)
+        {
+            if (reterSaída)
+                _linhas.Add(linha);
+            else
+                saída.WriteLine(linha);
+        }
+
+        public void MostreSaída()
+        {
+            foreach (var linha in _linhas)
+                saída.WriteLine(linha);
+            _linhas.Clear();
+        }
+
+        public string? LerLinha(string pergunta)
+        {
+            MostreSaída();
+            saída.WriteLine(pergunta);
+            saída.Flush();
+            return entrada.ReadLine();
+        }
     }
 
     private static void MostreDiagnósticos(TextWriter erros, IReadOnlyList<Diagnóstico> diagnósticos)

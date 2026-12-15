@@ -11,5 +11,7 @@ dotnet run --project moio/G-Ria.Caranga.Web
 2. Selecione **Interpretador** e clique em **Dar partida**. A **Matraca** deve dizer `Ô, sô!`.
 3. Selecione **Compilador + VM** e dê partida de novo. A mesma frase sai pela máquina virtual, sem gravar um arquivo.
 
+No causo **Desembucha, sô!**, os dois motores abrem uma caixinha quando chegam a `Desembucha`. Digite seu nome e confirme pra ver a saudação na Matraca. Cancelar devolve um `Mimimi` vazio.
+
 Clique num diagnóstico na Matraca para selecionar o trecho correspondente no editor.
 Pra gravar ou rodar um arquivo `.griac`, [use o Corre](corre.md#compila-e-roda-na-máquina-virtual).

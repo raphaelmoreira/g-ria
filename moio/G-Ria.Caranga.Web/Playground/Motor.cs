@@ -18,7 +18,7 @@ public static class Motor
         LimiteDeAlocaçãoDePencas = 1024 * 1024
     };
 
-    public static Volta Rode(string fonte, Caminho caminho)
+    public static Volta Rode(string fonte, Caminho caminho, IEntrada? entrada = null)
     {
         var matraca = new Matraca();
         int? instruções = null;
@@ -33,10 +33,10 @@ public static class Motor
                 if (compilação.Artefato is not { } bytecode)
                     return new([], compilação.Diagnósticos);
                 instruções = bytecode.Código.Count;
-                resultado = Máquina.Rode(bytecode, matraca, Opções);
+                resultado = Máquina.Rode(bytecode, matraca, Opções, entrada: entrada);
             }
             else
-                resultado = Pasquale.Vai.DaALetra(fonte, matraca, Opções);
+                resultado = Pasquale.Vai.DaALetra(fonte, matraca, Opções, entrada: entrada);
             return new(resultado.Saída, resultado.Diagnósticos, instruções);
         }
         catch (MatracaCheia)

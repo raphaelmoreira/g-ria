@@ -109,7 +109,7 @@ public static class Inteligência
         var chamadaNativa = próximo == TipoToken.Nome &&
             Catálogo.Itens.Any(c => c.Categoria == "Função nativa" && c.Nome == próximos[0].Valor) &&
             próximos.Count > 1 && próximos[1].Tipo == TipoToken.AbreParêntese;
-        var expressão = !atribuição && (!chamadaNativa || próximos[0].Valor == "tentos") &&
+        var expressão = !atribuição && (!chamadaNativa || próximos[0].Valor is "tentos" or "Desembucha") &&
             próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or TipoToken.ÉVera or TipoToken.Migué or
                 TipoToken.Menos or TipoToken.Nem or TipoToken.AbreParêntese or TipoToken.AbreColchete;
         var preservar = item.Categoria is "Função nativa" or "Sua função"

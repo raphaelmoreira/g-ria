@@ -32,6 +32,44 @@ public class CorreTestes
         Assert.Equal("GR201 2:5: Uai, a variável ‘texto’ ainda não foi definida." + Environment.NewLine, erros);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RodeMostraAPerguntaAntesDeLerAResposta(bool compilado)
+    {
+        using var pasta = new PastaTemporária();
+        var fonte = Path.Combine(pasta.Caminho, "prosa.gria");
+        File.WriteAllText(fonte, """
+            Blá("Ô, sô!");
+            Desembucha("Tudo bão?");
+            Mimimi nome = Desembucha("Qual seu nome?");
+            Blá(nome);
+            """);
+        if (compilado)
+            Assert.Equal((0, "", ""), Execute(["compile", fonte]));
+
+        var (código, saída, erros) = Execute(
+            ["rode", compilado ? Path.ChangeExtension(fonte, ".griac") : fonte], "Sim\nJoão\n");
+
+        Assert.Equal(0, código);
+        Assert.Empty(erros);
+        Assert.Equal(string.Join(Environment.NewLine, "Ô, sô!", "Tudo bão?", "Qual seu nome?", "João", ""), saída);
+    }
+
+    [Fact]
+    public void ProseieLêRespostaSemInterpretáLaComoComando()
+    {
+        var (código, saída, erros) = Execute(["proseie"], """
+            Mimimi nome = Desembucha("Qual seu nome?");
+            João
+            Blá(nome);
+            """);
+
+        Assert.Equal(0, código);
+        Assert.Empty(erros);
+        Assert.Equal(string.Join(Environment.NewLine, "Qual seu nome?", "João", ""), saída);
+    }
+
     [Fact]
     public void RodeAvisaQuandoNãoConsegueAbrirOArquivo()
     {

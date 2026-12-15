@@ -5,6 +5,11 @@ public interface ISaída
     void EscreverLinha(string linha);
 }
 
+public interface IEntrada
+{
+    string? LerLinha(string pergunta);
+}
+
 public sealed record Análise(Programa Programa, IReadOnlyList<Diagnóstico> Diagnósticos);
 
 public sealed record ResultadoDaLetra(
@@ -29,8 +34,9 @@ public class Pasquale
         DaALetra(papagaiada, saída, new());
 
     public ResultadoDaLetra DaALetra(
-        string papagaiada, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default) =>
-        Executar(papagaiada, saída, opções, cancelamento, new(), null, out _);
+        string papagaiada, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default,
+        IEntrada? entrada = null) =>
+        Executar(papagaiada, saída, entrada, opções, cancelamento, new(), null, out _);
 
     public sealed class Sessão
     {
@@ -41,10 +47,11 @@ public class Pasquale
             DaALetra(papagaiada, saída, new());
 
         public ResultadoDaLetra DaALetra(
-            string papagaiada, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default)
+            string papagaiada, ISaída? saída, OpçõesDeExecução opções, CancellationToken cancelamento = default,
+            IEntrada? entrada = null)
         {
             var validador = new Validador(_validador);
-            var retorno = Executar(papagaiada, saída, opções, cancelamento, validador, _globais, out var globais);
+            var retorno = Executar(papagaiada, saída, entrada, opções, cancelamento, validador, _globais, out var globais);
             if (globais is not null)
             {
                 Array.Resize(ref globais, validador.QuantidadeDeGlobais);
@@ -55,7 +62,7 @@ public class Pasquale
         }
     }
 
-    private static ResultadoDaLetra Executar(string papagaiada, ISaída? saída, OpçõesDeExecução opções,
+    private static ResultadoDaLetra Executar(string papagaiada, ISaída? saída, IEntrada? entrada, OpçõesDeExecução opções,
         CancellationToken cancelamento, Validador validador, object?[]? memóriaAnterior, out object?[]? memóriaConfirmada)
     {
         memóriaConfirmada = null;
@@ -78,7 +85,7 @@ public class Pasquale
         if (memóriaAnterior is not null)
             Penca.CopiarMemória(memóriaAnterior, globais);
         var tiposGlobais = memóriaAnterior is null ? null : validador.TiposGlobais();
-        var (resultado, diagnósticos) = new Interpretador(programa, matraca, opções, cancelamento, globais, tiposGlobais)
+        var (resultado, diagnósticos) = new Interpretador(programa, matraca, entrada, opções, cancelamento, globais, tiposGlobais)
             .Rodar(análise.Programa.Trecho);
         if (diagnósticos.Count == 0)
             memóriaConfirmada = globais;

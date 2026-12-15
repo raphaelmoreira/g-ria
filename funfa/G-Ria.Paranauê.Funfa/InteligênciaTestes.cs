@@ -67,13 +67,13 @@ public class InteligênciaTestes
     public void CatalogoVazioExplicaTodosOsComandosAtuaisSemAliasesAntigos()
     {
         var consulta = Inteligência.Consultar("", 0);
-        Assert.Equal(23, consulta.Sugestões.Count);
+        Assert.Equal(24, consulta.Sugestões.Count);
         Assert.Contains(consulta.Sugestões, s => s.Nome == "sepá");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "dalinha");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "caiDentro");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "deuRuim");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "celoko");
-        foreach (var nome in new[] { "Penca", "tentos", "botaMais" })
+        foreach (var nome in new[] { "Penca", "tentos", "botaMais", "Desembucha" })
         {
             var item = Assert.Single(consulta.Sugestões, s => s.Nome == nome);
             Assert.Contains(nome, item.Negritos.Select(n => item.Descrição.Substring(n.Início, n.Comprimento)));
@@ -320,6 +320,7 @@ public class InteligênciaTestes
     [InlineData("puxa|\ndobro(n) { vaza n * 2; }", "puxadinho")]
     [InlineData("puxadinho resposta() { va|\n42; }", "vaza")]
     [InlineData("puxadinho resposta() { va|\ntentos([]); }", "vaza")]
+    [InlineData("puxadinho resposta() { va|\nDesembucha(\"Qual foi?\"); }", "vaza")]
     [InlineData("puxadinho resposta() { va|\n(42); }", "vaza")]
     [InlineData("puxadinho resposta(n) { va|\nn + 1; }", "vaza")]
     [InlineData("puxadinho resposta() { va|\n\"Blá\"; }", "vaza")]
