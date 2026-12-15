@@ -53,12 +53,18 @@ public class PlaygroundTestes
     public void DesembuchaLêOQueAEntradaDevolve(Caminho caminho)
     {
         var exemplo = Assert.Single(Exemplos.Todos, causo => causo.Arquivo == "desembucha.gria");
-        var entrada = new EntradaDeTeste("  Zé  ", null);
-        var volta = Motor.Rode(exemplo.Código + "\nDesembucha(\"Pode ignorar a resposta?\");", caminho, entrada);
+        var entrada = new EntradaDeTeste("  Zé  ", null, null);
+        var volta = Motor.Rode(exemplo.Código + """
+
+            Blá("Mais um recado.");
+            Desembucha("Pode ignorar a resposta?");
+            Desembucha("Já acabou?");
+            """, caminho, entrada);
 
         Assert.Empty(volta.Diagnósticos);
-        Assert.Equal(["Qual seu nome?", "Pode ignorar a resposta?"], entrada.Perguntas);
-        Assert.Equal("Ô,   Zé  !", Assert.Single(volta.Saída));
+        Assert.Equal(["Qual seu nome?", "Ô,   Zé  !\nMais um recado.\n\nPode ignorar a resposta?", "Já acabou?"],
+            entrada.Perguntas);
+        Assert.Equal(["Ô,   Zé  !", "Mais um recado."], volta.Saída);
     }
 
     [Theory]
