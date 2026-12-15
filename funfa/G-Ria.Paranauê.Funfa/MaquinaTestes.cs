@@ -121,7 +121,7 @@ public class MaquinaTestes
     [InlineData("")]
     [InlineData("Mimimi x = (\"ó\" + \"lá\") + \"\";")]
     [InlineData("Pingado x = -8 / 2;")]
-    [InlineData("Sérião x = não (3 > 5) grudado (\"o\" + \"i\") == \"oi\";")]
+    [InlineData("Sérião x = nem (3 > 5) grudado (\"o\" + \"i\") == \"oi\";")]
     [InlineData("x = migué grudado (1 / 0 == 0);")]
     [InlineData("x = éVera tantoFaz (1 / 0 == 0);")]
     public void PreservaResultadoInclusiveAoPularExpressão(string fonte) => ConfiraParidade(fonte);

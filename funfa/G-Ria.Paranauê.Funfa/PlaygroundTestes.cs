@@ -190,6 +190,13 @@ public class PlaygroundTestes
             Assert.Contains(volta.Diagnósticos, d => d.Código == "GR101");
             Assert.Empty(volta.Saída);
         }
+
+        foreach (var grafia in new[] { "não", "Nem" })
+        {
+            var volta = Motor.Rode($"Sérião pronto = {grafia} migué;", caminho);
+            Assert.Contains(volta.Diagnósticos, d => d.Código == "GR101");
+            Assert.Empty(volta.Saída);
+        }
     }
 
     [Theory]

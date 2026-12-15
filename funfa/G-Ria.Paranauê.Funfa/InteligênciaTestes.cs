@@ -80,13 +80,16 @@ public class InteligênciaTestes
         }
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "Trem");
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome == "quantos");
-        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "e" or "ou");
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "e" or "ou" or "não");
         foreach (var nome in new[] { "grudado", "tantoFaz" })
         {
             var operador = Assert.Single(consulta.Sugestões, s => s.Nome == nome);
             Assert.Equal($"condição {nome} condição", operador.Assinatura);
             Assert.Contains(nome, operador.Negritos.Select(n => operador.Descrição.Substring(n.Início, n.Comprimento)));
         }
+        var negação = Assert.Single(consulta.Sugestões, s => s.Nome == "nem");
+        Assert.Equal("nem condição", negação.Assinatura);
+        Assert.Contains("nem", negação.Negritos.Select(n => negação.Descrição.Substring(n.Início, n.Comprimento)));
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "Bão" or "verdadeiro" or "falso");
         var tipoBooleano = Assert.Single(consulta.Sugestões, s => s.Nome == "Sérião");
         Assert.Equal("Sérião nome = condição;", tipoBooleano.Assinatura);
@@ -149,6 +152,7 @@ public class InteligênciaTestes
     [InlineData("e|", "éVera")]
     [InlineData("gru|", "grudado")]
     [InlineData("tantof|", "tantoFaz")]
+    [InlineData("ne|", "nem")]
     [InlineData("sepa|", "sepá")]
     [InlineData("puxa|", "puxadinho")]
     [InlineData("Bla\u0301|", "Blá")]
@@ -242,6 +246,7 @@ public class InteligênciaTestes
     [InlineData("va| 42;", "vaza")]
     [InlineData("éVera gru| migué;", "grudado")]
     [InlineData("migué tantoF| éVera;", "tantoFaz")]
+    [InlineData("sepá (ne| migué) {}", "nem")]
     [InlineData("bre|;", "bréca")]
     [InlineData("pula|;", "pulaEssa")]
     [InlineData("Mi| nome = \"oi\";", "Mimimi")]

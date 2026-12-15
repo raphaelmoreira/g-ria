@@ -118,7 +118,7 @@ public class CompiladorTestes
     }
 
     [Theory]
-    [InlineData(OpCódigo.Não, 13)]
+    [InlineData(OpCódigo.Nem, 13)]
     [InlineData(OpCódigo.Grudado, 22)]
     [InlineData(OpCódigo.TantoFaz, 23)]
     [InlineData(OpCódigo.Vaza, 32)]

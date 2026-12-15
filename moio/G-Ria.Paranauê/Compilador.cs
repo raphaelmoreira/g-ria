@@ -208,7 +208,7 @@ public static class Compilador
                         }, trecho: operação.Trecho);
                         break;
                     case CalculaUnária unária:
-                        Emitir(unária.Tipo == TipoToken.Não ? OpCódigo.Não : OpCódigo.InvertaSinal,
+                        Emitir(unária.Tipo == TipoToken.Nem ? OpCódigo.Nem : OpCódigo.InvertaSinal,
                             trecho: operação.Trecho);
                         break;
                     case SaltaSe salto:

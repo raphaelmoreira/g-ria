@@ -67,7 +67,7 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 3–6 | `Guarde`, `GuardeMimimi`, `GuardePingado`, `GuardeSérião` | Consome o topo e grava no slot do operando. As três variantes tipadas exigem o tipo indicado. |
 | 7 | `Blá` | Consome um Mimimi e escreve uma linha. |
 | 8–11 | `Some`, `Subtraia`, `Multiplique`, `Divida` | Consomem direita, depois esquerda; empilham o resultado. Contas com Pingado têm verificação de estouro; a divisão é inteira e não aceita zero. `Some` também concatena dois Mimimis. |
-| 12–13 | `InvertaSinal`, `Não` | Substituem o topo pelo oposto de um Pingado (com verificação de estouro) ou pela negação de um Sérião. |
+| 12–13 | `InvertaSinal`, `Nem` | Substituem o topo pelo oposto de um Pingado (com verificação de estouro) ou pela negação de um Sérião. |
 | 14–19 | `Igual`, `Diferente`, `Menor`, `MenorOuIgual`, `Maior`, `MaiorOuIgual` | Consomem direita e esquerda, e empilham um Sérião. Igualdade exige tipos iguais, comparando Mimimis ordinalmente; ordenação exige Pingados. |
 | 20 | `Pule` | Vai pro destino. |
 | 21 | `PuleSeFalso` | Consome um Sérião; vai pro destino se `migué`. |
