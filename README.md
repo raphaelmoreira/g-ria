@@ -29,6 +29,8 @@ Ao abrir uma chamada, mostra os parâmetros e destaca o argumento atual. Não of
 
 Pra puxar conversa, use `Mimimi nome = Desembucha("Qual seu nome?");`. Rode o causo **Desembucha, sô!**: a Caranga Web abre uma caixinha e o Corre lê uma linha do terminal. Os dois motores devolvem a resposta como `Mimimi`.
 
+Se a resposta precisa virar número, use `Pingado idade = viraPingado(Desembucha("Idade?"));`. No causo **Vira número, sô!**, experimente digitar `5` e depois `abacate`: texto que não representa um inteiro lança uma exceção que dá pra pegar com `caiDentro`/`deuRuim`.
+
 Pra juntar uma porção de valores, use `Penca`. Os índices começam no zero; `tentos` conta os itens e `botaMais` põe mais um no fim. Rode o causo **Uma Penca de quitutes** em qualquer um dos dois motores:
 
 ```text

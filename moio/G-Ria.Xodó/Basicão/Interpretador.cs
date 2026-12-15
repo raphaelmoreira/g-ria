@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace G_ria.Xodó.Basicão;
@@ -248,6 +249,15 @@ internal sealed class Interpretador(
                         if (!desembucha.DescartaResultado)
                             _valores.Push(resposta);
                         break;
+                    case ViraPingado viraPingado:
+                        var mimimi = _valores.Pop();
+                        ExigirTipo(mimimi, TipoAssim.Mimimi, operação.Trecho);
+                        if (ConverterEmPingado(Texto(mimimi, operação.Trecho), operação.Trecho,
+                                opções.LimiteDeTexto, out var pingado) is { } falha)
+                            throw new Falha(falha);
+                        if (!viraPingado.DescartaResultado)
+                            _valores.Push(pingado);
+                        break;
                     case BotaMais:
                         var extra = _valores.Pop();
                         var destino = Lista(_valores.Pop(), operação.Trecho);
@@ -320,6 +330,29 @@ internal sealed class Interpretador(
 
     internal static Diagnóstico Exceção(string mensagem, Trecho trecho) => new("GR309",
         string.IsNullOrEmpty(mensagem) ? "Celoko!" : $"Celoko! {mensagem}", trecho);
+
+    internal static Diagnóstico? ConverterEmPingado(string texto, Trecho trecho, int limite, out long valor)
+    {
+        var semEspaços = texto.AsSpan().Trim();
+        if (long.TryParse(semEspaços, NumberStyles.Integer, CultureInfo.InvariantCulture, out valor) && semEspaços[^1] != '\0')
+            return null;
+
+        const string abertura = "Ô loco, \"";
+        const string fecho = "\" não é número nem aqui nem na China, sô!";
+        var espaço = limite - abertura.Length - fecho.Length;
+        if (texto.Length <= espaço)
+            return new("GR312", abertura + texto + fecho, trecho);
+        if (espaço <= 0)
+        {
+            const string recado = "Não é número!";
+            return new("GR312", recado.Length <= limite ? recado : recado[..(limite - 1)] + "…", trecho);
+        }
+
+        var corte = espaço - 1;
+        if (corte > 0 && char.IsSurrogatePair(texto, corte - 1))
+            corte--;
+        return new("GR312", abertura + texto[..corte] + "…" + fecho, trecho);
+    }
 
     private object Calcular(Calcula operação, object esquerda, object direita)
     {

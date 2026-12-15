@@ -175,6 +175,17 @@ public static class Máquina
                                 else if (_chamadas.Count == 0)
                                     _resultado = null;
                                 break;
+                            case OpCódigo.ViraPingado:
+                                var mimimi = Retirar();
+                                ExigirTipo(mimimi, TipoAssim.Mimimi);
+                                if (Interpretador.ConverterEmPingado(Texto(mimimi), trecho,
+                                        opções.LimiteDeTexto, out var pingado) is { } erro)
+                                    throw new Falha(erro);
+                                if (operando == 0)
+                                    _pilha.Push(pingado);
+                                else if (_chamadas.Count == 0)
+                                    _resultado = null;
+                                break;
                             case OpCódigo.BotaMais:
                                 var extra = Retirar();
                                 var destino = Lista(Retirar());

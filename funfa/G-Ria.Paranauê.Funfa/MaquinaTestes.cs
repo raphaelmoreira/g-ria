@@ -7,6 +7,67 @@ namespace G_Ria.Paranauê.Funfa;
 public class MaquinaTestes
 {
     [Theory]
+    [InlineData(""" "5" """, 5L)]
+    [InlineData(""" " " + "+42 " """, 42L)]
+    [InlineData("\"\u00a05\u00a0\"", 5L)]
+    [InlineData(""" "-9223372036854775808" """, long.MinValue)]
+    [InlineData(""" "9223372036854775807" """, long.MaxValue)]
+    public void ViraPingadoDevolveInteiroNosDoisMotores(string expressão, long número)
+    {
+        var fonte = $"viraPingado(\"0\"); Pingado resultado = viraPingado({expressão});";
+        var interpretado = Pasquale.Vai.DaALetra(fonte);
+        var compilado = Máquina.Rode(CompileELê(fonte));
+
+        Assert.Empty(interpretado.Diagnósticos);
+        Assert.Empty(compilado.Diagnósticos);
+        Assert.Equal(número, interpretado.Resultado?.Pingado);
+        Assert.Equal(número, compilado.Resultado?.Pingado);
+    }
+
+    [Theory]
+    [InlineData("abacate")]
+    [InlineData("")]
+    [InlineData("1.5")]
+    [InlineData("5\0")]
+    [InlineData("5\0\u00a0")]
+    [InlineData("9223372036854775808")]
+    public void ViraPingadoRejeitaTextoInválidoMesmoSemUsarOResultado(string texto)
+    {
+        var fonte = $"viraPingado(\"{texto}\");";
+        var interpretado = Pasquale.Vai.DaALetra(fonte);
+        var compilado = Máquina.Rode(CompileELê(fonte));
+
+        var erro = Assert.Single(interpretado.Diagnósticos);
+        Assert.Equal("GR312", erro.Código);
+        Assert.Equal($"Ô loco, \"{texto}\" não é número nem aqui nem na China, sô!", erro.Mensagem);
+        Assert.Equal(erro, Assert.Single(compilado.Diagnósticos));
+    }
+
+    [Theory]
+    [InlineData(60)]
+    [InlineData(1)]
+    public void ViraPingadoLimitaORecadoMesmoQuandoCapturado(int limite)
+    {
+        var texto = new string('x', limite);
+        var fonte = $$"""caiDentro { viraPingado("{{texto}}"); } deuRuim (erro) { Blá(erro); }""";
+        var opções = new OpçõesDeExecução { LimiteDeTexto = limite };
+        var interpretado = Pasquale.Vai.DaALetra(fonte, null, opções);
+        var compilado = Máquina.Rode(CompileELê(fonte), null, opções);
+
+        Assert.Empty(interpretado.Diagnósticos);
+        Assert.Empty(compilado.Diagnósticos);
+        var recado = Assert.Single(interpretado.Saída);
+        Assert.Equal(recado, Assert.Single(compilado.Saída));
+        Assert.InRange(recado.Length, 1, limite);
+        Assert.Contains("…", recado);
+        if (limite == 60)
+        {
+            Assert.StartsWith("Ô loco, \"x", recado);
+            Assert.EndsWith("…\" não é número nem aqui nem na China, sô!", recado);
+        }
+    }
+
+    [Theory]
     [InlineData("Penca feira = [1, 2];", false)]
     [InlineData("Penca feira = [1, 2, 3];", true)]
     [InlineData("Penca feira = []; botaMais(feira, 1); botaMais(feira, 2);", false)]
@@ -242,6 +303,7 @@ public class MaquinaTestes
     [InlineData("Sérião x = 1;", "GR303")]
     [InlineData("Mimimi x = \"oi\" + 2;", "GR303")]
     [InlineData("Blá(1);", "GR303")]
+    [InlineData("viraPingado(42);", "GR303")]
     [InlineData("sepá (1) {}", "GR303")]
     [InlineData("x = éVera grudado 1;", "GR303")]
     [InlineData("x = migué tantoFaz (1 / 0 == 0);", "GR301")]
