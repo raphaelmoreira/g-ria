@@ -67,7 +67,7 @@ public class InteligênciaTestes
     public void CatalogoVazioExplicaTodosOsComandosAtuaisSemAliasesAntigos()
     {
         var consulta = Inteligência.Consultar("", 0);
-        Assert.Equal(22, consulta.Sugestões.Count);
+        Assert.Equal(23, consulta.Sugestões.Count);
         Assert.Contains(consulta.Sugestões, s => s.Nome == "sepá");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "dalinha");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "caiDentro");
@@ -113,6 +113,11 @@ public class InteligênciaTestes
         var saídaDoLaço = Assert.Single(consulta.Sugestões, s => s.Nome == "bréca");
         Assert.Equal(new[] { "bréca", "contaNoDedo" },
             saídaDoLaço.Negritos.Select(n => saídaDoLaço.Descrição.Substring(n.Início, n.Comprimento)));
+        Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "continue" or "segueRetoTodaVida" or "pulaessa");
+        var próximaVolta = Assert.Single(consulta.Sugestões, s => s.Nome == "pulaEssa");
+        Assert.Equal("pulaEssa;", próximaVolta.Assinatura);
+        Assert.Equal(new[] { "pulaEssa", "contaNoDedo", "tocaOBarco" },
+            próximaVolta.Negritos.Select(n => próximaVolta.Descrição.Substring(n.Início, n.Comprimento)));
         Assert.DoesNotContain(consulta.Sugestões, s => s.Nome is "função" or "funcao" or "puxadino");
         var declaração = Assert.Single(consulta.Sugestões, s => s.Nome == "puxadinho");
         Assert.Equal("puxadinho nome(parâmetros) { ... }", declaração.Assinatura);
@@ -237,6 +242,7 @@ public class InteligênciaTestes
     [InlineData("éVera gru| migué;", "grudado")]
     [InlineData("migué tantoF| éVera;", "tantoFaz")]
     [InlineData("bre|;", "bréca")]
+    [InlineData("pula|;", "pulaEssa")]
     [InlineData("Mi| nome = \"oi\";", "Mimimi")]
     [InlineData("Bl| (\"oi\");", "Blá")]
     public void PreservaSintaxeExistenteAoCompletar(string código, string nome)
@@ -249,6 +255,7 @@ public class InteligênciaTestes
     [Theory]
     [InlineData("puxadinho teste() { va|\nBlá(\"oi\"); }", "vaza", "vaza ;")]
     [InlineData("tocaOBarco (éVera) { bré| }", "bréca", "bréca;")]
+    [InlineData("contaNoDedo (i = 0; i < 2; i = i + 1) { pula| }", "pulaEssa", "pulaEssa;")]
     [InlineData("toca| (migué) {}", "tocaOBarco", "tocaOBarco")]
     [InlineData("conta| (i = 0; i < 2; i = i + 1) {}", "contaNoDedo", "contaNoDedo")]
     [InlineData("|nome = \"Zé\";", "Mimimi", "Mimimi ")]

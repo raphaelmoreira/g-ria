@@ -84,6 +84,9 @@ public static class Parser
                 case TipoToken.Bréca:
                     Avançar();
                     return new Bréca(new(início, FecharInstrução()));
+                case TipoToken.PulaEssa:
+                    Avançar();
+                    return new PulaEssa(new(início, FecharInstrução()));
                 case TipoToken.Puxadinho:
                     if (_blocosAbertos > 0)
                         _diagnósticos.Add(new("GR111", "Opa, ‘puxadinho’ só vale fora de blocos.", Atual.Trecho));
@@ -386,7 +389,7 @@ public static class Parser
 
         private bool ComeçaInstrução() =>
             Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Sérião or TipoToken.Penca or TipoToken.Sepá or
-                TipoToken.TocaOBarco or TipoToken.ContaNoDedo or TipoToken.Bréca or TipoToken.Vaza or
+                TipoToken.TocaOBarco or TipoToken.ContaNoDedo or TipoToken.Bréca or TipoToken.PulaEssa or TipoToken.Vaza or
                 TipoToken.CaiDentro or TipoToken.Celoko ||
             _blocosAbertos == 0 && Atual.Tipo == TipoToken.Puxadinho ||
             Atual.Tipo == TipoToken.Nome && PróximoTipo is TipoToken.Igual or TipoToken.AbreParêntese or TipoToken.AbreColchete;

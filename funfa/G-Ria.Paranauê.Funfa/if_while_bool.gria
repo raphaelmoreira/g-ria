@@ -10,7 +10,7 @@ tocaOBarco (i < 13) {
     } dalinha {
         Blá("dentro do dalinha");
     }
-    // O continue do original era a última ação; chegar ao fim do bloco já repete.
+    pulaEssa;
 }
 sepá (i == 4 grudado soma == 20) { Blá("tocaOBarco acabou"); }
 

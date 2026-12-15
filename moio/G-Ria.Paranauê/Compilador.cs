@@ -23,7 +23,7 @@ public static class Compilador
         private readonly Dictionary<string, int> _índicesDosNomes = new(StringComparer.Ordinal);
         private readonly List<object> _constantes = [];
         private readonly Dictionary<object, int> _índices = [];
-        private readonly Stack<(List<int> Saídas, int Tratadores)> _saídasDosLaços = new();
+        private readonly Stack<(List<int> Saídas, List<int> Continuações, int Tratadores)> _saídasDosLaços = new();
         private int _tratadores;
 
         public Bytecode Emitir(ProgramaResolvido programa)
@@ -63,10 +63,10 @@ public static class Compilador
                         EmitirLaço(laço);
                         break;
                     case BrécaResolvido:
-                        var (saídas, baseDeTratadores) = _saídasDosLaços.Peek();
-                        for (var i = baseDeTratadores; i < _tratadores; i++)
-                            Emitir(OpCódigo.DesarmeTratador);
-                        saídas.Add(Emitir(OpCódigo.Pule));
+                        EmitirSaltoDoLaço(_saídasDosLaços.Peek().Saídas);
+                        break;
+                    case PulaEssaResolvido:
+                        EmitirSaltoDoLaço(_saídasDosLaços.Peek().Continuações);
                         break;
                     case Chama chama:
                         EmitirExpressão(chama.Chamada);
@@ -136,14 +136,24 @@ public static class Compilador
             var teste = _código.Count;
             EmitirExpressão(laço.Condição);
             var seFalso = Emitir(OpCódigo.PuleSeFalso, trecho: laço.Condição.Trecho);
-            _saídasDosLaços.Push(([], _tratadores));
+            _saídasDosLaços.Push(([], [], _tratadores));
             Emitir(laço.Corpo);
+            var (saídas, continuações, _) = _saídasDosLaços.Pop();
+            foreach (var continuação in continuações)
+                FixarDestino(continuação);
             if (laço.Passo is { } passo)
                 EmitirGuarda(passo);
             Emitir(OpCódigo.Pule, teste);
             FixarDestino(seFalso);
-            foreach (var saída in _saídasDosLaços.Pop().Saídas)
+            foreach (var saída in saídas)
                 FixarDestino(saída);
+        }
+
+        private void EmitirSaltoDoLaço(List<int> destinos)
+        {
+            for (var i = _saídasDosLaços.Peek().Tratadores; i < _tratadores; i++)
+                Emitir(OpCódigo.DesarmeTratador);
+            destinos.Add(Emitir(OpCódigo.Pule));
         }
 
         private void EmitirCaiDentro(CaiDentroResolvido caiDentro)

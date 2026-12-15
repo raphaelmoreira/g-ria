@@ -114,6 +114,11 @@ internal sealed class Interpretador(
                             bloco = pendentes.Pop();
                         bloco = pendentes.Pop();
                         break;
+                    case PulaEssaResolvido:
+                        while (bloco.Laço is null)
+                            bloco = pendentes.Pop();
+                        bloco = bloco with { Índice = bloco.Instruções.Count };
+                        break;
                     case VazaResolvido vaza:
                         return vaza.Valor is null ? null : Avaliar(vaza.Valor);
                     case CaiDentroResolvido caiDentro:

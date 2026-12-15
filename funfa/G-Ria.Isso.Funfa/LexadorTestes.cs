@@ -149,6 +149,16 @@ public class LexadorTestes
     }
 
     [Fact]
+    public void ReconhecePulaEssaSemApelidos()
+    {
+        var léxico = Lexador.Ler(new Fonte("pulaEssa pulaessa PulaEssa continue segueRetoTodaVida"));
+
+        Assert.Empty(léxico.Diagnósticos);
+        Assert.Equal(new[] { TipoToken.PulaEssa, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome, TipoToken.Nome,
+            TipoToken.Fim }, léxico.Tokens.Select(t => t.Tipo));
+    }
+
+    [Fact]
     public void ReconheceSóAGrafiaExataDePuxadinhoComoPalavraReservada()
     {
         var léxico = Lexador.Ler(new Fonte("puxadinho puxadino função funcao Puxadinho"));
