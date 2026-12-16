@@ -155,7 +155,7 @@ public class CorreTestes
 
     [Theory]
     [InlineData("47524941010000000000000000000100000000", "o .griac acabou antes da hora")]
-    [InlineData("475249410300", "não conheço a versão 3 do .griac")]
+    [InlineData("475249410400", "não conheço a versão 4 do .griac")]
     [InlineData("47524941010000000000000000000200000007000000000000000000", "pilha vazia")]
     public async Task RodeRecusaArtefatoInválido(string bytes, string diagnóstico)
     {

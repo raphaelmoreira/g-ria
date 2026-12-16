@@ -129,22 +129,39 @@ public class CompiladorTestes
         Assert.Equal(número, (int)código);
 
     [Fact]
-    public void GravaELêOsBytesDaVersãoDois()
+    public void LêOsBytesDaVersãoDoisEGravaNaVersãoTrês()
     {
         var bytecode = CompilarELer("Blá(\"é\");");
         using var destino = new MemoryStream();
         Griac.Grave(bytecode, destino);
 
         const string trechoDoLiteral = "040000000100000005000000070000000100000008000000FFFFFFFF";
-        Assert.Equal(Convert.FromHexString("47524941" + "0200" + "00000000" + "01000000" +
+        var versãoDois = Convert.FromHexString("47524941" + "0200" + "00000000" + "01000000" +
             "01" + "01000000" + "E900" + "000000000000000000000000" +
             "03000000" + "0100000000" + "0700000000" + "0000000000" +
-            trechoDoLiteral + trechoDoLiteral + "000000000000000000000000000000000000000000000000FFFFFFFF"),
-            destino.ToArray());
+            trechoDoLiteral + trechoDoLiteral + "000000000000000000000000000000000000000000000000FFFFFFFF");
+        using var origem = new MemoryStream(versãoDois);
+        Assert.Equal("é", Assert.Single(Máquina.Rode(Griac.Leia(origem)).Saída));
+
+        versãoDois[4] = 3;
+        Assert.Equal(versãoDois, destino.ToArray());
     }
 
     [Theory]
-    [InlineData("475249410300")] // versão desconhecida
+    [InlineData("x = 1.5;", "tipo de constante")]
+    [InlineData("caiDentro {} deuRuim (BuracoNegro erro) {}", "ordem 49")]
+    public void NãoLêRecursosDaVersãoTrêsEmArtefatoComCabeçalhoDaVersãoDois(string fonte, string mensagem)
+    {
+        using var destino = new MemoryStream();
+        Griac.Grave(CompilarELer(fonte), destino);
+        var bytes = destino.ToArray();
+        bytes[4] = 2;
+        using var origem = new MemoryStream(bytes);
+        Assert.Contains(mensagem, Assert.Throws<InvalidDataException>(() => Griac.Leia(origem)).Message);
+    }
+
+    [Theory]
+    [InlineData("475249410400")] // versão desconhecida
     [InlineData("47524941010000000000000000000100000000")] // instrução truncada
     [InlineData("47524941010000000000000000000200000014020000000000000000")] // salto fora do código
     public void RecusaArtefatoForaDoContrato(string bytes)

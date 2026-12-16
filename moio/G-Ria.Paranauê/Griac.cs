@@ -5,8 +5,9 @@ namespace G_ria.Paranauê;
 
 public static class Griac
 {
-    public const ushort Versão = 2;
+    public const ushort Versão = 3;
     private const ushort VersãoSemFunções = 1;
+    private const ushort VersãoComFunções = 2;
     public const string Extensão = ".griac";
     private static ReadOnlySpan<byte> Marca => "GRIA"u8;
 
@@ -115,7 +116,7 @@ public static class Griac
             if (!entrada.ReadBytes(Marca.Length).AsSpan().SequenceEqual(Marca))
                 throw new InvalidDataException("Uai, faltou a marca GRIA do artefato.");
             var versão = entrada.ReadUInt16();
-            if (versão is not (VersãoSemFunções or Versão))
+            if (versão is not (VersãoSemFunções or VersãoComFunções or Versão))
                 throw new InvalidDataException($"Eita, não conheço a versão {versão} do .griac.");
 
             var compartimentos = LeiaContagem(entrada);
@@ -141,7 +142,7 @@ public static class Griac
             var início = 0;
             var funções = new List<EntradaDeFunção>();
             var nomes = new List<string>();
-            if (versão == Versão)
+            if (versão >= VersãoComFunções)
             {
                 início = LeiaContagem(entrada);
                 var quantidadeDeFunções = LeiaContagem(entrada);
@@ -171,7 +172,8 @@ public static class Griac
             {
                 var op = (OpCódigo)entrada.ReadByte();
                 var operando = entrada.ReadInt32();
-                if (!Enum.IsDefined(op) || (versão == VersãoSemFunções && op > OpCódigo.ConfiraSérião))
+                if (!Enum.IsDefined(op) || (versão == VersãoSemFunções && op > OpCódigo.ConfiraSérião)
+                    || (versão == VersãoComFunções && op > OpCódigo.ViraPingado))
                     throw new InvalidDataException($"Uai, não conheço a ordem {(byte)op} do .griac.");
                 var emFunção = i < início;
                 var fimDoTrecho = emFunção
@@ -211,7 +213,7 @@ public static class Griac
             }
 
             var origens = new List<OrigemDaOrdem>();
-            if (versão == Versão)
+            if (versão >= VersãoComFunções)
             {
                 foreach (var ordem in código)
                 {

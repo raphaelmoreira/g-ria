@@ -22,14 +22,15 @@ retorno é descartado; se for usada numa expressão, precisa devolver valor
 chamada que não coube. Esse limite não muda o orçamento de instruções da
 máquina: ele continua contando ordens do bytecode, inclusive `Fim`.
 
-## Contrato binário, versão 2
+## Contrato binário, versão 3
 
 Os valores de mais de um byte estão em little-endian, sem preenchimento. A
-máquina ainda lê artefatos da versão 1, que não têm funções nem mapa de
+máquina ainda lê artefatos das versões 1 e 2. A versão 1 não tem funções nem mapa de
 origens: nessa versão, pule os itens 4, 5 e 7 e comece na ordem zero. Regravar
-um artefato antigo preserva a versão 1; compilar gera a versão 2.
+um artefato da versão 1 preserva essa versão; compilar ou regravar um artefato
+da versão 2 gera a versão 3.
 
-1. Marca ASCII `GRIA` (4 bytes), seguida da versão (`uint16`, valor 2).
+1. Marca ASCII `GRIA` (4 bytes), seguida da versão (`uint16`, valor 3).
 2. Número de compartimentos globais (`int32` não negativo). São slots
    numerados a partir de zero, inicialmente indefinidos. A resolução do Xodó
    distingue nomes de escopos diferentes antes da geração; não há instrução
@@ -92,6 +93,6 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 49 | `ArmeTratadorBuracoNegro` | Como `ArmeTratador`, mas só pega BuracoNegro. |
 
 Ordens sem operando próprio usam zero. A etiqueta Trocado e as ordens 47–49
-não fazem parte da versão 1. A pilha começa vazia e cada expressão compilada deixa
+só existem a partir da versão 3. A pilha começa vazia e cada expressão compilada deixa
 um valor para a instrução que a usa. A leitura verifica a estrutura e os
 operandos do artefato, mas não executa o programa nem valida o fluxo da pilha.
