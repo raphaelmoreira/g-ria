@@ -133,7 +133,7 @@ public enum TipoToken
     /// </completion>
     /// <example><code>caiDentro { celoko "Faltou café!"; } deuRuim (erro) { Blá(erro); }</code></example>
     CaiDentro,
-    /// <summary>O martelinho de ouro do <b>caiDentro</b>: pega <b>celoko</b> e erro de execução capturável. Se quiser o recado, bota um nome entre parênteses: ele recebe a mensagem como <b>Mimimi</b> e só existe nesse bloco.</summary>
+    /// <summary>O martelinho de ouro do <b>caiDentro</b>: pega <b>celoko</b> e erro de execução capturável. Pra pegar só divisão por zero, use <b>deuRuim</b> (<b>BuracoNegro</b> erro). O recado é um <b>Mimimi</b> que só existe nesse bloco.</summary>
     /// <completion nome="deuRuim" categoria="Exceção" ordem="13">
     /// <assinatura>deuRuim (erro) { ... }</assinatura><insercao>deuRuim (erro) {&#10;    |&#10;}</insercao>
     /// </completion>
@@ -153,7 +153,20 @@ public enum TipoToken
     /// <example><code>Penca feira = ["café", "bolo"];</code></example>
     Penca,
     AbreColchete,
-    FechaColchete
+    FechaColchete,
+    /// <summary><b>Trocado</b> guarda número com parte fracionária. Bota ponto, igual em 3.5: vírgula separa argumentos, sô!</summary>
+    /// <completion nome="Trocado" categoria="Tipo" ordem="25">
+    /// <assinatura>Trocado nome = decimal;</assinatura><insercao>Trocado |</insercao>
+    /// </completion>
+    /// <example><code><b>Trocado</b> preço = 3.5;</code></example>
+    Trocado,
+    Decimal,
+    /// <summary><b>BuracoNegro</b> é a exceção que abre quando alguém divide por zero. Use <b>deuRuim</b> (<b>BuracoNegro</b> erro) pra pegar só esse causo.</summary>
+    /// <completion nome="BuracoNegro" categoria="Exceção" ordem="26">
+    /// <assinatura>deuRuim (BuracoNegro erro) { ... }</assinatura><insercao>BuracoNegro |</insercao>
+    /// </completion>
+    /// <example><code><b>caiDentro</b> { <b>Blá</b>(3.5 / 0); } <b>deuRuim</b> (<b>BuracoNegro</b> erro) { <b>Blá</b>(erro); }</code></example>
+    BuracoNegro
 }
 
 public sealed record Token(TipoToken Tipo, string Grafia, Trecho Trecho, string? Valor = null);
@@ -215,6 +228,7 @@ public static class Lexador
                     {
                         "Mimimi" => TipoToken.Mimimi,
                         "Pingado" => TipoToken.Pingado,
+                        "Trocado" => TipoToken.Trocado,
                         "Sérião" => TipoToken.Sérião,
                         "Penca" => TipoToken.Penca,
                         "éVera" => TipoToken.ÉVera,
@@ -230,6 +244,7 @@ public static class Lexador
                         "caiDentro" => TipoToken.CaiDentro,
                         "deuRuim" => TipoToken.DeuRuim,
                         "celoko" => TipoToken.Celoko,
+                        "BuracoNegro" => TipoToken.BuracoNegro,
                         "grudado" => TipoToken.Grudado,
                         "tantoFaz" => TipoToken.TantoFaz,
                         "nem" => TipoToken.Nem,
@@ -244,7 +259,16 @@ public static class Lexador
                     do
                         _cursor++;
                     while (_cursor < Texto.Length && char.IsAsciiDigit(Texto[_cursor]));
-                    Adicionar(TipoToken.Inteiro, início);
+                    var número = TipoToken.Inteiro;
+                    if (_cursor + 1 < Texto.Length && Texto[_cursor] == '.' && char.IsAsciiDigit(Texto[_cursor + 1]))
+                    {
+                        número = TipoToken.Decimal;
+                        _cursor++;
+                        do
+                            _cursor++;
+                        while (_cursor < Texto.Length && char.IsAsciiDigit(Texto[_cursor]));
+                    }
+                    Adicionar(número, início);
                     continue;
                 }
 

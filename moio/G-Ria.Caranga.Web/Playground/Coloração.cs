@@ -45,7 +45,7 @@ public static class Coloração
     {
         if (token.Tipo == TipoToken.Texto)
             return "tok-texto";
-        if (token.Tipo == TipoToken.Inteiro)
+        if (token.Tipo is TipoToken.Inteiro or TipoToken.Decimal)
             return "tok-numero";
         if (token.Tipo == TipoToken.Nome)
             return token.Valor is not null && Categorias.ContainsKey(token.Valor)

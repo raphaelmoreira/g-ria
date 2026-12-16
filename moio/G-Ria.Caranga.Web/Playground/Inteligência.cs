@@ -110,7 +110,7 @@ public static class Inteligência
             Catálogo.Itens.Any(c => c.Categoria == "Função nativa" && c.Nome == próximos[0].Valor) &&
             próximos.Count > 1 && próximos[1].Tipo == TipoToken.AbreParêntese;
         var expressão = !atribuição && (!chamadaNativa || próximos[0].Valor is "tentos" or "Desembucha" or "viraPingado") &&
-            próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or TipoToken.ÉVera or TipoToken.Migué or
+            próximo is TipoToken.Nome or TipoToken.Texto or TipoToken.Inteiro or TipoToken.Decimal or TipoToken.ÉVera or TipoToken.Migué or
                 TipoToken.Menos or TipoToken.Nem or TipoToken.AbreParêntese or TipoToken.AbreColchete;
         var preservar = item.Categoria is "Função nativa" or "Sua função"
             ? próximo == TipoToken.AbreParêntese
@@ -119,6 +119,7 @@ public static class Inteligência
                 "sepá" or "tocaOBarco" or "contaNoDedo" => próximo == TipoToken.AbreParêntese,
                 "dalinha" or "caiDentro" => próximo == TipoToken.AbreChave,
                 "deuRuim" => próximo is TipoToken.AbreParêntese or TipoToken.AbreChave,
+                "BuracoNegro" => próximo == TipoToken.Nome && próximos[1].Tipo == TipoToken.FechaParêntese,
                 _ when item.Categoria == "Tipo" => atribuição,
                 "puxadinho" => ÉCabeçalho(próximos),
                 "vaza" => expressão || próximo == TipoToken.PontoEVírgula,
@@ -128,7 +129,7 @@ public static class Inteligência
                 _ => false
             };
         if (!preservar) return item;
-        var separar = item.Categoria == "Tipo" || item.Nome is "puxadinho" or "grudado" or "tantoFaz" or "nem" or "celoko" ||
+        var separar = item.Categoria == "Tipo" || item.Nome is "BuracoNegro" or "puxadinho" or "grudado" or "tantoFaz" or "nem" or "celoko" ||
             item.Nome == "vaza" && expressão;
         var inserção = item.Nome + (separar && resto.Length > 0 && !char.IsWhiteSpace(resto[0]) ? " " : "");
         return item with { Inserção = inserção, Cursor = inserção.Length };

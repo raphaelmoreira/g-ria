@@ -105,7 +105,7 @@ public class ExceçõesTestes
     }
 
     [Theory]
-    [InlineData("x = 1 / 0;", "Opa, não dá pra dividir por zero.")]
+    [InlineData("x = 1 / 0;", "Dividiu por zero e abriu um buraco negro, sô!")]
     [InlineData("x = 9223372036854775807 + 1;", "Vixe, a conta estourou o tamanho de um Pingado.")]
     [InlineData("Pingado x = \"oi\";", "Uai, aqui era pra ser Pingado, mas veio Mimimi.")]
     [InlineData("celoko 123;", "Uai, aqui era pra ser Mimimi, mas veio Pingado.")]

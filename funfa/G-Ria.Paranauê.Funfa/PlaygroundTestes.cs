@@ -33,6 +33,7 @@ public class PlaygroundTestes
             new[] { "Tá quente, mas café nóis aceita." },
             new[] { "Fatorial de 5 deu 120. Certinho, sô!" },
             new[] { "Deu ruim: Acabou o pó de café, sô!" },
+            new[] { "7", "Dividiu por zero e abriu um buraco negro, sô!" },
             new[] { "Tem café na mesa, sô!", "Tem bolo de fubá na mesa, sô!", "Tem pão de queijo na mesa, sô!" }
         };
         for (var i = 0; i < saídas.Length; i++)

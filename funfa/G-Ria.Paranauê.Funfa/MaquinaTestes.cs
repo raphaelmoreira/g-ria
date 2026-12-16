@@ -1,3 +1,4 @@
+using System.Globalization;
 using G_ria.Paranauê;
 using G_ria.Xodó.Basicão;
 using Xunit;
@@ -6,6 +7,102 @@ namespace G_Ria.Paranauê.Funfa;
 
 public class MaquinaTestes
 {
+    [Fact]
+    public void TrocadoFuncionaNosDoisMotoresMesmoComCulturaDeVírgula()
+    {
+        const string fonte = """
+            puxadinho calcula(a, b) {
+                Trocado conta = a + b * 2;
+                conta = conta / 2 - 1;
+                vaza -conta;
+            }
+            Trocado saldo = calcula(3.5, 2);
+            sepá (saldo < -2 grudado -3 < saldo grudado saldo == -2.75 grudado saldo != -2) {
+                Blá(saldo);
+            }
+            sepá (2 == 2.00 grudado 2.0 <= 2 grudado 2 >= 2.0 grudado 3 > 2.0) {
+                Blá("bateu");
+            }
+            sepá (7 / 2 == 3) {
+                Blá(7 / 2.0);
+            }
+            Trocado resultado = saldo;
+            """;
+        var cultura = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("pt-BR");
+            var interpretado = Pasquale.Vai.DaALetra(fonte);
+            var compilado = Máquina.Rode(CompileELê(fonte));
+            foreach (var retorno in new[] { interpretado, compilado })
+            {
+                Assert.Empty(retorno.Diagnósticos);
+                Assert.Equal(new[] { "-2.75", "bateu", "3.5" }, retorno.Saída);
+                Assert.Equal(TipoAssim.Trocado, retorno.Resultado?.TipoAssim);
+                Assert.Equal(-2.75m, retorno.Resultado?.Trocado);
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = cultura;
+        }
+    }
+
+    [Theory]
+    [InlineData("1 / 0")]
+    [InlineData("3.5 / 0")]
+    [InlineData("1 / -0.0")]
+    public void BuracoNegroÉCapturadoPorTratadorTipadoOuGenérico(string conta)
+    {
+        const string recado = "Dividiu por zero e abriu um buraco negro, sô!";
+        var fonte = $$"""
+            puxadinho dividir() { vaza {{conta}}; }
+            caiDentro {
+                Blá(dividir());
+            } deuRuim (BuracoNegro erro) {
+                Blá(erro);
+            }
+            caiDentro {
+                Blá(dividir());
+            } deuRuim (erro) {
+                Blá(erro);
+            }
+            """;
+        foreach (var retorno in new[] { Pasquale.Vai.DaALetra(fonte), Máquina.Rode(CompileELê(fonte)) })
+        {
+            Assert.Empty(retorno.Diagnósticos);
+            Assert.Equal(new[] { recado, recado }, retorno.Saída);
+        }
+    }
+
+    [Fact]
+    public void BuracoNegroIgnoraCelokoMesmoComOMesmoRecado()
+    {
+        const string recado = "Dividiu por zero e abriu um buraco negro, sô!";
+        const string fonte = $$"""
+            puxadinho tropeça() {
+                caiDentro {
+                    celoko "{{recado}}";
+                } deuRuim (BuracoNegro erro) {
+                    Blá("não era pra pegar");
+                }
+            }
+            caiDentro {
+                tropeça();
+            } deuRuim (erro) {
+                Blá(erro);
+            }
+            tropeça();
+            """;
+        var interpretado = Pasquale.Vai.DaALetra(fonte);
+        var compilado = Máquina.Rode(CompileELê(fonte));
+        Assert.Equal(recado, Assert.Single(interpretado.Saída));
+        Assert.Equal(recado, Assert.Single(compilado.Saída));
+        var erro = Assert.Single(interpretado.Diagnósticos);
+        Assert.Equal("GR309", erro.Código);
+        Assert.Equal(erro, Assert.Single(compilado.Diagnósticos));
+    }
+
     [Theory]
     [InlineData(""" "5" """, 5L)]
     [InlineData(""" " " + "+42 " """, 42L)]
@@ -294,6 +391,10 @@ public class MaquinaTestes
 
     [Theory]
     [InlineData("x = 8 / 0;", "GR301")]
+    [InlineData("x = 8 / 0.0;", "GR301")]
+    [InlineData("x = 79228162514264337593543950335.0 * 2;", "GR302")]
+    [InlineData("Trocado x = 1.0; x = 1;", "GR303")]
+    [InlineData("viraPingado(3.5);", "GR303")]
     [InlineData("x = 9223372036854775807 + 1;", "GR302")]
     [InlineData("x = -9223372036854775808 - 1;", "GR302")]
     [InlineData("x = 9223372036854775807 * 2;", "GR302")]

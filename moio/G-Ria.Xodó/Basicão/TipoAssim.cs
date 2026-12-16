@@ -9,5 +9,6 @@ public enum TipoAssim
     Mimimi = 1,
     Penca = 2,
     Sérião = 3,
-    Pingado = 4
+    Pingado = 4,
+    Trocado = 5
 }
