@@ -100,14 +100,21 @@ public static class Parser
                     var tentativa = LerBloco();
                     Exigir(TipoToken.DeuRuim, "GR112", "Opa, faltou ‘deuRuim’ depois do ‘caiDentro’.");
                     Token? erro = null;
+                    var sóBuracoNegro = false;
                     if (Atual.Tipo == TipoToken.AbreParêntese)
                     {
                         Avançar();
+                        if (Atual.Tipo == TipoToken.BuracoNegro)
+                        {
+                            sóBuracoNegro = true;
+                            Avançar();
+                        }
                         erro = Exigir(TipoToken.Nome, "GR102", "Cadê o nome da variável do erro?");
                         FecharParêntese();
                     }
                     var tratamento = LerBloco();
-                    return new CaiDentro(tentativa, erro, tratamento, new(início, tratamento.Trecho.Fim));
+                    return new CaiDentro(tentativa, erro, tratamento, new(início, tratamento.Trecho.Fim))
+                        { SóBuracoNegro = sóBuracoNegro };
                 case TipoToken.DeuRuim:
                     _diagnósticos.Add(new("GR112", "Opa, ‘deuRuim’ só vale depois de um ‘caiDentro’.", Atual.Trecho));
                     throw new SintaxeInválida();
@@ -121,6 +128,7 @@ public static class Parser
             {
                 TipoToken.Mimimi => TipoAssim.Mimimi,
                 TipoToken.Pingado => TipoAssim.Pingado,
+                TipoToken.Trocado => TipoAssim.Trocado,
                 TipoToken.Sérião => TipoAssim.Sérião,
                 TipoToken.Penca => TipoAssim.Penca,
                 _ => TipoAssim.Nem
@@ -324,6 +332,11 @@ public static class Parser
                     if (!long.TryParse(inteiro.Grafia, NumberStyles.None, CultureInfo.InvariantCulture, out var valor))
                         _diagnósticos.Add(new("GR109", "Vixe, esse inteiro não cabe num Pingado.", inteiro.Trecho));
                     return new LiteralInteiro(valor, inteiro.Trecho);
+                case TipoToken.Decimal:
+                    var trocado = Avançar();
+                    if (!decimal.TryParse(trocado.Grafia, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var fração))
+                        _diagnósticos.Add(new("GR109", "Vixe, esse decimal não cabe num Trocado.", trocado.Trecho));
+                    return new LiteralTrocado(fração, trocado.Trecho);
                 case TipoToken.ÉVera:
                 case TipoToken.Migué:
                     var booleano = Avançar();
@@ -388,7 +401,7 @@ public static class Parser
             Exigir(TipoToken.AbreParêntese, "GR105", "Opa, faltou abrir o parêntese.");
 
         private bool ComeçaInstrução() =>
-            Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Sérião or TipoToken.Penca or TipoToken.Sepá or
+            Atual.Tipo is TipoToken.Mimimi or TipoToken.Pingado or TipoToken.Trocado or TipoToken.Sérião or TipoToken.Penca or TipoToken.Sepá or
                 TipoToken.TocaOBarco or TipoToken.ContaNoDedo or TipoToken.Bréca or TipoToken.PulaEssa or TipoToken.Vaza or
                 TipoToken.CaiDentro or TipoToken.Celoko ||
             _blocosAbertos == 0 && Atual.Tipo == TipoToken.Puxadinho ||

@@ -31,6 +31,8 @@ Pra puxar conversa, use `Mimimi nome = Desembucha("Qual seu nome?");`. Rode o ca
 
 Se a resposta precisa virar número, use `Pingado idade = viraPingado(Desembucha("Idade?"));`. No causo **Vira número, sô!**, experimente digitar `5` e depois `abacate`: texto que não representa um inteiro lança uma exceção que dá pra pegar com `caiDentro`/`deuRuim`.
 
+Pra conta com fração, use `Trocado café = 3.5;`. No causo **Cadê meu Trocado?**, `deuRuim (BuracoNegro erro)` pega só divisão por zero.
+
 Pra juntar uma porção de valores, use `Penca`. Os índices começam no zero; `tentos` conta os itens e `botaMais` põe mais um no fim. Rode o causo **Uma Penca de quitutes** em qualquer um dos dois motores:
 
 ```text

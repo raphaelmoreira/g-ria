@@ -8,6 +8,7 @@ public class Vareiável
 {
     private string? _mimimi;
     private long? _pingado;
+    private decimal? _trocado;
     private bool? _sérião;
     private IReadOnlyList<object>? _penca;
     
@@ -23,6 +24,7 @@ public class Vareiável
         {
             _mimimi = value;
             _pingado = null;
+            _trocado = null;
             _sérião = null;
             _penca = null;
             TipoAssim = TipoAssim.Mimimi;
@@ -36,9 +38,24 @@ public class Vareiável
         {
             _mimimi = null;
             _pingado = value;
+            _trocado = null;
             _sérião = null;
             _penca = null;
             TipoAssim = TipoAssim.Pingado;
+        }
+    }
+
+    public decimal? Trocado
+    {
+        get => _trocado;
+        set
+        {
+            _mimimi = null;
+            _pingado = null;
+            _trocado = value;
+            _sérião = null;
+            _penca = null;
+            TipoAssim = TipoAssim.Trocado;
         }
     }
 
@@ -49,6 +66,7 @@ public class Vareiável
         {
             _mimimi = null;
             _pingado = null;
+            _trocado = null;
             _sérião = value;
             _penca = null;
             TipoAssim = TipoAssim.Sérião;
@@ -62,6 +80,7 @@ public class Vareiável
         {
             _mimimi = null;
             _pingado = null;
+            _trocado = null;
             _sérião = null;
             _penca = value;
             TipoAssim = TipoAssim.Penca;

@@ -19,7 +19,7 @@ public class InteligênciaTestes
         Assert.Equal("Função nativa", blá.Categoria);
         Assert.Contains("Não devolve valor.", blá.Descrição);
         Assert.Contains("quebra de linha", blá.Descrição);
-        Assert.Equal(new[] { "Mimimi", "Blá" },
+        Assert.Equal(new[] { "Mimimi", "Trocado", "Blá" },
             blá.Negritos.Select(n => blá.Descrição.Substring(n.Início, n.Comprimento)));
     }
 
@@ -64,16 +64,24 @@ public class InteligênciaTestes
     }
 
     [Fact]
+    public void CompletaBuracoNegroSemDuplicarOVínculoDoErro()
+    {
+        var item = Assert.Single(NoCursor("caiDentro {} deuRuim (Bur| erro) {}").Sugestões);
+        Assert.Equal("BuracoNegro", item.Inserção);
+        Assert.Equal("Exceção", item.Categoria);
+    }
+
+    [Fact]
     public void CatalogoVazioExplicaTodosOsComandosAtuaisSemAliasesAntigos()
     {
         var consulta = Inteligência.Consultar("", 0);
-        Assert.Equal(25, consulta.Sugestões.Count);
+        Assert.Equal(27, consulta.Sugestões.Count);
         Assert.Contains(consulta.Sugestões, s => s.Nome == "sepá");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "dalinha");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "caiDentro");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "deuRuim");
         Assert.Contains(consulta.Sugestões, s => s.Nome == "celoko");
-        foreach (var nome in new[] { "Penca", "tentos", "botaMais", "Desembucha", "viraPingado" })
+        foreach (var nome in new[] { "Penca", "tentos", "botaMais", "Desembucha", "viraPingado", "Trocado", "BuracoNegro" })
         {
             var item = Assert.Single(consulta.Sugestões, s => s.Nome == nome);
             Assert.Contains(nome, item.Negritos.Select(n => item.Descrição.Substring(n.Início, n.Comprimento)));

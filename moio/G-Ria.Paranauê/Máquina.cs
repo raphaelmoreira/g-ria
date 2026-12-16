@@ -23,22 +23,10 @@ public static class Máquina
         return new Execução(bytecode, saída, entrada, opções, cancelamento).Rodar();
     }
 
-    private sealed class Falha(string código, string mensagem, Trecho? trecho = null,
-        string? mensagemDeCaptura = null, bool capturável = true) : Exception(mensagem)
-    {
-        public Falha(Diagnóstico diagnóstico, string? mensagemDeCaptura = null, bool capturável = true)
-            : this(diagnóstico.Código, diagnóstico.Mensagem, diagnóstico.Trecho, mensagemDeCaptura, capturável) { }
-
-        public string Código { get; } = código;
-        public Trecho? Trecho { get; } = trecho;
-        public string MensagemDeCaptura { get; } = mensagemDeCaptura ?? mensagem;
-        public bool Capturável { get; } = capturável;
-    }
-
     private sealed record TextoJunto(object Esquerda, object Direita, int Tamanho);
     private sealed record Quadro(int EndereçoDeVolta, int BaseDaPilha, bool DescartaResultado,
         Dictionary<int, object> Locais);
-    private readonly record struct Tratador(int Destino, int ProfundidadeDeChamadas, int BaseDaPilha);
+    private readonly record struct Tratador(int Destino, int ProfundidadeDeChamadas, int BaseDaPilha, bool SóBuracoNegro);
 
     private sealed class Execução(
         Bytecode bytecode, ISaída? saída, IEntrada? entrada, OpçõesDeExecução opções, CancellationToken cancelamento)
@@ -77,6 +65,7 @@ public static class Máquina
                                 {
                                     string texto => new Vareiável { Mimimi = texto },
                                     long inteiro => new Vareiável { Pingado = inteiro },
+                                    decimal trocado => new Vareiável { Trocado = trocado },
                                     bool booleano => new Vareiável { Sérião = booleano },
                                     Penca lista => new Vareiável { Penca = lista },
                                     _ => null
@@ -99,6 +88,7 @@ public static class Máquina
                             case OpCódigo.Guarde:
                             case OpCódigo.GuardeMimimi:
                             case OpCódigo.GuardePingado:
+                            case OpCódigo.GuardeTrocado:
                             case OpCódigo.GuardeSérião:
                             case OpCódigo.GuardePenca:
                                 Guardar(código, operando, _globais);
@@ -106,6 +96,7 @@ public static class Máquina
                             case OpCódigo.GuardeLocal:
                             case OpCódigo.GuardeMimimiLocal:
                             case OpCódigo.GuardePingadoLocal:
+                            case OpCódigo.GuardeTrocadoLocal:
                             case OpCódigo.GuardeSériãoLocal:
                             case OpCódigo.GuardePencaLocal:
                                 Guardar(código, operando, _chamadas.Peek().Locais);
@@ -119,7 +110,9 @@ public static class Máquina
                                 posição = Retornar(código == OpCódigo.Vaza ? Retirar() : null);
                                 break;
                             case OpCódigo.ArmeTratador:
-                                _tratadores.Push(new(operando, _chamadas.Count, _pilha.Count));
+                            case OpCódigo.ArmeTratadorBuracoNegro:
+                                _tratadores.Push(new(operando, _chamadas.Count, _pilha.Count,
+                                    código == OpCódigo.ArmeTratadorBuracoNegro));
                                 break;
                             case OpCódigo.DesarmeTratador:
                                 if (_tratadores.Count == 0 || _tratadores.Peek().ProfundidadeDeChamadas != _chamadas.Count)
@@ -197,8 +190,17 @@ public static class Máquina
                                 break;
                             case OpCódigo.Blá:
                                 var valor = Retirar();
-                                ExigirTipo(valor, TipoAssim.Mimimi);
-                                var linha = Texto(valor);
+                                string linha;
+                                if (valor is decimal número)
+                                {
+                                    linha = Conta.Formatar(número);
+                                    ConferirTamanhoDoTexto(linha.Length);
+                                }
+                                else
+                                {
+                                    ExigirTipo(valor, TipoAssim.Mimimi);
+                                    linha = Texto(valor);
+                                }
                                 _linhas.Add(linha);
                                 saída?.EscreverLinha(linha);
                                 if (_chamadas.Count == 0)
@@ -206,7 +208,8 @@ public static class Máquina
                                 ConferirCancelamento();
                                 break;
                             case OpCódigo.InvertaSinal:
-                                _pilha.Push(InverterSinal(Retirar()));
+                                var sinal = Retirar();
+                                _pilha.Push(Conta.InverterSinal(Conta.ÉNúmero(sinal) ? sinal : Inteiro(sinal), trecho));
                                 break;
                             case OpCódigo.Nem:
                                 _pilha.Push(!Booleano(Retirar()));
@@ -223,7 +226,7 @@ public static class Máquina
                             case OpCódigo.MaiorOuIgual:
                                 var direita = Retirar();
                                 var esquerda = Retirar();
-                                _pilha.Push(Calcular(código, esquerda, direita));
+                                _pilha.Push(Calcular(código, esquerda, direita, trecho));
                                 break;
                             case OpCódigo.Pule:
                                 posição = operando;
@@ -247,8 +250,10 @@ public static class Máquina
                         }
                     }
                 }
-                catch (Falha falha) when (falha.Capturável && _tratadores.TryPop(out var tratador))
+                catch (Falha falha)
                 {
+                    if (!falha.Capturável || !EncontrarTratador(falha, out var tratador))
+                        return new(null, _linhas.AsReadOnly(), [new(falha.Código, falha.Message, falha.Trecho ?? trecho)]);
                     while (_chamadas.Count > tratador.ProfundidadeDeChamadas)
                         _chamadas.Pop();
                     while (_pilha.Count > tratador.BaseDaPilha)
@@ -256,11 +261,15 @@ public static class Máquina
                     _pilha.Push(falha.MensagemDeCaptura);
                     posição = tratador.Destino;
                 }
-                catch (Falha falha)
-                {
-                    return new(null, _linhas.AsReadOnly(), [new(falha.Código, falha.Message, falha.Trecho ?? trecho)]);
-                }
             }
+        }
+
+        private bool EncontrarTratador(Falha falha, out Tratador tratador)
+        {
+            while (_tratadores.TryPop(out tratador))
+                if (!tratador.SóBuracoNegro || falha is BuracoNegro)
+                    return true;
+            return false;
         }
 
         private OrigemDaOrdem Origem(int posição)
@@ -326,6 +335,7 @@ public static class Máquina
             {
                 OpCódigo.GuardeMimimi or OpCódigo.GuardeMimimiLocal => TipoAssim.Mimimi,
                 OpCódigo.GuardePingado or OpCódigo.GuardePingadoLocal => TipoAssim.Pingado,
+                OpCódigo.GuardeTrocado or OpCódigo.GuardeTrocadoLocal => TipoAssim.Trocado,
                 OpCódigo.GuardeSérião or OpCódigo.GuardeSériãoLocal => TipoAssim.Sérião,
                 OpCódigo.GuardePenca or OpCódigo.GuardePencaLocal => TipoAssim.Penca,
                 _ => TipoAssim.Nem
@@ -339,8 +349,24 @@ public static class Máquina
                 _resultado = valor;
         }
 
-        private object Calcular(OpCódigo código, object esquerda, object direita)
+        private object Calcular(OpCódigo código, object esquerda, object direita, Trecho trecho)
         {
+            if (Conta.ÉNúmero(esquerda) && Conta.ÉNúmero(direita))
+                return Conta.Calcular(código switch
+                {
+                    OpCódigo.Some => TipoToken.Mais,
+                    OpCódigo.Subtraia => TipoToken.Menos,
+                    OpCódigo.Multiplique => TipoToken.Vezes,
+                    OpCódigo.Divida => TipoToken.Dividido,
+                    OpCódigo.Igual => TipoToken.IgualIgual,
+                    OpCódigo.Diferente => TipoToken.Diferente,
+                    OpCódigo.Menor => TipoToken.Menor,
+                    OpCódigo.MenorOuIgual => TipoToken.MenorOuIgual,
+                    OpCódigo.Maior => TipoToken.Maior,
+                    OpCódigo.MaiorOuIgual => TipoToken.MaiorOuIgual,
+                    _ => throw new InvalidOperationException()
+                }, esquerda, direita, trecho);
+
             var tipo = TipoDe(esquerda);
             if (código is OpCódigo.Igual or OpCódigo.Diferente)
             {
@@ -365,47 +391,16 @@ public static class Máquina
                 return new TextoJunto(esquerda, direita, (int)tamanho);
             }
 
-            var a = Inteiro(esquerda);
-            var b = Inteiro(direita);
-            try
-            {
-                return código switch
-                {
-                    OpCódigo.Some => checked(a + b),
-                    OpCódigo.Subtraia => checked(a - b),
-                    OpCódigo.Multiplique => checked(a * b),
-                    OpCódigo.Divida => b != 0 ? checked(a / b)
-                        : throw new Falha("GR301", "Opa, não dá pra dividir por zero."),
-                    OpCódigo.Menor => a < b,
-                    OpCódigo.MenorOuIgual => a <= b,
-                    OpCódigo.Maior => a > b,
-                    OpCódigo.MaiorOuIgual => a >= b,
-                    _ => throw new InvalidOperationException()
-                };
-            }
-            catch (OverflowException)
-            {
-                throw Estouro();
-            }
+            if (!Conta.ÉNúmero(esquerda))
+                ExigirTipo(esquerda, TipoAssim.Pingado);
+            ExigirTipo(direita, tipo);
+            throw new InvalidOperationException();
         }
-
-        private static long InverterSinal(object valor)
-        {
-            try
-            {
-                return checked(-Inteiro(valor));
-            }
-            catch (OverflowException)
-            {
-                throw Estouro();
-            }
-        }
-
-        private static Falha Estouro() => new("GR302", "Vixe, a conta estourou o tamanho de um Pingado.");
 
         private static TipoAssim TipoDe(object valor) => valor switch
         {
             long => TipoAssim.Pingado,
+            decimal => TipoAssim.Trocado,
             bool => TipoAssim.Sérião,
             Penca => TipoAssim.Penca,
             _ => TipoAssim.Mimimi

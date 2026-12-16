@@ -10,7 +10,7 @@ public static class Griac
     public const string Extensão = ".griac";
     private static ReadOnlySpan<byte> Marca => "GRIA"u8;
 
-    private enum Etiqueta : byte { Mimimi = 1, Pingado = 2, Sérião = 3 }
+    private enum Etiqueta : byte { Mimimi = 1, Pingado = 2, Sérião = 3, Trocado = 4 }
 
     public static void GraveAtomicamente(Bytecode bytecode, string destino, Action<string>? aoFalharLimpeza = null)
     {
@@ -68,6 +68,10 @@ public static class Griac
                     saída.Write((byte)Etiqueta.Sérião);
                     saída.Write(booleano);
                     break;
+                case decimal trocado:
+                    saída.Write((byte)Etiqueta.Trocado);
+                    saída.Write(trocado);
+                    break;
                 default:
                     throw new InvalidOperationException("Uai, esse tipo não cabe num .griac.");
             }
@@ -123,6 +127,7 @@ public static class Griac
                 {
                     Etiqueta.Mimimi => LeiaTexto(entrada),
                     Etiqueta.Pingado => entrada.ReadInt64(),
+                    Etiqueta.Trocado when versão == Versão => LeiaTrocado(entrada),
                     Etiqueta.Sérião => entrada.ReadByte() switch
                     {
                         0 => false,
@@ -176,16 +181,18 @@ public static class Griac
                 {
                     OpCódigo.Empilhe => operando >= 0 && operando < quantidadeDeConstantes,
                     OpCódigo.Carregue or OpCódigo.Guarde or OpCódigo.GuardeMimimi or OpCódigo.GuardePingado
-                        or OpCódigo.GuardeSérião or OpCódigo.GuardePenca => operando >= 0 && operando < compartimentos,
+                        or OpCódigo.GuardeSérião or OpCódigo.GuardePenca or OpCódigo.GuardeTrocado
+                        => operando >= 0 && operando < compartimentos,
                     OpCódigo.CarregueLocal or OpCódigo.GuardeLocal or OpCódigo.GuardeMimimiLocal
                         or OpCódigo.GuardePingadoLocal or OpCódigo.GuardeSériãoLocal or OpCódigo.GuardePencaLocal
+                        or OpCódigo.GuardeTrocadoLocal
                         => emFunção && operando >= 0 && operando < funções[índiceDaFunção].QuantidadeDeLocais,
                     OpCódigo.Chame or OpCódigo.ChameEDescarte => operando >= 0 && operando < funções.Count,
                     OpCódigo.MontePenca => operando >= 0 && operando < quantidadeDeOrdens,
                     OpCódigo.Tentos or OpCódigo.Desembucha or OpCódigo.ViraPingado => operando is 0 or 1,
                     OpCódigo.Vaza or OpCódigo.VazaSemValor => emFunção && operando == 0,
                     OpCódigo.Pule or OpCódigo.PuleSeFalso or OpCódigo.Grudado or OpCódigo.TantoFaz
-                        or OpCódigo.ArmeTratador
+                        or OpCódigo.ArmeTratador or OpCódigo.ArmeTratadorBuracoNegro
                         => operando >= inícioDoTrecho && operando < fimDoTrecho,
                     _ => operando == 0
                 };
@@ -244,6 +251,19 @@ public static class Griac
         saída.Write(texto.Length);
         foreach (var unidade in texto)
             saída.Write((ushort)unidade);
+    }
+
+    private static decimal LeiaTrocado(BinaryReader entrada)
+    {
+        Span<int> partes = [entrada.ReadInt32(), entrada.ReadInt32(), entrada.ReadInt32(), entrada.ReadInt32()];
+        try
+        {
+            return new decimal(partes);
+        }
+        catch (ArgumentException erro)
+        {
+            throw new InvalidDataException("Uai, esse Trocado do .griac veio fora de rumo.", erro);
+        }
     }
 
     private static int LeiaContagem(BinaryReader entrada)

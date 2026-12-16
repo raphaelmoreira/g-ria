@@ -7,10 +7,10 @@ internal readonly record struct Endereço(int Posição, bool Global);
 internal abstract record InstruçãoResolvida(Trecho Trecho);
 internal sealed record Guarda(Endereço Destino, TipoAssim Tipo, ExpressãoResolvida Valor, Trecho Trecho)
     : InstruçãoResolvida(Trecho);
-/// <summary>A escudeira do <b>Mimimi</b>: regurgita um texto na Matraca, igual ao famigerado print. Não devolve valor. É gritaria, não é expressão.</summary>
-/// <remarks>Passa um texto só. O <b>Blá</b> bota uma quebra de linha no fim, que é pra manter a tagarelice lisa feito bagre ensaboado.</remarks>
+/// <summary>Manda um <b>Mimimi</b> ou um <b>Trocado</b> pra Matraca. Não devolve valor. É gritaria, não é expressão.</summary>
+/// <remarks>O <b>Blá</b> escreve o decimal com ponto e bota uma quebra de linha no fim.</remarks>
 /// <completion nome="Blá" categoria="Função nativa" ordem="0">
-/// <assinatura>Blá(texto)</assinatura><insercao>Blá("|")</insercao>
+/// <assinatura>Blá(valor)</assinatura><insercao>Blá("|")</insercao>
 /// </completion>
 /// <example><code>Blá("Ô, mundo!");</code></example>
 internal sealed record Blá(ExpressãoResolvida Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
@@ -26,7 +26,7 @@ internal sealed record BrécaResolvido(Trecho Trecho) : InstruçãoResolvida(Tre
 internal sealed record PulaEssaResolvido(Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record VazaResolvido(ExpressãoResolvida? Valor, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record Chama(ExpressãoResolvida Chamada, Trecho Trecho) : InstruçãoResolvida(Trecho);
-internal sealed record CaiDentroResolvido(IReadOnlyList<InstruçãoResolvida> Corpo, Endereço? Erro,
+internal sealed record CaiDentroResolvido(IReadOnlyList<InstruçãoResolvida> Corpo, Endereço? Erro, bool SóBuracoNegro,
     IReadOnlyList<InstruçãoResolvida> DeuRuim, Trecho Trecho) : InstruçãoResolvida(Trecho);
 internal sealed record CelokoResolvido(ExpressãoResolvida Mensagem, Trecho Trecho) : InstruçãoResolvida(Trecho);
 
@@ -146,7 +146,7 @@ internal sealed class Validador(Validador? anterior = null)
                     switch (chamada.Nome.Valor)
                     {
                         case "Blá":
-                            if (ConfereArgumentos(chamada, 1, texto: true))
+                            if (ConfereArgumentos(chamada, 1))
                                 resolvidas.Add(new Blá(ResolverExpressão(chamada.Argumentos[0]), chamada.Trecho));
                             break;
                         case "botaMais":
@@ -229,7 +229,7 @@ internal sealed class Validador(Validador? anterior = null)
         }
         var deuRuim = ResolverInstruções(caiDentro.DeuRuim.Instruções);
         _escopos.RemoveAt(_escopos.Count - 1);
-        return new(corpo, erro, deuRuim, caiDentro.Trecho);
+        return new(corpo, erro, caiDentro.SóBuracoNegro, deuRuim, caiDentro.Trecho);
     }
 
     private ContaNoDedoResolvido ResolverContaNoDedo(ContaNoDedo contaNoDedo)
@@ -311,6 +311,9 @@ internal sealed class Validador(Validador? anterior = null)
                 case LiteralInteiro literal:
                     operações.Add(new Constante(literal.Valor, literal.Trecho));
                     break;
+                case LiteralTrocado literal:
+                    operações.Add(new Constante(literal.Valor, literal.Trecho));
+                    break;
                 case LiteralBooleano literal:
                     operações.Add(new Constante(literal.Valor, literal.Trecho));
                     break;
@@ -382,7 +385,7 @@ internal sealed class Validador(Validador? anterior = null)
                     else if (ÉNativa(chamada.Nome))
                     {
                         var escreve = chamada.Nome.Valor == "Blá";
-                        if (ConfereArgumentos(chamada, escreve ? 1 : 2, texto: escreve))
+                        if (ConfereArgumentos(chamada, escreve ? 1 : 2))
                         {
                             var mensagem = escreve ? "só escreve; não devolve texto" : "só bota mais um; não devolve valor";
                             _diagnósticos.Add(new("GR204", $"Ô, ‘{chamada.Nome.Grafia}’ {mensagem}.", chamada.Trecho));

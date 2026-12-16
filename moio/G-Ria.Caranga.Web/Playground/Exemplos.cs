@@ -64,6 +64,16 @@ public static class Exemplos
                 Blá("Deu ruim: " + erro);
             }
             """),
+        new("Cadê meu Trocado?", "Decimais e divisão por zero", "trocado.gria", """
+            Trocado café = 3.5;
+            Blá(café * 2);
+
+            caiDentro {
+                Blá(café / 0);
+            } deuRuim (BuracoNegro erro) {
+                Blá(erro);
+            }
+            """),
         new("Uma Penca de quitutes", "Listas, índices e contaNoDedo", "penca.gria", """
             Penca quitutes = ["café", "bolo"];
             quitutes[1] = "bolo de fubá";

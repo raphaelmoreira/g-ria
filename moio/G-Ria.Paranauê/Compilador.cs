@@ -99,11 +99,13 @@ public static class Compilador
                 (true, TipoAssim.Nem) => OpCódigo.Guarde,
                 (true, TipoAssim.Mimimi) => OpCódigo.GuardeMimimi,
                 (true, TipoAssim.Pingado) => OpCódigo.GuardePingado,
+                (true, TipoAssim.Trocado) => OpCódigo.GuardeTrocado,
                 (true, TipoAssim.Sérião) => OpCódigo.GuardeSérião,
                 (true, TipoAssim.Penca) => OpCódigo.GuardePenca,
                 (false, TipoAssim.Nem) => OpCódigo.GuardeLocal,
                 (false, TipoAssim.Mimimi) => OpCódigo.GuardeMimimiLocal,
                 (false, TipoAssim.Pingado) => OpCódigo.GuardePingadoLocal,
+                (false, TipoAssim.Trocado) => OpCódigo.GuardeTrocadoLocal,
                 (false, TipoAssim.Sérião) => OpCódigo.GuardeSériãoLocal,
                 (false, TipoAssim.Penca) => OpCódigo.GuardePencaLocal,
                 _ => throw new InvalidOperationException($"Tipo resolvido inesperado: {guarda.Tipo}.")
@@ -158,7 +160,8 @@ public static class Compilador
 
         private void EmitirCaiDentro(CaiDentroResolvido caiDentro)
         {
-            var tratador = Emitir(OpCódigo.ArmeTratador, trecho: caiDentro.Trecho);
+            var tratador = Emitir(caiDentro.SóBuracoNegro ? OpCódigo.ArmeTratadorBuracoNegro : OpCódigo.ArmeTratador,
+                trecho: caiDentro.Trecho);
             _tratadores++;
             Emitir(caiDentro.Corpo);
             _tratadores--;

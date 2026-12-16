@@ -6,6 +6,15 @@ namespace G_Ria.Paranauê.Funfa;
 public sealed class ColoraçãoTestes
 {
     [Fact]
+    public void ColoreTrocadoELiteralDecimal()
+    {
+        var segmentos = Coloração.Colorir("Trocado preço = 3.5; deuRuim (BuracoNegro erro) {}");
+        Assert.Contains(segmentos, s => s.Texto == "Trocado" && s.Classe == "tok-tipo");
+        Assert.Contains(segmentos, s => s.Texto == "3.5" && s.Classe == "tok-numero");
+        Assert.Contains(segmentos, s => s.Texto == "BuracoNegro" && s.Classe == "tok-palavra");
+    }
+
+    [Fact]
     public void PencaTemCorDeTipoEFunçõesNativasTêmCorDeNativa()
     {
         var segmentos = Coloração.Colorir("Penca feira = []; botaMais(feira, tentos(feira)); quantos(feira);");

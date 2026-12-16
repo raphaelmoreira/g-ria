@@ -39,7 +39,9 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
    `1` = Mimimi (`int32` não negativo contando unidades UTF-16, seguido das
    unidades `uint16`, sem BOM ou terminador);
    `2` = Pingado (`int64` com sinal);
-   `3` = Sérião (1 byte, `0` = `migué`, `1` = `éVera`).
+   `3` = Sérião (1 byte, `0` = `migué`, `1` = `éVera`);
+   `4` = Trocado (quatro `int32`: partes baixa, média e alta da magnitude,
+   seguidas dos bits de escala e sinal no formato `decimal` do .NET).
 4. Índice da primeira ordem do programa principal, seguido do número de
    funções e da tabela de funções. Cada entrada tem o índice da primeira
    ordem da função, a aridade e o número de slots locais (todos `int32`
@@ -65,10 +67,10 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 1 | `Empilhe` | Empilha a constante no índice do operando. |
 | 2 | `Carregue` | Empilha o conteúdo do slot no operando; slot indefinido é erro. |
 | 3–6 | `Guarde`, `GuardeMimimi`, `GuardePingado`, `GuardeSérião` | Consome o topo e grava no slot do operando. As três variantes tipadas exigem o tipo indicado. |
-| 7 | `Blá` | Consome um Mimimi e escreve uma linha. |
-| 8–11 | `Some`, `Subtraia`, `Multiplique`, `Divida` | Consomem direita, depois esquerda; empilham o resultado. Contas com Pingado têm verificação de estouro; a divisão é inteira e não aceita zero. `Some` também concatena dois Mimimis. |
-| 12–13 | `InvertaSinal`, `Nem` | Substituem o topo pelo oposto de um Pingado (com verificação de estouro) ou pela negação de um Sérião. |
-| 14–19 | `Igual`, `Diferente`, `Menor`, `MenorOuIgual`, `Maior`, `MaiorOuIgual` | Consomem direita e esquerda, e empilham um Sérião. Igualdade exige tipos iguais, comparando Mimimis ordinalmente; ordenação exige Pingados. |
+| 7 | `Blá` | Consome um Mimimi ou Trocado e escreve uma linha. |
+| 8–11 | `Some`, `Subtraia`, `Multiplique`, `Divida` | Consomem direita, depois esquerda; empilham o resultado. O resultado é Trocado se algum operando for Trocado; entre Pingados, a divisão é inteira. Estouro dá erro; divisão por zero lança BuracoNegro (`GR301`). `Some` também concatena dois Mimimis. |
+| 12–13 | `InvertaSinal`, `Nem` | Substituem o topo pelo oposto de um número ou pela negação de um Sérião. |
+| 14–19 | `Igual`, `Diferente`, `Menor`, `MenorOuIgual`, `Maior`, `MaiorOuIgual` | Consomem direita e esquerda e empilham um Sérião. Pingado e Trocado podem ser comparados entre si. Fora dos números, só vale igualdade entre tipos iguais; Mimimis são comparados ordinalmente. |
 | 20 | `Pule` | Vai pro destino. |
 | 21 | `PuleSeFalso` | Consome um Sérião; vai pro destino se `migué`. |
 | 22–23 | `Grudado`, `TantoFaz` | Conferem Sérião no topo. `Grudado` salta se for `migué`; `TantoFaz` salta se for `éVera`. Se o salto for tomado, preservam o topo; se não, consomem o topo e seguem pra expressão da direita. |
@@ -86,8 +88,10 @@ um artefato antigo preserva a versão 1; compilar gera a versão 2.
 | 44 | `BotaMais` | Consome um valor e uma Penca, e põe o valor no fim da lista. |
 | 45 | `Desembucha` | Consome um Mimimi com a pergunta e lê uma linha pelo host. Com operando zero, empilha a resposta como Mimimi; com operando um, descarta o resultado. |
 | 46 | `ViraPingado` | Consome um Mimimi e converte o texto num Pingado. Com operando zero, empilha o resultado; com operando um, descarta o resultado. Texto inválido lança uma exceção (`GR312`) em ambos os casos. |
+| 47–48 | `GuardeTrocado`, `GuardeTrocadoLocal` | Exigem um Trocado e gravam no slot global ou local dado pelo operando. |
+| 49 | `ArmeTratadorBuracoNegro` | Como `ArmeTratador`, mas só pega BuracoNegro. |
 
-Ordens sem operando próprio usam zero. Não há conversão
-implícita de tipos. A pilha começa vazia e cada expressão compilada deixa
+Ordens sem operando próprio usam zero. A etiqueta Trocado e as ordens 47–49
+não fazem parte da versão 1. A pilha começa vazia e cada expressão compilada deixa
 um valor para a instrução que a usa. A leitura verifica a estrutura e os
 operandos do artefato, mas não executa o programa nem valida o fluxo da pilha.

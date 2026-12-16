@@ -34,7 +34,10 @@ public sealed record Puxadinho(Token Nome, IReadOnlyList<Token> Parâmetros, Blo
 
 public sealed record Vaza(Expressão? Valor, Trecho Trecho) : Instrução(Trecho);
 
-public sealed record CaiDentro(Bloco Corpo, Token? Erro, Bloco DeuRuim, Trecho Trecho) : Instrução(Trecho);
+public sealed record CaiDentro(Bloco Corpo, Token? Erro, Bloco DeuRuim, Trecho Trecho) : Instrução(Trecho)
+{
+    public bool SóBuracoNegro { get; init; }
+}
 
 public sealed record Celoko(Expressão Mensagem, Trecho Trecho) : Instrução(Trecho);
 
@@ -43,6 +46,8 @@ public abstract record Expressão(Trecho Trecho) : Nó(Trecho);
 public sealed record LiteralTexto(string Valor, Trecho Trecho) : Expressão(Trecho);
 
 public sealed record LiteralInteiro(long Valor, Trecho Trecho) : Expressão(Trecho);
+
+public sealed record LiteralTrocado(decimal Valor, Trecho Trecho) : Expressão(Trecho);
 
 public sealed record LiteralBooleano(bool Valor, Trecho Trecho) : Expressão(Trecho);
 

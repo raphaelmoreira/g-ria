@@ -9,14 +9,6 @@ internal sealed class Interpretador(
 {
     internal const int LimiteDeChamadas = 32;
 
-    private sealed class Falha(Diagnóstico diagnóstico, string? mensagemDeCaptura = null, bool capturável = true)
-        : Exception(diagnóstico.Mensagem)
-    {
-        public Diagnóstico Diagnóstico { get; } = diagnóstico;
-        public string MensagemDeCaptura { get; } = mensagemDeCaptura ?? diagnóstico.Mensagem;
-        public bool Capturável { get; } = capturável;
-    }
-
     private sealed record TextoJunto(object Esquerda, object Direita, int Tamanho);
     private readonly record struct CursorDeBloco(IReadOnlyList<InstruçãoResolvida> Instruções,
         int Índice = 0, LaçoResolvido? Laço = null, CaiDentroResolvido? CaiDentro = null);
@@ -38,6 +30,7 @@ internal sealed class Interpretador(
             {
                 string texto => new Vareiável { Mimimi = texto },
                 long inteiro => new Vareiável { Pingado = inteiro },
+                decimal trocado => new Vareiável { Trocado = trocado },
                 bool booleano => new Vareiável { Sérião = booleano },
                 Penca lista => new Vareiável { Penca = lista },
                 _ => null
@@ -45,7 +38,7 @@ internal sealed class Interpretador(
         }
         catch (Falha falha)
         {
-            return (null, [falha.Diagnóstico]);
+            return (null, [new(falha.Código, falha.Message, falha.Trecho ?? trecho)]);
         }
     }
 
@@ -86,8 +79,17 @@ internal sealed class Interpretador(
                         break;
                     case Blá blá:
                         var valor = Avaliar(blá.Valor);
-                        ExigirTipo(valor, TipoAssim.Mimimi, blá.Valor.Trecho);
-                        saída.EscreverLinha(Texto(valor, blá.Valor.Trecho));
+                        if (valor is decimal trocado)
+                        {
+                            var linha = Conta.Formatar(trocado);
+                            ConferirTamanhoDoTexto(linha.Length, blá.Valor.Trecho);
+                            saída.EscreverLinha(linha);
+                        }
+                        else
+                        {
+                            ExigirTipo(valor, TipoAssim.Mimimi, blá.Valor.Trecho);
+                            saída.EscreverLinha(Texto(valor, blá.Valor.Trecho));
+                        }
                         if (_locais is null)
                             _resultado = null;
                         ConferirCancelamento(blá.Trecho);
@@ -135,12 +137,13 @@ internal sealed class Interpretador(
             }
             catch (Falha falha) when (falha.Capturável)
             {
-                while (bloco.CaiDentro is null && pendentes.TryPop(out bloco)) { }
-                if (bloco.CaiDentro is not { } caiDentro)
-                    throw;
+                while (bloco.CaiDentro is null || bloco.CaiDentro.SóBuracoNegro && falha is not BuracoNegro)
+                    if (!pendentes.TryPop(out bloco))
+                        throw;
 
                 while (_valores.Count > baseDaPilha)
                     _valores.Pop();
+                var caiDentro = bloco.CaiDentro;
                 if (caiDentro.Erro is { } endereço)
                 {
                     Memória(endereço)[endereço.Posição] = falha.MensagemDeCaptura;
@@ -270,7 +273,8 @@ internal sealed class Interpretador(
                         if (unária.Tipo == TipoToken.Nem)
                             _valores.Push(!Booleano(operando, operação.Trecho));
                         else
-                            _valores.Push(checked(-Inteiro(operando, operação.Trecho)));
+                            _valores.Push(Conta.InverterSinal(Conta.ÉNúmero(operando) ? operando :
+                                Inteiro(operando, operação.Trecho), operação.Trecho));
                         break;
                     case Calcula binária:
                         var direita = _valores.Pop();
@@ -357,6 +361,9 @@ internal sealed class Interpretador(
     private object Calcular(Calcula operação, object esquerda, object direita)
     {
         var trecho = operação.Trecho;
+        if (Conta.ÉNúmero(esquerda) && Conta.ÉNúmero(direita))
+            return Conta.Calcular(operação.Tipo, esquerda, direita, trecho);
+
         var tipo = TipoDe(esquerda);
         if (operação.Tipo is TipoToken.IgualIgual or TipoToken.Diferente)
         {
@@ -380,26 +387,16 @@ internal sealed class Interpretador(
             return new TextoJunto(esquerda, direita, (int)tamanho);
         }
 
-        var a = Inteiro(esquerda, trecho);
-        var b = Inteiro(direita, trecho);
-        return operação.Tipo switch
-        {
-            TipoToken.Mais => checked(a + b),
-            TipoToken.Menos => checked(a - b),
-            TipoToken.Vezes => checked(a * b),
-            TipoToken.Dividido => b != 0 ? checked(a / b)
-                : throw new Falha(new("GR301", "Opa, não dá pra dividir por zero.", trecho)),
-            TipoToken.Menor => a < b,
-            TipoToken.MenorOuIgual => a <= b,
-            TipoToken.Maior => a > b,
-            TipoToken.MaiorOuIgual => a >= b,
-            _ => throw new InvalidOperationException()
-        };
+        if (!Conta.ÉNúmero(esquerda))
+            ExigirTipo(esquerda, TipoAssim.Pingado, trecho);
+        ExigirTipo(direita, tipo, trecho);
+        throw new InvalidOperationException();
     }
 
     private static TipoAssim TipoDe(object valor) => valor switch
     {
         long => TipoAssim.Pingado,
+        decimal => TipoAssim.Trocado,
         bool => TipoAssim.Sérião,
         Penca => TipoAssim.Penca,
         _ => TipoAssim.Mimimi
